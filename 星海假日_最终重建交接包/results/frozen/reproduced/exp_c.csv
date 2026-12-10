@@ -1,0 +1,4 @@
+﻿condition,n_episodes,open_loop_accuracy,open_loop_std,current_accuracy,current_std,cause_accuracy,cause_std,history_accuracy,history_std,no_spurious_loop_accuracy,no_spurious_loop_std,scratchpad_write_accuracy,open_loop_write_rate,followup_given_write,adjacent_repeat_rate,estimated_usd
+Window8,27,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,,0.0,0.0
+Naive-RAG,27,0.1875,0.2421,0.1111,0.2222,0.75,0.433,0.9375,0.1654,1.0,0.0,0.0,0.0,,0.0,0.0
+Tiered,27,1.0,0.0,1.0,0.0,1.0,0.0,0.9375,0.1654,1.0,0.0,1.0,0.8889,1.0,0.0,0.0

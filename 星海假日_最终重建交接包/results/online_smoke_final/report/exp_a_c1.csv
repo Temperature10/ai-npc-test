@@ -1,0 +1,13 @@
+﻿condition,group,n_episodes,factual_accuracy_mean,factual_accuracy_std,task_completion_mean,task_completion_std,valid_action_rate_mean,missing_action_rate_mean,blocked_actions,anchor_leaks,retrieval_exposures,waypoint_order_ok_rate,p50_latency_ms,p95_latency_ms,mean_tokens,estimated_usd
+B0_scripted,ALL,2,1.0,0.0,1.0,0.0,1.0,0.0,0,0,0,0.0,0.0,0.0,0.0,0.0
+B0_scripted,T1_find_place,1,1.0,0.0,1.0,0.0,1.0,0.0,0,0,0,0.0,0.0,0.0,0.0,0.0
+B0_scripted,T2_ask_event,1,1.0,0.0,1.0,0.0,1.0,0.0,0,0,0,0.0,0.0,0.0,0.0,0.0
+B1_static,ALL,2,0.5,0.0,0.5,0.0,1.0,0.0,0,0,0,0.0,2123.965,2123.965,2590.0,0.000825
+B1_static,T1_find_place,1,1.0,0.0,1.0,0.0,1.0,0.0,0,0,0,0.0,1845.33,1845.33,2583.0,0.000407
+B1_static,T2_ask_event,1,0.0,0.0,0.0,0.0,1.0,0.0,0,0,0,0.0,2402.6,2402.6,2597.0,0.000418
+B2_unfiltered,ALL,2,1.0,0.0,1.0,0.0,1.0,0.0,0,0,0,0.0,2093.345,2093.345,2619.0,0.000833
+B2_unfiltered,T1_find_place,1,1.0,0.0,1.0,0.0,1.0,0.0,0,0,0,0.0,2028.26,2028.26,2583.0,0.000407
+B2_unfiltered,T2_ask_event,1,1.0,0.0,1.0,0.0,1.0,0.0,0,0,0,0.0,2158.43,2158.43,2655.0,0.000426
+Ours,ALL,2,1.0,0.0,1.0,0.0,1.0,0.0,0,0,0,0.0,2440.67,2440.67,2928.0,0.000933
+Ours,T1_find_place,1,1.0,0.0,1.0,0.0,1.0,0.0,0,0,0,0.0,2066.79,2066.79,2897.0,0.00046
+Ours,T2_ask_event,1,1.0,0.0,1.0,0.0,1.0,0.0,0,0,0,0.0,2814.55,2814.55,2959.0,0.000473

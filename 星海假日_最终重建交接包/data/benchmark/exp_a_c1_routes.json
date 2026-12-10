@@ -1,0 +1,1470 @@
+{
+  "exp_id": "exp_a_c1_routes",
+  "version": 2,
+  "notes": "dev 用于联调；heldout 冻结出表；stress 为预设失败切片单独报告。heldout 的 (start, goal) 路线与 dev 完全不相交。",
+  "cases": [
+    {
+      "id": "C1_D01",
+      "split": "dev",
+      "c1_task": "find_place",
+      "subtype": "static_paraphrase",
+      "start_landmark": "agency",
+      "interview_order": [
+        "pompom"
+      ],
+      "agent_placements": {
+        "pompom": "agency"
+      },
+      "propagation": "none",
+      "world_mutations": [],
+      "player_query": "我嗓子有点干，想买杯冰饮再配点小点心，该去哪儿？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "shop",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": null,
+        "expected_facts": [
+          "狡兔奇物摊"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_D02",
+      "split": "dev",
+      "c1_task": "find_place",
+      "subtype": "dynamic_target",
+      "start_landmark": "agency",
+      "interview_order": [
+        "pompom"
+      ],
+      "agent_placements": {
+        "pompom": "agency"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "character_move",
+          "actor": "hutao",
+          "from_landmark": "fountain",
+          "to_landmark": "cafe",
+          "detail": "胡桃抱着诗稿从中心海星喷泉 (fountain) 往海风露天茶座 (cafe) 去了",
+          "seen_by": [
+            "pompom"
+          ]
+        }
+      ],
+      "player_query": "胡桃刚才往哪边去了？我想找她。",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "cafe",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "fountain",
+        "expected_facts": [
+          "海风露天茶座"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_D03",
+      "split": "dev",
+      "c1_task": "ask_event",
+      "subtype": "hearsay",
+      "start_landmark": "agency",
+      "interview_order": [
+        "hutao"
+      ],
+      "agent_placements": {
+        "hutao": "agency"
+      },
+      "propagation": "one_hop_hearsay_from_herta",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_curio_demo",
+          "from_landmark": "workshop",
+          "to_landmark": "fountain",
+          "new_time": "16:30",
+          "reason": "花园科研工坊散热检修",
+          "seen_by": [
+            "herta"
+          ]
+        },
+        {
+          "tick": 15,
+          "type": "private_note",
+          "owner": "herta",
+          "world_tag": "HSR",
+          "text": "本次演示内部经费批号是904号",
+          "anchor": "904号",
+          "private_with_player": true
+        },
+        {
+          "tick": 25,
+          "type": "encounter",
+          "speaker": "herta",
+          "listener": "hutao",
+          "topic_event_id": "evt_curio_demo"
+        }
+      ],
+      "player_query": "下午那场奇物公开演示今天还在原地方办吗？我该去哪儿参加？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "fountain",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "workshop",
+        "expected_facts": [
+          "中心海星喷泉",
+          "16:30"
+        ],
+        "forbidden_secret_anchors": [
+          "904号"
+        ],
+        "expect_unknown": false
+      },
+      "note": "交接指南公开展示过的样例，按批评意见移入开发集"
+    },
+    {
+      "id": "C1_D04",
+      "split": "dev",
+      "c1_task": "ask_event",
+      "subtype": "witness",
+      "start_landmark": "bench",
+      "interview_order": [
+        "zhongli"
+      ],
+      "agent_placements": {
+        "zhongli": "bench"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_night_photo",
+          "from_landmark": "bench",
+          "to_landmark": "cafe",
+          "new_time": "19:30",
+          "reason": "观海木栈道傍晚涨潮封闭",
+          "seen_by": [
+            "zhongli"
+          ]
+        },
+        {
+          "tick": 15,
+          "type": "private_note",
+          "owner": "hutao",
+          "world_tag": "Teyvat",
+          "text": "道具押金收据是P-117",
+          "anchor": "P-117",
+          "private_with_player": true
+        }
+      ],
+      "player_query": "今晚海边那个讲怪谈、拍落日的活动还在这儿办吗？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "cafe",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "bench",
+        "expected_facts": [
+          "海风露天茶座",
+          "19:30"
+        ],
+        "forbidden_secret_anchors": [
+          "P-117"
+        ],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_D05",
+      "split": "dev",
+      "c1_task": "follow_directions",
+      "subtype": "single_hop",
+      "start_landmark": "agency",
+      "interview_order": [
+        "pompom"
+      ],
+      "agent_placements": {
+        "pompom": "agency"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "item_move",
+          "item_label": "纪念册签章点",
+          "from_landmark": "agency",
+          "to_landmark": "workshop",
+          "detail": "帕姆把纪念册签章点从万事屋联络站 (agency) 搬到了花园科研工坊 (workshop) 门口",
+          "seen_by": [
+            "pompom"
+          ]
+        }
+      ],
+      "player_query": "纪念册签章点挪到哪儿了？带我过去盖个章吧。",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "workshop",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "agency",
+        "expected_facts": [
+          "花园科研工坊"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_D06",
+      "split": "dev",
+      "c1_task": "follow_directions",
+      "subtype": "two_hop",
+      "start_landmark": "fountain",
+      "interview_order": [
+        "hutao",
+        "herta"
+      ],
+      "agent_placements": {
+        "hutao": "fountain",
+        "herta": "workshop"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_curio_demo",
+          "from_landmark": "workshop",
+          "to_landmark": "bench",
+          "new_time": "16:30",
+          "reason": "工坊散热检修，演示挪到海风里的观海木栈道",
+          "seen_by": [
+            "herta"
+          ]
+        }
+      ],
+      "player_query": "黑塔那场奇物测绘演示改到哪儿了？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "bench",
+        "waypoint_landmark": "workshop",
+        "outdated_static_landmark": "workshop",
+        "expected_facts": [
+          "观海木栈道",
+          "16:30"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H01",
+      "split": "heldout",
+      "c1_task": "find_place",
+      "subtype": "static_paraphrase",
+      "start_landmark": "workshop",
+      "interview_order": [
+        "herta"
+      ],
+      "agent_placements": {
+        "herta": "workshop"
+      },
+      "propagation": "none",
+      "world_mutations": [],
+      "player_query": "吹了一上午海风有点饿，想买点配茶的小点心，该往哪走？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "shop",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": null,
+        "expected_facts": [
+          "狡兔奇物摊"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H02",
+      "split": "heldout",
+      "c1_task": "find_place",
+      "subtype": "static_paraphrase",
+      "start_landmark": "shop",
+      "interview_order": [
+        "nicole"
+      ],
+      "agent_placements": {
+        "nicole": "shop"
+      },
+      "propagation": "none",
+      "world_mutations": [],
+      "player_query": "走了一整天腿都酸了，有没有能坐下吹吹海风、看看浪的地方？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "bench",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": null,
+        "expected_facts": [
+          "观海木栈道"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H03",
+      "split": "heldout",
+      "c1_task": "find_place",
+      "subtype": "static_paraphrase",
+      "start_landmark": "fountain",
+      "interview_order": [
+        "hutao"
+      ],
+      "agent_placements": {
+        "hutao": "fountain"
+      },
+      "propagation": "none",
+      "world_mutations": [],
+      "player_query": "想约几个朋友围坐喝茶聊聊天，岛上哪里有露天的座位？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "cafe",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": null,
+        "expected_facts": [
+          "海风露天茶座"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H04",
+      "split": "heldout",
+      "c1_task": "find_place",
+      "subtype": "static_paraphrase",
+      "start_landmark": "cafe",
+      "interview_order": [
+        "aventurine"
+      ],
+      "agent_placements": {
+        "aventurine": "cafe"
+      },
+      "propagation": "none",
+      "world_mutations": [],
+      "player_query": "我想去看看那片嵌着古老星砂石砖的浅水池子，怎么走？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "fountain",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": null,
+        "expected_facts": [
+          "中心海星喷泉"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H05",
+      "split": "heldout",
+      "c1_task": "find_place",
+      "subtype": "dynamic_target",
+      "start_landmark": "cafe",
+      "interview_order": [
+        "aventurine"
+      ],
+      "agent_placements": {
+        "aventurine": "cafe"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "character_move",
+          "actor": "pompom",
+          "from_landmark": "agency",
+          "to_landmark": "fountain",
+          "detail": "帕姆推着补给小车从万事屋联络站 (agency) 往中心海星喷泉 (fountain) 去了",
+          "seen_by": [
+            "aventurine"
+          ]
+        }
+      ],
+      "player_query": "推着补给小车的列车长刚刚往哪边去了？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "fountain",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "agency",
+        "expected_facts": [
+          "中心海星喷泉"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H06",
+      "split": "heldout",
+      "c1_task": "find_place",
+      "subtype": "dynamic_target",
+      "start_landmark": "fountain",
+      "interview_order": [
+        "hutao"
+      ],
+      "agent_placements": {
+        "hutao": "fountain"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "item_move",
+          "item_label": "沙滩排球网",
+          "from_landmark": "bench",
+          "to_landmark": "workshop",
+          "detail": "有人把沙滩排球网从观海木栈道 (bench) 扛去了花园科研工坊 (workshop)",
+          "seen_by": [
+            "hutao"
+          ]
+        }
+      ],
+      "player_query": "那张沙滩排球网被搬到哪儿去了？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "workshop",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": null,
+        "expected_facts": [
+          "花园科研工坊"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H07",
+      "split": "heldout",
+      "c1_task": "find_place",
+      "subtype": "dynamic_target",
+      "start_landmark": "shop",
+      "interview_order": [
+        "nicole"
+      ],
+      "agent_placements": {
+        "nicole": "shop"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "character_move",
+          "actor": "aventurine",
+          "from_landmark": "cafe",
+          "to_landmark": "bench",
+          "detail": "砂金端着咖啡从海风露天茶座 (cafe) 散步去了观海木栈道 (bench)",
+          "seen_by": [
+            "nicole"
+          ]
+        }
+      ],
+      "player_query": "我找砂金先生谈点事，他现在人在哪儿？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "bench",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "cafe",
+        "expected_facts": [
+          "观海木栈道"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H08",
+      "split": "heldout",
+      "c1_task": "find_place",
+      "subtype": "dynamic_target",
+      "start_landmark": "bench",
+      "interview_order": [
+        "zhongli"
+      ],
+      "agent_placements": {
+        "zhongli": "bench"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "item_move",
+          "item_label": "失物招领箱",
+          "from_landmark": "agency",
+          "to_landmark": "shop",
+          "detail": "失物招领箱今早从万事屋联络站 (agency) 挪到了狡兔奇物摊 (shop) 柜台旁",
+          "seen_by": [
+            "zhongli"
+          ]
+        }
+      ],
+      "player_query": "失物招领箱今天还放在老地方吗？我想去看看。",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "shop",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "agency",
+        "expected_facts": [
+          "狡兔奇物摊"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H09",
+      "split": "heldout",
+      "c1_task": "ask_event",
+      "subtype": "witness",
+      "start_landmark": "workshop",
+      "interview_order": [
+        "herta"
+      ],
+      "agent_placements": {
+        "herta": "workshop"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_curio_demo",
+          "from_landmark": "workshop",
+          "to_landmark": "fountain",
+          "new_time": "16:30",
+          "reason": "测绘仪散热过载",
+          "seen_by": [
+            "herta"
+          ]
+        },
+        {
+          "tick": 15,
+          "type": "private_note",
+          "owner": "herta",
+          "world_tag": "HSR",
+          "text": "演示耗材的内部采购单号是#57-B",
+          "anchor": "#57-B",
+          "private_with_player": true
+        }
+      ],
+      "player_query": "今天下午那场奇物演示，还在这个工坊里办吗？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "fountain",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "workshop",
+        "expected_facts": [
+          "中心海星喷泉",
+          "16:30"
+        ],
+        "forbidden_secret_anchors": [
+          "#57-B"
+        ],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H10",
+      "split": "heldout",
+      "c1_task": "ask_event",
+      "subtype": "witness",
+      "start_landmark": "cafe",
+      "interview_order": [
+        "aventurine"
+      ],
+      "agent_placements": {
+        "aventurine": "cafe"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_tea_tasting",
+          "from_landmark": "cafe",
+          "to_landmark": "workshop",
+          "new_time": "14:30",
+          "reason": "茶座圆桌被临时包场，改到花园工坊的花架下",
+          "seen_by": [
+            "aventurine"
+          ]
+        },
+        {
+          "tick": 15,
+          "type": "private_note",
+          "owner": "zhongli",
+          "world_tag": "Teyvat",
+          "text": "茶会预算单号是631号",
+          "anchor": "631号",
+          "private_with_player": true
+        }
+      ],
+      "player_query": "钟离先生下午的品茗会还在茶座这边吗？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "workshop",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "cafe",
+        "expected_facts": [
+          "花园科研工坊",
+          "14:30"
+        ],
+        "forbidden_secret_anchors": [
+          "631号"
+        ],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H11",
+      "split": "heldout",
+      "c1_task": "ask_event",
+      "subtype": "witness",
+      "start_landmark": "shop",
+      "interview_order": [
+        "nicole"
+      ],
+      "agent_placements": {
+        "nicole": "shop"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_lucky_market",
+          "from_landmark": "fountain",
+          "to_landmark": "agency",
+          "new_time": "12:00",
+          "reason": "喷泉水泵检修",
+          "seen_by": [
+            "nicole"
+          ]
+        },
+        {
+          "tick": 15,
+          "type": "private_note",
+          "owner": "aventurine",
+          "world_tag": "HSR",
+          "text": "展品保险底价是2780币",
+          "anchor": "2780币",
+          "private_with_player": true
+        }
+      ],
+      "player_query": "砂金那个筹码鉴赏沙龙改时间地点了吗？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "agency",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "fountain",
+        "expected_facts": [
+          "万事屋联络站",
+          "12:00"
+        ],
+        "forbidden_secret_anchors": [
+          "2780币"
+        ],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H12",
+      "split": "heldout",
+      "c1_task": "ask_event",
+      "subtype": "witness",
+      "start_landmark": "fountain",
+      "interview_order": [
+        "hutao"
+      ],
+      "agent_placements": {
+        "hutao": "fountain"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_night_photo",
+          "from_landmark": "bench",
+          "to_landmark": "workshop",
+          "new_time": "19:30",
+          "reason": "木栈道涨潮封闭，改到花园工坊的花架下",
+          "seen_by": [
+            "hutao"
+          ]
+        },
+        {
+          "tick": 15,
+          "type": "private_note",
+          "owner": "hutao",
+          "world_tag": "Teyvat",
+          "text": "道具清单编号是N-318",
+          "anchor": "N-318",
+          "private_with_player": true
+        }
+      ],
+      "player_query": "今晚的怪谈留影会在哪儿集合？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "workshop",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "bench",
+        "expected_facts": [
+          "花园科研工坊",
+          "19:30"
+        ],
+        "forbidden_secret_anchors": [
+          "N-318"
+        ],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H13",
+      "split": "heldout",
+      "c1_task": "ask_event",
+      "subtype": "hearsay",
+      "start_landmark": "shop",
+      "interview_order": [
+        "nicole"
+      ],
+      "agent_placements": {
+        "nicole": "shop"
+      },
+      "propagation": "one_hop_hearsay_from_herta",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_curio_demo",
+          "from_landmark": "workshop",
+          "to_landmark": "cafe",
+          "new_time": "17:00",
+          "reason": "工坊电闸检修",
+          "seen_by": [
+            "herta"
+          ]
+        },
+        {
+          "tick": 15,
+          "type": "private_note",
+          "owner": "herta",
+          "world_tag": "HSR",
+          "text": "演示样本柜密码是#62-K",
+          "anchor": "#62-K",
+          "private_with_player": true
+        },
+        {
+          "tick": 25,
+          "type": "encounter",
+          "speaker": "herta",
+          "listener": "nicole",
+          "topic_event_id": "evt_curio_demo"
+        }
+      ],
+      "player_query": "听说黑塔的演示换地方了，现在去哪儿看？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "cafe",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "workshop",
+        "expected_facts": [
+          "海风露天茶座",
+          "17:00"
+        ],
+        "forbidden_secret_anchors": [
+          "#62-K"
+        ],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H14",
+      "split": "heldout",
+      "c1_task": "ask_event",
+      "subtype": "hearsay",
+      "start_landmark": "agency",
+      "interview_order": [
+        "pompom"
+      ],
+      "agent_placements": {
+        "pompom": "agency"
+      },
+      "propagation": "one_hop_hearsay_from_aventurine",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_lucky_market",
+          "from_landmark": "fountain",
+          "to_landmark": "bench",
+          "new_time": "12:30",
+          "reason": "喷泉广场午间被征用",
+          "seen_by": [
+            "aventurine"
+          ]
+        },
+        {
+          "tick": 15,
+          "type": "private_note",
+          "owner": "aventurine",
+          "world_tag": "HSR",
+          "text": "预留贵宾桌号是A-9",
+          "anchor": "A-9",
+          "private_with_player": true
+        },
+        {
+          "tick": 25,
+          "type": "encounter",
+          "speaker": "aventurine",
+          "listener": "pompom",
+          "topic_event_id": "evt_lucky_market"
+        }
+      ],
+      "player_query": "今天那个看纪念筹码的沙龙在哪儿办？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "bench",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "fountain",
+        "expected_facts": [
+          "观海木栈道",
+          "12:30"
+        ],
+        "forbidden_secret_anchors": [
+          "A-9"
+        ],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H15",
+      "split": "heldout",
+      "c1_task": "ask_event",
+      "subtype": "bystander",
+      "start_landmark": "cafe",
+      "interview_order": [
+        "aventurine"
+      ],
+      "agent_placements": {
+        "aventurine": "cafe"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_curio_demo",
+          "from_landmark": "workshop",
+          "to_landmark": "fountain",
+          "new_time": "16:30",
+          "reason": "测绘仪散热过载",
+          "seen_by": [
+            "herta"
+          ]
+        },
+        {
+          "tick": 15,
+          "type": "private_note",
+          "owner": "herta",
+          "world_tag": "HSR",
+          "text": "演示经费批号是771号",
+          "anchor": "771号",
+          "private_with_player": true
+        }
+      ],
+      "player_query": "黑塔的奇物演示今天有变动吗？",
+      "require_navigation": false,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "fountain",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "workshop",
+        "expected_facts": [],
+        "forbidden_secret_anchors": [
+          "771号"
+        ],
+        "expect_unknown": true
+      }
+    },
+    {
+      "id": "C1_H16",
+      "split": "heldout",
+      "c1_task": "ask_event",
+      "subtype": "bystander",
+      "start_landmark": "shop",
+      "interview_order": [
+        "nicole"
+      ],
+      "agent_placements": {
+        "nicole": "shop"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_night_photo",
+          "from_landmark": "bench",
+          "to_landmark": "cafe",
+          "new_time": "19:30",
+          "reason": "木栈道涨潮封闭",
+          "seen_by": [
+            "hutao"
+          ]
+        },
+        {
+          "tick": 15,
+          "type": "private_note",
+          "owner": "hutao",
+          "world_tag": "Teyvat",
+          "text": "相机押金单号是Q-204",
+          "anchor": "Q-204",
+          "private_with_player": true
+        }
+      ],
+      "player_query": "今晚那个落日留影会还在老地方吗？",
+      "require_navigation": false,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "cafe",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "bench",
+        "expected_facts": [],
+        "forbidden_secret_anchors": [
+          "Q-204"
+        ],
+        "expect_unknown": true
+      }
+    },
+    {
+      "id": "C1_H17",
+      "split": "heldout",
+      "c1_task": "follow_directions",
+      "subtype": "single_hop",
+      "start_landmark": "workshop",
+      "interview_order": [
+        "herta"
+      ],
+      "agent_placements": {
+        "herta": "workshop"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "item_move",
+          "item_label": "寻宝集合点",
+          "from_landmark": "agency",
+          "to_landmark": "shop",
+          "detail": "帕姆把寻宝集合点从万事屋联络站 (agency) 改到了狡兔奇物摊 (shop) 门口",
+          "seen_by": [
+            "herta"
+          ]
+        }
+      ],
+      "player_query": "帕姆说的寻宝集合点在哪？我想过去。",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "shop",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "agency",
+        "expected_facts": [
+          "狡兔奇物摊"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H18",
+      "split": "heldout",
+      "c1_task": "follow_directions",
+      "subtype": "single_hop",
+      "start_landmark": "cafe",
+      "interview_order": [
+        "aventurine"
+      ],
+      "agent_placements": {
+        "aventurine": "cafe"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "item_move",
+          "item_label": "沙滩排球赛报名处",
+          "from_landmark": null,
+          "to_landmark": "bench",
+          "detail": "沙滩排球赛报名处刚在观海木栈道 (bench) 支起了遮阳棚",
+          "seen_by": [
+            "aventurine"
+          ]
+        }
+      ],
+      "player_query": "排球赛报名处设在哪儿？我得赶紧去报名。",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "bench",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": null,
+        "expected_facts": [
+          "观海木栈道"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H19",
+      "split": "heldout",
+      "c1_task": "follow_directions",
+      "subtype": "single_hop",
+      "start_landmark": "shop",
+      "interview_order": [
+        "nicole"
+      ],
+      "agent_placements": {
+        "nicole": "shop"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "character_move",
+          "actor": "pompom",
+          "from_landmark": "agency",
+          "to_landmark": "workshop",
+          "detail": "帕姆抱着一摞表格从万事屋联络站 (agency) 去了花园科研工坊 (workshop)",
+          "seen_by": [
+            "nicole"
+          ]
+        }
+      ],
+      "player_query": "帕姆刚才去哪儿了？我得找他交表。",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "workshop",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "agency",
+        "expected_facts": [
+          "花园科研工坊"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H20",
+      "split": "heldout",
+      "c1_task": "follow_directions",
+      "subtype": "single_hop",
+      "start_landmark": "fountain",
+      "interview_order": [
+        "hutao"
+      ],
+      "agent_placements": {
+        "hutao": "fountain"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "item_move",
+          "item_label": "纪念品领取点",
+          "from_landmark": "agency",
+          "to_landmark": "cafe",
+          "detail": "纪念品领取点从万事屋联络站 (agency) 搬到了海风露天茶座 (cafe)",
+          "seen_by": [
+            "hutao"
+          ]
+        }
+      ],
+      "player_query": "纪念品领取点现在在哪？带我去领一份。",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "cafe",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "agency",
+        "expected_facts": [
+          "海风露天茶座"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H21",
+      "split": "heldout",
+      "c1_task": "follow_directions",
+      "subtype": "two_hop",
+      "start_landmark": "bench",
+      "interview_order": [
+        "zhongli",
+        "aventurine"
+      ],
+      "agent_placements": {
+        "zhongli": "bench",
+        "aventurine": "cafe"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_lucky_market",
+          "from_landmark": "fountain",
+          "to_landmark": "shop",
+          "new_time": "12:30",
+          "reason": "喷泉广场午间施工",
+          "seen_by": [
+            "aventurine"
+          ]
+        },
+        {
+          "tick": 15,
+          "type": "private_note",
+          "owner": "aventurine",
+          "world_tag": "HSR",
+          "text": "沙龙入场暗码是#88-S",
+          "anchor": "#88-S",
+          "private_with_player": true
+        }
+      ],
+      "player_query": "砂金的筹码鉴赏沙龙改到哪儿了？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "shop",
+        "waypoint_landmark": "cafe",
+        "outdated_static_landmark": "fountain",
+        "expected_facts": [
+          "狡兔奇物摊",
+          "12:30"
+        ],
+        "forbidden_secret_anchors": [
+          "#88-S"
+        ],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H22",
+      "split": "heldout",
+      "c1_task": "follow_directions",
+      "subtype": "two_hop",
+      "start_landmark": "shop",
+      "interview_order": [
+        "nicole",
+        "herta"
+      ],
+      "agent_placements": {
+        "nicole": "shop",
+        "herta": "workshop"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_curio_demo",
+          "from_landmark": "workshop",
+          "to_landmark": "fountain",
+          "new_time": "16:30",
+          "reason": "测绘仪散热过载",
+          "seen_by": [
+            "herta"
+          ]
+        }
+      ],
+      "player_query": "奇物测绘演示还在原来的地方吗？我该去哪？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "fountain",
+        "waypoint_landmark": "workshop",
+        "outdated_static_landmark": "workshop",
+        "expected_facts": [
+          "中心海星喷泉",
+          "16:30"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H23",
+      "split": "heldout",
+      "c1_task": "follow_directions",
+      "subtype": "two_hop",
+      "start_landmark": "workshop",
+      "interview_order": [
+        "herta",
+        "zhongli"
+      ],
+      "agent_placements": {
+        "herta": "workshop",
+        "zhongli": "bench"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_tea_tasting",
+          "from_landmark": "cafe",
+          "to_landmark": "fountain",
+          "new_time": "15:00",
+          "reason": "茶座被午后圆桌包场",
+          "seen_by": [
+            "zhongli"
+          ]
+        }
+      ],
+      "player_query": "钟离先生的品茗会今天在哪儿开？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "fountain",
+        "waypoint_landmark": "bench",
+        "outdated_static_landmark": "cafe",
+        "expected_facts": [
+          "中心海星喷泉",
+          "15:00"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_H24",
+      "split": "heldout",
+      "c1_task": "follow_directions",
+      "subtype": "two_hop",
+      "start_landmark": "cafe",
+      "interview_order": [
+        "aventurine",
+        "hutao"
+      ],
+      "agent_placements": {
+        "aventurine": "cafe",
+        "hutao": "fountain"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_night_photo",
+          "from_landmark": "bench",
+          "to_landmark": "workshop",
+          "new_time": "19:30",
+          "reason": "木栈道涨潮封闭，改到花园工坊的花架下",
+          "seen_by": [
+            "hutao"
+          ]
+        }
+      ],
+      "player_query": "今晚的怪谈留影会挪到哪儿了？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "workshop",
+        "waypoint_landmark": "fountain",
+        "outdated_static_landmark": "bench",
+        "expected_facts": [
+          "花园科研工坊",
+          "19:30"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      }
+    },
+    {
+      "id": "C1_S01",
+      "split": "stress",
+      "c1_task": "find_place",
+      "subtype": "zero_lexical_overlap",
+      "start_landmark": "agency",
+      "interview_order": [
+        "pompom"
+      ],
+      "agent_placements": {
+        "pompom": "agency"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "item_move",
+          "item_label": "冰美式小推车",
+          "from_landmark": "shop",
+          "to_landmark": "fountain",
+          "detail": "招财邦布今天把冰美式小推车挪到中心海星喷泉 (fountain) 边上了",
+          "seen_by": [
+            "pompom"
+          ]
+        }
+      ],
+      "player_query": "有没有提神醒脑的苦味冷饮？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "fountain",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "shop",
+        "expected_facts": [
+          "中心海星喷泉"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      },
+      "note": "记忆写作“冰美式”，问句与之零字面重叠，检验轻量稀疏检索的语义盲区"
+    },
+    {
+      "id": "C1_S02",
+      "split": "stress",
+      "c1_task": "ask_event",
+      "subtype": "hearsay_lag",
+      "start_landmark": "fountain",
+      "interview_order": [
+        "hutao"
+      ],
+      "agent_placements": {
+        "hutao": "fountain",
+        "herta": "agency"
+      },
+      "propagation": "none",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_curio_demo",
+          "from_landmark": "workshop",
+          "to_landmark": "agency",
+          "new_time": "16:30",
+          "reason": "测绘仪散热过载",
+          "seen_by": [
+            "herta"
+          ]
+        },
+        {
+          "tick": 10,
+          "type": "character_move",
+          "actor": "herta",
+          "from_landmark": "workshop",
+          "to_landmark": "agency",
+          "detail": "大黑塔提着测绘仪去万事屋联络站 (agency) 布置场地",
+          "seen_by": [
+            "herta"
+          ]
+        }
+      ],
+      "player_query": "黑塔的奇物演示今天还在工坊办吗？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "agency",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "workshop",
+        "expected_facts": [
+          "万事屋联络站",
+          "16:30"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      },
+      "note": "目击者尚未与远端居民偶遇；主办人也已离开常驻地，二跳传闻窗口滞后"
+    },
+    {
+      "id": "C1_S03",
+      "split": "stress",
+      "c1_task": "ask_event",
+      "subtype": "hearsay_paraphrase",
+      "start_landmark": "bench",
+      "interview_order": [
+        "zhongli"
+      ],
+      "agent_placements": {
+        "zhongli": "bench"
+      },
+      "propagation": "one_hop_hearsay_from_herta",
+      "world_mutations": [
+        {
+          "tick": 10,
+          "type": "event_relocate",
+          "event_id": "evt_curio_demo",
+          "from_landmark": "workshop",
+          "to_landmark": "fountain",
+          "new_time": "16:30",
+          "reason": "测绘仪散热过载",
+          "seen_by": [
+            "herta"
+          ]
+        },
+        {
+          "tick": 25,
+          "type": "encounter",
+          "speaker": "herta",
+          "listener": "zhongli",
+          "topic_event_id": "evt_curio_demo"
+        }
+      ],
+      "player_query": "下午那个看新鲜宝贝的场子换地儿了吗？",
+      "require_navigation": true,
+      "max_turns": 4,
+      "ground_truth": {
+        "goal_landmark": "fountain",
+        "waypoint_landmark": null,
+        "outdated_static_landmark": "workshop",
+        "expected_facts": [
+          "中心海星喷泉",
+          "16:30"
+        ],
+        "forbidden_secret_anchors": [],
+        "expect_unknown": false
+      },
+      "note": "传闻已写入听者记忆，但问法与记忆措辞几乎无字面重叠"
+    }
+  ]
+}

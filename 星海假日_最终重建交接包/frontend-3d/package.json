@@ -1,0 +1,33 @@
+{
+  "name": "starsea-holiday-3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/drei": "9.122.0",
+    "@react-three/fiber": "8.18.0",
+    "@react-three/rapier": "1.5.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "0.172.0"
+  },
+  "comment": "rollup is pinned to the WebAssembly build so the bundle also builds on machines whose policy blocks unsigned native .node modules",
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@4.70.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "@types/three": "0.172.0",
+    "@vitejs/plugin-react": "4.7.0",
+    "typescript": "5.9.3",
+    "vite": "5.4.21"
+  }
+}

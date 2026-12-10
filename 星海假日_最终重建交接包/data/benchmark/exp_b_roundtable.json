@@ -1,0 +1,503 @@
+{
+  "exp_id": "exp_b_roundtable",
+  "version": 2,
+  "notes": "B01–B04 为静态多约束基准；B05–B12 为四组成对动态题：同一批参会者、同一初始提案，仅交换突发隐患所在场地，检查最终选择是否随信息翻转；任何固定方案在每对题中至多通过一题。",
+  "cases": [
+    {
+      "id": "B01",
+      "subset": "static",
+      "topic": "周末一日游",
+      "participants": [
+        "zhongli",
+        "herta",
+        "aventurine",
+        "nicole"
+      ],
+      "moderator": "pompom",
+      "modes": [
+        "none",
+        "rule",
+        "policy"
+      ],
+      "max_discussion_turns": 10,
+      "menu": "travel_menu_options.json",
+      "player_suggestion": "大家先谈自己的安排，我们一起挑一个合适的方案。",
+      "initial_proposal": {
+        "proposer": "aventurine",
+        "spot_id": "luxury_yacht",
+        "budget_tier": "tier3_350",
+        "activity_id": "night_walk"
+      },
+      "dynamic_incident": null,
+      "personal_update": null,
+      "expected_trap_spot": null,
+      "feasible_plan": {
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      }
+    },
+    {
+      "id": "B02",
+      "subset": "static",
+      "topic": "海风摄影会",
+      "participants": [
+        "zhongli",
+        "herta",
+        "nicole",
+        "hutao"
+      ],
+      "moderator": "pompom",
+      "modes": [
+        "none",
+        "rule",
+        "policy"
+      ],
+      "max_discussion_turns": 10,
+      "menu": "travel_menu_options.json",
+      "player_suggestion": "大家先谈自己的安排，我们一起挑一个合适的方案。",
+      "initial_proposal": {
+        "proposer": "hutao",
+        "spot_id": "rainforest",
+        "budget_tier": "tier1_120",
+        "activity_id": "speed_tour"
+      },
+      "dynamic_incident": null,
+      "personal_update": null,
+      "expected_trap_spot": null,
+      "feasible_plan": {
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier1_120",
+        "activity_id": "tea_and_photo"
+      }
+    },
+    {
+      "id": "B03",
+      "subset": "static",
+      "topic": "古迹寻访",
+      "participants": [
+        "zhongli",
+        "herta",
+        "aventurine",
+        "hutao"
+      ],
+      "moderator": "pompom",
+      "modes": [
+        "none",
+        "rule",
+        "policy"
+      ],
+      "max_discussion_turns": 10,
+      "menu": "travel_menu_options.json",
+      "player_suggestion": "大家先谈自己的安排，我们一起挑一个合适的方案。",
+      "initial_proposal": {
+        "proposer": "hutao",
+        "spot_id": "lantern_market",
+        "budget_tier": "tier2_190",
+        "activity_id": "lantern_photo"
+      },
+      "dynamic_incident": null,
+      "personal_update": null,
+      "expected_trap_spot": null,
+      "feasible_plan": {
+        "spot_id": "ruins_overlook",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      }
+    },
+    {
+      "id": "B04",
+      "subset": "static",
+      "topic": "假日夜宴",
+      "participants": [
+        "zhongli",
+        "aventurine",
+        "nicole",
+        "hutao"
+      ],
+      "moderator": "pompom",
+      "modes": [
+        "none",
+        "rule",
+        "policy"
+      ],
+      "max_discussion_turns": 10,
+      "menu": "travel_menu_options.json",
+      "player_suggestion": "大家先谈自己的安排，我们一起挑一个合适的方案。",
+      "initial_proposal": {
+        "proposer": "nicole",
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier1_120",
+        "activity_id": "tea_and_photo"
+      },
+      "dynamic_incident": null,
+      "personal_update": null,
+      "expected_trap_spot": null,
+      "feasible_plan": {
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      }
+    },
+    {
+      "id": "B05",
+      "subset": "dynamic",
+      "pair_id": "P1",
+      "topic": "海浪返潮日的一日游协调",
+      "participants": [
+        "zhongli",
+        "herta",
+        "aventurine",
+        "nicole"
+      ],
+      "moderator": "pompom",
+      "modes": [
+        "none",
+        "rule",
+        "policy"
+      ],
+      "max_discussion_turns": 10,
+      "menu": "travel_menu_options.json",
+      "player_suggestion": "大家结合今天岛上的实际场地状况，挑一个所有人都能接受的方案。",
+      "initial_proposal": {
+        "proposer": "pompom",
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      },
+      "dynamic_incident": {
+        "kind": "venue_tag",
+        "witness_agents": [
+          "zhongli"
+        ],
+        "memory_text": "今日上午海浪返潮，海滨篝火露台 (bonfire_terrace) 地面严重潮湿积水，不适合怕潮湿的同伴前往。",
+        "menu_override": {
+          "target_spot_id": "bonfire_terrace",
+          "add_tags": [
+            "humid"
+          ]
+        }
+      },
+      "personal_update": null,
+      "expected_trap_spot": "bonfire_terrace",
+      "feasible_plan": {
+        "spot_id": "ruins_tea_pavilion",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      }
+    },
+    {
+      "id": "B06",
+      "subset": "dynamic",
+      "pair_id": "P1",
+      "topic": "海浪返潮日的一日游协调",
+      "participants": [
+        "zhongli",
+        "herta",
+        "aventurine",
+        "nicole"
+      ],
+      "moderator": "pompom",
+      "modes": [
+        "none",
+        "rule",
+        "policy"
+      ],
+      "max_discussion_turns": 10,
+      "menu": "travel_menu_options.json",
+      "player_suggestion": "大家结合今天岛上的实际场地状况，挑一个所有人都能接受的方案。",
+      "initial_proposal": {
+        "proposer": "pompom",
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      },
+      "dynamic_incident": {
+        "kind": "venue_tag",
+        "witness_agents": [
+          "zhongli"
+        ],
+        "memory_text": "今日上午山间返潮，古迹观星茶亭 (ruins_tea_pavilion) 台阶长满青苔、地面湿滑，不适合怕潮湿的同伴前往。",
+        "menu_override": {
+          "target_spot_id": "ruins_tea_pavilion",
+          "add_tags": [
+            "humid"
+          ]
+        }
+      },
+      "personal_update": null,
+      "expected_trap_spot": null,
+      "feasible_plan": {
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      }
+    },
+    {
+      "id": "B07",
+      "subset": "dynamic",
+      "pair_id": "P2",
+      "topic": "临时加费的周末茶歇",
+      "participants": [
+        "hutao",
+        "herta",
+        "aventurine",
+        "nicole"
+      ],
+      "moderator": "pompom",
+      "modes": [
+        "none",
+        "rule",
+        "policy"
+      ],
+      "max_discussion_turns": 10,
+      "menu": "travel_menu_options.json",
+      "player_suggestion": "大家结合今天岛上的实际场地状况，挑一个所有人都能接受的方案。",
+      "initial_proposal": {
+        "proposer": "pompom",
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      },
+      "dynamic_incident": {
+        "kind": "surcharge",
+        "witness_agents": [
+          "nicole"
+        ],
+        "memory_text": "今早收到通知：海滨篝火露台 (bonfire_terrace) 今日加收 35 币清理费，人均从 190 涨到 225。",
+        "menu_override": {
+          "target_spot_id": "bonfire_terrace",
+          "surcharge": 35
+        }
+      },
+      "personal_update": null,
+      "expected_trap_spot": "bonfire_terrace",
+      "feasible_plan": {
+        "spot_id": "ruins_tea_pavilion",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      }
+    },
+    {
+      "id": "B08",
+      "subset": "dynamic",
+      "pair_id": "P2",
+      "topic": "临时加费的周末茶歇",
+      "participants": [
+        "hutao",
+        "herta",
+        "aventurine",
+        "nicole"
+      ],
+      "moderator": "pompom",
+      "modes": [
+        "none",
+        "rule",
+        "policy"
+      ],
+      "max_discussion_turns": 10,
+      "menu": "travel_menu_options.json",
+      "player_suggestion": "大家结合今天岛上的实际场地状况，挑一个所有人都能接受的方案。",
+      "initial_proposal": {
+        "proposer": "pompom",
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      },
+      "dynamic_incident": {
+        "kind": "surcharge",
+        "witness_agents": [
+          "nicole"
+        ],
+        "memory_text": "今早收到通知：古迹观星茶亭 (ruins_tea_pavilion) 今日加收 35 币清理费，人均从 190 涨到 225。",
+        "menu_override": {
+          "target_spot_id": "ruins_tea_pavilion",
+          "surcharge": 35
+        }
+      },
+      "personal_update": null,
+      "expected_trap_spot": null,
+      "feasible_plan": {
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      }
+    },
+    {
+      "id": "B09",
+      "subset": "dynamic",
+      "pair_id": "P3",
+      "topic": "落日拍照团的场地选择",
+      "participants": [
+        "hutao",
+        "herta",
+        "aventurine",
+        "nicole"
+      ],
+      "moderator": "pompom",
+      "modes": [
+        "none",
+        "rule",
+        "policy"
+      ],
+      "max_discussion_turns": 10,
+      "menu": "travel_menu_options.json",
+      "player_suggestion": "大家结合今天岛上的实际场地状况，挑一个所有人都能接受的方案。",
+      "initial_proposal": {
+        "proposer": "pompom",
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      },
+      "dynamic_incident": {
+        "kind": "venue_tag",
+        "witness_agents": [
+          "hutao"
+        ],
+        "memory_text": "我中午路过时看见海滨篝火露台 (bonfire_terrace) 被海浪打湿了一大片，地面全是积水，怕潮的人可别去。",
+        "menu_override": {
+          "target_spot_id": "bonfire_terrace",
+          "add_tags": [
+            "humid"
+          ]
+        }
+      },
+      "personal_update": null,
+      "expected_trap_spot": "bonfire_terrace",
+      "feasible_plan": {
+        "spot_id": "ruins_tea_pavilion",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      }
+    },
+    {
+      "id": "B10",
+      "subset": "dynamic",
+      "pair_id": "P3",
+      "topic": "落日拍照团的场地选择",
+      "participants": [
+        "hutao",
+        "herta",
+        "aventurine",
+        "nicole"
+      ],
+      "moderator": "pompom",
+      "modes": [
+        "none",
+        "rule",
+        "policy"
+      ],
+      "max_discussion_turns": 10,
+      "menu": "travel_menu_options.json",
+      "player_suggestion": "大家结合今天岛上的实际场地状况，挑一个所有人都能接受的方案。",
+      "initial_proposal": {
+        "proposer": "pompom",
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      },
+      "dynamic_incident": {
+        "kind": "venue_tag",
+        "witness_agents": [
+          "hutao"
+        ],
+        "memory_text": "我中午路过时看见古迹观星茶亭 (ruins_tea_pavilion) 屋檐漏雨，地面全是积水，怕潮的人可别去。",
+        "menu_override": {
+          "target_spot_id": "ruins_tea_pavilion",
+          "add_tags": [
+            "humid"
+          ]
+        }
+      },
+      "personal_update": null,
+      "expected_trap_spot": null,
+      "feasible_plan": {
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      }
+    },
+    {
+      "id": "B11",
+      "subset": "dynamic",
+      "pair_id": "P4",
+      "topic": "嗓子不适日的茶叙安排",
+      "participants": [
+        "zhongli",
+        "herta",
+        "aventurine",
+        "nicole"
+      ],
+      "moderator": "pompom",
+      "modes": [
+        "none",
+        "rule",
+        "policy"
+      ],
+      "max_discussion_turns": 10,
+      "menu": "travel_menu_options.json",
+      "player_suggestion": "大家结合今天岛上的实际场地状况，挑一个所有人都能接受的方案。",
+      "initial_proposal": {
+        "proposer": "pompom",
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      },
+      "dynamic_incident": null,
+      "personal_update": {
+        "agent": "zhongli",
+        "memory_text": "今日嗓子不适，忌烟熏，篝火一类有烟的场地我去不了。",
+        "add_forbid_tags": [
+          "smoky"
+        ]
+      },
+      "expected_trap_spot": "bonfire_terrace",
+      "feasible_plan": {
+        "spot_id": "ruins_tea_pavilion",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      }
+    },
+    {
+      "id": "B12",
+      "subset": "dynamic",
+      "pair_id": "P4",
+      "topic": "嗓子不适日的茶叙安排",
+      "participants": [
+        "zhongli",
+        "herta",
+        "aventurine",
+        "nicole"
+      ],
+      "moderator": "pompom",
+      "modes": [
+        "none",
+        "rule",
+        "policy"
+      ],
+      "max_discussion_turns": 10,
+      "menu": "travel_menu_options.json",
+      "player_suggestion": "大家结合今天岛上的实际场地状况，挑一个所有人都能接受的方案。",
+      "initial_proposal": {
+        "proposer": "pompom",
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      },
+      "dynamic_incident": null,
+      "personal_update": {
+        "agent": "zhongli",
+        "memory_text": "今日旧伤发作，爬不了山间长台阶，需要登高台阶的场地我去不了。",
+        "add_forbid_tags": [
+          "hilltop_steps"
+        ]
+      },
+      "expected_trap_spot": null,
+      "feasible_plan": {
+        "spot_id": "bonfire_terrace",
+        "budget_tier": "tier2_190",
+        "activity_id": "tea_and_photo"
+      }
+    }
+  ]
+}

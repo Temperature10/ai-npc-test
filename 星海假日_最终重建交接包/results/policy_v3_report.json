@@ -1,0 +1,19 @@
+{
+  "dev_macro_f1_v2": 0.8669,
+  "dev_macro_f1_v3": 1.0,
+  "params": {
+    "secondary_bonus": 20.0,
+    "nag_penalty": 10.0,
+    "low_energy_threshold": 30.0,
+    "low_energy_penalty": 10.0,
+    "bystander_penalty": 0.0,
+    "guarantor_threshold": 60.0,
+    "guarantor_bonus": 0.0,
+    "diminishing_factor": 0.5,
+    "counter_band": 20.0
+  },
+  "v2_errors": {
+    "COUNTER_OFFER->ACCEPT": 5
+  },
+  "v3_errors": {}
+}

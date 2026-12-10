@@ -1,0 +1,162 @@
+{
+  "liyue": {
+    "kind": "官网角色介绍",
+    "title": "璃月角色 · 钟离与胡桃",
+    "url": "https://ys.mihoyo.com/main/m/character/liyue?char=0"
+  },
+  "zl_life": {
+    "kind": "米游社观测枢 · 游戏内文本",
+    "title": "钟离 · 角色故事与神之心",
+    "url": "https://baike.mihoyo.com/ys/obc/content/1290/detail?bbs_presentation_style=no_header"
+  },
+  "zl_guest": {
+    "kind": "官网角色介绍",
+    "title": "钟离 · 往生堂客卿",
+    "url": "https://ys.mihoyo.com/main/news/detail/11850"
+  },
+  "zl_buy": {
+    "kind": "官网角色演示",
+    "title": "钟离 · 额外的记账",
+    "url": "https://ys.mihoyo.com/main/news/detail/11833"
+  },
+  "zl_dragon": {
+    "kind": "官网剧情短片",
+    "title": "创龙点睛",
+    "url": "https://ys.mihoyo.com/main/news/detail/15262"
+  },
+  "zl_farewell": {
+    "kind": "米游社观测枢 · 主线剧情整理",
+    "title": "七星八门 · 璃月主线与送仙典仪",
+    "url": "https://baike.mihoyo.com/ys/obc/content/506071/detail?bbs_presentation_style=no_header"
+  },
+  "ht_life": {
+    "kind": "米游社观测枢 · 游戏内文本",
+    "title": "胡桃 · 角色故事、帽子的来历与神之眼",
+    "url": "https://baike.mihoyo.com/ys/obc/content/1627/detail?bbs_presentation_style=no_header"
+  },
+  "ht_wiki": {
+    "kind": "HoYoWiki · 游戏角色档案",
+    "title": "胡桃 · 故事与语音",
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/34/?lang=en-us"
+  },
+  "ht_teaser": {
+    "kind": "官网角色演示",
+    "title": "胡桃 · 吓到了吗？",
+    "url": "https://ys.mihoyo.com/main/news/detail/14355"
+  },
+  "herta_profile": {
+    "kind": "官方角色短片",
+    "title": "天外卫星通信 · 大黑塔",
+    "url": "https://www.youtube.com/watch?v=RbE0VqWIn-o"
+  },
+  "hsr_world": {
+    "kind": "官网角色资料",
+    "title": "黑塔空间站 · 黑塔、艾丝妲、阮·梅",
+    "url": "https://sr.mihoyo.com/main?nav=world"
+  },
+  "herta_station": {
+    "kind": "HoYoWiki · 游戏内智库",
+    "title": "黑塔空间站",
+    "url": "https://wiki.hoyolab.com/pc/hsr/entry/951?crawler=Googlebot"
+  },
+  "herta_story": {
+    "kind": "第三方转录 · 游戏内文本",
+    "title": "大黑塔 · 角色故事一至四",
+    "url": "https://starrailstation.com/cn/character/theherta"
+  },
+  "herta_gears": {
+    "kind": "HoYoWiki · 游戏内玩法",
+    "title": "模拟宇宙 · 黄金与机械",
+    "url": "https://wiki.hoyolab.com/pc/hsr/entry/1918?lang=en-us"
+  },
+  "av_profile": {
+    "kind": "官方角色专题",
+    "title": "砂金 · 角色介绍",
+    "url": "https://www.miyoushe.com/sr/topicDetail/1730"
+  },
+  "av_card": {
+    "kind": "HoYoWiki · 游戏角色档案",
+    "title": "砂金 · 角色故事与语音",
+    "url": "https://wiki.hoyolab.com/pc/hsr/entry/1920?lang=ja-jp"
+  },
+  "av_story": {
+    "kind": "第三方转录 · 游戏内文本",
+    "title": "砂金 · 角色故事一至四",
+    "url": "https://starrailstation.com/cn/character/aventurine"
+  },
+  "penacony": {
+    "kind": "HoYoWiki · 游戏内开拓任务",
+    "title": "匹诺康尼 · 长日入夜行",
+    "url": "https://wiki.hoyolab.com/pc/hsr/entry/2629?lang=en-us"
+  },
+  "av_goodbye": {
+    "kind": "第三方转录 · 游戏内开拓任务",
+    "title": "匹诺康尼 · 行过死荫之地",
+    "url": "https://wiki.biligame.com/sr/行过死荫之地"
+  },
+  "nic_profile": {
+    "kind": "官网角色资料",
+    "title": "妮可 · 狡兔屋",
+    "url": "https://zzz.mihoyo.com/m/character"
+  },
+  "nic_shop": {
+    "kind": "HoYoWiki · 阵营与官方栏目",
+    "title": "温柔之家、丽都放大镜 · 妮可篇与安比篇",
+    "url": "https://wiki.hoyolab.com/pc/zzz/entry/2?lang=zh-cn"
+  },
+  "nic_archive": {
+    "kind": "第三方转录 · 游戏内代理人档案",
+    "title": "妮可 · 代理人档案（发行版）",
+    "url": "https://zzz.gachabase.net/agents/1031/nicole/release/1.1.0/3710982?lang=en"
+  },
+  "nic_anby": {
+    "kind": "官网角色介绍",
+    "title": "安比 · 德玛拉",
+    "url": "https://zzz.mihoyo.com/news/102155"
+  },
+  "nic_ad": {
+    "kind": "官网角色栏目",
+    "title": "狡兔屋宣传页 · 妮可给绳匠的留言",
+    "url": "https://zzz.mihoyo.com/news/123137"
+  },
+  "nic_hope": {
+    "kind": "官方角色短片",
+    "title": "妮可 · 希望的标价",
+    "url": "https://www.bilibili.com/video/BV1ya4y1z7XG/"
+  },
+  "nic_video": {
+    "kind": "官方角色短片",
+    "title": "妮可 · 当生意来敲门",
+    "url": "https://www.youtube.com/watch?v=0yeCG-74xBY"
+  },
+  "pom_profile": {
+    "kind": "HoYoWiki · 游戏角色资料",
+    "title": "帕姆 · 星穹列车列车长",
+    "url": "https://wiki.hoyolab.com/pc/hsr/entry/581?lang=fr-fr"
+  },
+  "pom_party": {
+    "kind": "官网版本介绍",
+    "title": "2.7 版本 · 派对车厢与帕姆的新衣",
+    "url": "https://sr.mihoyo.com/news/127241?nav=home"
+  },
+  "pom_help": {
+    "kind": "官网版本活动",
+    "title": "帕姆帮帮",
+    "url": "https://sr.mihoyo.com/news/163630?lang=en-us&nav=news&type=news"
+  },
+  "pom_visits": {
+    "kind": "米游社玩家整理 · 游戏内对话",
+    "title": "列车上的帕姆 · 车厢日常对话",
+    "url": "https://www.miyoushe.com/sr/article/52157396"
+  },
+  "boo_guide": {
+    "kind": "官网世界观指南",
+    "title": "新艾利都入住指南 · 邦布篇",
+    "url": "https://zenless.hoyoverse.com/zh-tw/news/102383"
+  },
+  "boo_gulliver": {
+    "kind": "官网邦布说明书",
+    "title": "格列佛探员",
+    "url": "https://zenless.hoyoverse.com/zh-cn/news/127393"
+  }
+}

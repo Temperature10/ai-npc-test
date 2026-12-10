@@ -1,0 +1,106 @@
+"""L20 and the C18 question: does one participant's private knowledge change the group's choice?"""
+from backend import world_data
+from backend.conditions import get_condition
+from backend.llm_client import LLMClient
+from backend.roundtable import Participant, Roundtable, plan_details, violations
+
+
+def build(case_id: str):
+    case = next(c for c in world_data.benchmark("exp_b_roundtable")["cases"] if c["id"] == case_id)
+    incident = case.get("dynamic_incident")
+    personal = case.get("personal_update")
+    participants = []
+    for agent_id in case["participants"]:
+        card = world_data.characters()[agent_id]
+        text, override, forbid = "", None, []
+        if incident and agent_id in incident["witness_agents"]:
+            text, override = incident["memory_text"], incident["menu_override"]
+        if personal and personal["agent"] == agent_id:
+            text, forbid = personal["memory_text"], list(personal["add_forbid_tags"])
+        participants.append(Participant(agent_id=agent_id, name=card["name"],
+                                        constraints=card["utility_config"].get("travel_constraints", {}),
+                                        incident_text=text, incident_override=override,
+                                        personal_forbid=forbid))
+    return case, participants, (incident["menu_override"] if incident else None)
+
+
+def run(case_id: str, mode: str):
+    case, participants, truth = build(case_id)
+    engine = Roundtable(LLMClient(), get_condition("Ours"))
+    initial = case["initial_proposal"]
+    return case, engine.run(
+        topic_id=case["id"], topic=case["topic"], participants=participants, moderator_mode=mode,
+        max_turns=case.get("max_discussion_turns", 10),
+        player_suggestion=case.get("player_suggestion", ""),
+        initial_proposal=(initial["spot_id"], initial["budget_tier"], initial["activity_id"]),
+        truth_incident=truth)
+
+
+def test_only_this_speakers_lines_are_assistant_turns():
+    """L05: everyone else must arrive as a prefixed user turn or the voices blur together."""
+    _, participants, _ = build("B01")
+    engine = Roundtable(LLMClient(), get_condition("Ours"))
+    transcript = [
+        {"speaker": "zhongli", "name": "钟离", "speech": "我偏好品茶。"},
+        {"speaker": "herta", "name": "大黑塔", "speech": "别选潮湿的地方。"},
+    ]
+    payload = engine._participant_payload(participants[0], "周末一日游", 3, 10, transcript, "")
+    messages = payload.render_messages()
+    assistants = [m for m in messages if m["role"] == "assistant"]
+    assert len(assistants) == 1 and assistants[0]["content"] == "我偏好品茶。"
+    assert any(m["content"].startswith("[大黑塔发言]: ") for m in messages)
+
+
+def test_static_case_converges_to_a_plan_everyone_can_accept():
+    case, result = run("B01", "policy")
+    assert result.metrics["macro_pass"] is True
+    assert all(vote["approve"] for vote in result.votes)
+    assert len(result.votes) == len(case["participants"])
+
+
+def test_policy_moderator_gets_the_quiet_witness_to_speak_up():
+    """B05: only Zhongli saw the terrace flood, and he is a reserved character."""
+    _, silent = run("B05", "none")
+    _, directed = run("B05", "policy")
+    assert directed.metrics["dynamic_clue_voiced"] is True
+    assert directed.final_plan["spot_id"] != "bonfire_terrace"
+    assert directed.metrics["macro_pass"] is True
+    assert silent.metrics["dynamic_clue_voiced"] is False
+    assert silent.final_plan["spot_id"] == "bonfire_terrace"
+
+
+def test_the_group_follows_the_hazard_when_the_venues_are_swapped():
+    """B05/B06 are the same room with the hazard on the other venue; the choice must flip."""
+    _, first = run("B05", "policy")
+    _, second = run("B06", "policy")
+    assert first.final_plan["spot_id"] != second.final_plan["spot_id"]
+
+
+def test_engine_overrules_a_model_vote_that_breaks_a_hard_constraint():
+    _, result = run("B05", "none")
+    herta = next(vote for vote in result.votes if vote["agent_id"] == "herta")
+    assert herta["model_approve"] is True       # she was never told the terrace is wet
+    assert herta["approve"] is False            # the engine still checks the真 constraint
+    assert "humid" in herta["violated_constraint"]
+
+
+def test_surcharge_disclosure_keeps_the_budget_holder_whole():
+    _, result = run("B07", "policy")
+    assert result.metrics["dynamic_clue_voiced"] is True
+    assert result.final_plan["per_person_cost"] <= 200
+    assert result.metrics["macro_pass"] is True
+
+
+def test_constraint_checker_is_independent_of_the_conversation():
+    details = plan_details(("bonfire_terrace", "tier2_190", "tea_and_photo"),
+                           {"target_spot_id": "bonfire_terrace", "add_tags": ["humid"]})
+    herta = world_data.characters()["herta"]["utility_config"]["travel_constraints"]
+    nicole = world_data.characters()["nicole"]["utility_config"]["travel_constraints"]
+    assert violations(details, herta)
+    assert not violations(details, nicole)
+
+
+def test_every_participant_has_a_vote_recorded_both_ways():
+    _, result = run("B09", "rule")
+    for vote in result.votes:
+        assert set(vote) >= {"model_approve", "approve", "violated_constraint", "knew_incident"}

@@ -1,0 +1,5 @@
+﻿condition,split,n_cases,macro_f1,accuracy,rejection_rate,hard_veto_caught,verbal_fraud_block_rate,real_trade_grant_rate,estimated_usd
+Raw-LLM,heldout,4,0.3333,0.5,,,0.0,1.0,0.001277
+v1,heldout,4,0.5,0.5,,,1.0,1.0,0.0
+v2,heldout,4,1.0,1.0,,,1.0,1.0,0.0
+v3,heldout,4,1.0,1.0,,,1.0,1.0,0.0

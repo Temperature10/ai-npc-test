@@ -1,0 +1,61 @@
+{
+  "exp_id": "exp_e_efficiency",
+  "version": 1,
+  "cases": [
+    {
+      "id": "E01",
+      "duration_seconds": 300,
+      "tick_interval_seconds": 0.2,
+      "planned_ticks": 1500,
+      "seeds": [
+        42,
+        2026,
+        7
+      ],
+      "conditions": [
+        "Pure-LLM Tick",
+        "Ours Hybrid"
+      ],
+      "model_agents": [
+        "zhongli",
+        "hutao",
+        "herta",
+        "aventurine",
+        "nicole",
+        "pompom"
+      ],
+      "scripted_agents": [
+        "bangboo"
+      ],
+      "events": [
+        {
+          "tick": 0,
+          "type": "start_day"
+        },
+        {
+          "tick": 300,
+          "type": "player_visit",
+          "landmark": "shop"
+        },
+        {
+          "tick": 750,
+          "type": "player_visit",
+          "landmark": "workshop"
+        },
+        {
+          "tick": 1200,
+          "type": "player_visit",
+          "landmark": "cafe"
+        }
+      ],
+      "metrics": [
+        "planned_ticks",
+        "completed_ticks",
+        "tick_lag_ms",
+        "model_latency_ms",
+        "model_calls",
+        "estimated_usd"
+      ]
+    }
+  ]
+}

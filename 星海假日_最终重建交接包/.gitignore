@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+frontend-3d/dist/
+saves/
+_assets_raw/
+.env
+*.log
+# 195 MB source archive: already shipped inside 最终重建交接包v1.zip at the repo root, and over
+# GitHub's 100 MB per-file limit. Regenerate the optimised assets with scripts/build_assets.py.
+建模.zip
+results/local/
+results/camera/
+results/tmp_c/
+# intermediate smoke runs; the final one (results/online_smoke_final) is kept as evidence
+results/online_smoke/
+results/online_smoke2/
+results/online_smoke3/
+results/online_smoke4/
+results/online_smoke_c/

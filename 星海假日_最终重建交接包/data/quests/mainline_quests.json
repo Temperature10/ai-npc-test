@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "coin_baseline": {
+    "start_coins": 200,
+    "purchases": {"tea_snack": 50, "iced_americano": 30},
+    "expected_final_coins": 690,
+    "expected_inventory": ["imaginary_watch", "detector_device"]
+  },
+  "quests": [
+    {
+      "quest_id": "Q1_find_watch",
+      "order": 1,
+      "title": "失落的虚数怀表",
+      "description": "上午花园工坊一带遗失了一枚虚数怀表，去向当时可能在附近的居民打听线索。",
+      "steps": [
+        "向当时可能在花园工坊附近的居民打听怀表去向",
+        "找到拾到怀表的人，交涉取回怀表"
+      ],
+      "reward_coins": 150,
+      "item_id": "imaginary_watch"
+    },
+    {
+      "quest_id": "Q2_gift_prep",
+      "order": 2,
+      "title": "一份合心意的茶点",
+      "description": "打听钟离的下午茶喜好，准备一份合心意的礼物。",
+      "steps": [
+        "向钟离打听下午茶喜好",
+        "在招财邦布的摊位购买茶点",
+        "在对话面板勾选茶点并赠给钟离"
+      ],
+      "reward_coins": 100,
+      "item_id": "tea_snack"
+    },
+    {
+      "quest_id": "Q3_persuade_herta",
+      "order": 3,
+      "title": "借用探测仪",
+      "description": "大黑塔有一台跨界探测仪，先问问她愿意交换的条件。实物或可信的情报都可能打动她。",
+      "steps": [
+        "向大黑塔借探测仪，问清交换条件",
+        "出示她要的实物，或带着可信的地质情报回去交涉"
+      ],
+      "reward_coins": 120,
+      "item_id": "detector_device"
+    },
+    {
+      "quest_id": "Q4_weekend_trip",
+      "order": 4,
+      "title": "周末的海风圆桌",
+      "description": "到海风露天茶座召集钟离、大黑塔、砂金、妮可，在帕姆主持下商量大家都能接受的周末出游方案。",
+      "steps": [
+        "在海风露天茶座发起圆桌（按 G）",
+        "提交方案并获得四名参会者的有效赞成票"
+      ],
+      "reward_coins": 200,
+      "roundtable_topics": ["weekend_trip_01", "weekend_trip_dynamic"],
+      "participants": ["zhongli", "herta", "aventurine", "nicole"],
+      "default_plan": {"spot_id": "bonfire_terrace", "budget_tier": "tier2_190", "activity_id": "tea_and_photo"}
+    }
+  ]
+}

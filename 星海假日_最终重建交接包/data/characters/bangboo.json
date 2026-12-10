@@ -1,0 +1,119 @@
+{
+  "id": "bangboo",
+  "name": "招财邦布",
+  "world_tag": "ZZZ",
+  "color": "#7A8B99",
+  "title": "杂货店员",
+  "tier": "L1",
+  "avatar_emotions": {
+    "neutral": "/3d/ui/avatars/bangboo.svg#neutral",
+    "happy": "/3d/ui/avatars/bangboo.svg#happy",
+    "disdain": "/3d/ui/avatars/bangboo.svg#disdain",
+    "thinking": "/3d/ui/avatars/bangboo.svg#thinking"
+  },
+  "daily_schedule": [
+    {
+      "start_hour": 0,
+      "end_hour": 8,
+      "landmark": "shop",
+      "activity": "收银"
+    },
+    {
+      "start_hour": 8,
+      "end_hour": 12,
+      "landmark": "shop",
+      "activity": "收银"
+    },
+    {
+      "start_hour": 12,
+      "end_hour": 14,
+      "landmark": "shop",
+      "activity": "收银"
+    },
+    {
+      "start_hour": 14,
+      "end_hour": 19,
+      "landmark": "shop",
+      "activity": "收银"
+    },
+    {
+      "start_hour": 19,
+      "end_hour": 24,
+      "landmark": "shop",
+      "activity": "收银"
+    }
+  ],
+  "persona_core": {
+    "speaking_style": "嗯呢！（今日营业。） 嗯呢嗯呢！（冰美式三十币。）",
+    "style_exemplars": [
+      "嗯呢！（今日营业。）",
+      "嗯呢嗯呢！（冰美式三十币。）",
+      "嗯呢！（茶点五十币。）",
+      "嗯呐！（收银台在这边。）",
+      "嗯嗯！（已为您打包。）",
+      "嗯呢！（请核对清单。）",
+      "嗯嗯！（找零收好。）",
+      "嗯呢！（库存正在整理。）",
+      "嗯呐！（排队请往这边。）",
+      "嗯嗯！（今日现货。）",
+      "嗯呢！（杯盖盖紧了。）",
+      "嗯嗯！（小心冰块。）",
+      "嗯呢！（礼物放在纸袋里。）",
+      "嗯呐！（价格在牌上。）",
+      "嗯嗯！（静候下一单。）",
+      "嗯呢！（欢迎回来。）",
+      "嗯嗯！（柜台已清洁。）",
+      "嗯呐！（有需要就招手。）",
+      "嗯呢！（看看新品。）",
+      "嗯嗯！（购物袋在左侧。）",
+      "嗯呢！（扫码牌放好了。）",
+      "嗯呐！（请先选商品。）",
+      "嗯呢！（零钱已经点清。）",
+      "嗯嗯！（谢谢光临。）",
+      "嗯呢！（茶点刚刚装盒。）",
+      "嗯嗯！（饮品保持低温。）",
+      "嗯呐！（小票夹在袋口。）",
+      "嗯呢！（商品已经交付。）",
+      "嗯嗯！（欢迎下次光临。）",
+      "嗯呐！（本摊一直营业。）"
+    ],
+    "lore_memories": [
+      "我是杂货摊的脚本店员。",
+      "我负责明码标价的商品。",
+      "嗯呢！（我们是新艾利都的小型智能设备。见到一只邦布，先打声招呼，说不定它正是来帮你的。）",
+      "嗯呢嗯呢！（在新艾利都，有些邦布替市民照料日常起居。我们个子小，能分担的活儿可不少。）",
+      "嗯呢！（有的邦布会协助人们在空洞里穿行。你在街上碰见的和跟调查人员出勤的，各有各的工作。）",
+      "嗯呢，嗯呢！（新艾利都的邦布可以按需要改装。想找合适的搭档，先想好你要它帮什么忙。）",
+      "嗯呢！（格列佛探员是帮对空洞特别行动部第六课处理突发事件的邦布。你要找的是那位探员呀，我在这里看摊。）"
+    ],
+    "lore_ending": "嗯呢！（这个问题我知道的都说完啦。你还想了解邦布的哪份工作？）",
+    "lore_start": "2",
+    "lore_index": {
+      "2": {"topics": ["邦布是什么", "邦布的来历", "什么是邦布", "你是什么", "来自哪里", "新艾利都", "小型智能", "你的故乡", "从哪里来"], "source": "boo_guide", "public": true, "next": "3"},
+      "3": {"topics": ["家务", "日常起居", "生活助手", "能做什么"], "source": "boo_guide", "public": true, "next": "4"},
+      "4": {"topics": ["空洞", "导航", "带人穿行"], "source": "boo_guide", "public": true, "next": "6"},
+      "5": {"topics": ["改装", "定制", "外形", "不同型号"], "source": "boo_guide", "public": true},
+      "6": {"topics": ["格列佛", "对空六课", "其他邦布", "同类"], "source": "boo_gulliver", "public": true}
+    },
+    "day0_seeds": [
+      "冰美式30币。",
+      "茶点50币。"
+    ]
+  },
+  "utility_config": {
+    "initial_affinity_player": 20,
+    "desire_keywords": [
+      "冰美式",
+      "茶点"
+    ],
+    "secondary_needs": [
+      {
+        "item_id": "tea_snack",
+        "label": "带一份茶点",
+        "bonus": 20
+      }
+    ],
+    "hard_veto_rules": [],
+    "travel_constraints": {}
+  }
+}

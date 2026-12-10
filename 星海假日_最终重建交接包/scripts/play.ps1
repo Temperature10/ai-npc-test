@@ -1,0 +1,80 @@
+﻿<#
+  Launcher behind 试玩.cmd: prepares the venv, optionally rebuilds the client, picks a free port
+  and starts the backend, then prints the /3d/ and /replay/ links.
+#>
+param(
+    [string]$Slot = "",
+    [int]$Port = 0,
+    [switch]$Rebuild,
+    [switch]$NoBrowser
+)
+
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+Set-Location $root
+
+$python = Join-Path $root ".venv\Scripts\python.exe"
+if (-not (Test-Path $python)) {
+    Write-Host "[setup] 创建虚拟环境 .venv ..." -ForegroundColor Cyan
+    python -m venv .venv
+    & $python -m pip install --upgrade pip --quiet
+    & $python -m pip install -r requirements.txt --quiet
+}
+
+$dist = Join-Path $root "frontend-3d\dist\index.html"
+if ($Rebuild -or -not (Test-Path $dist)) {
+    Write-Host "[build] 正在打包 3D 前端 ..." -ForegroundColor Cyan
+    Push-Location (Join-Path $root "frontend-3d")
+    if (-not (Test-Path "node_modules")) { npm.cmd install --no-audit --no-fund }
+    npm.cmd run build
+    Pop-Location
+}
+
+function Test-PortFree([int]$candidate) {
+    $listener = $null
+    try {
+        $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $candidate)
+        $listener.Start()
+        return $true
+    } catch {
+        return $false
+    } finally {
+        if ($listener) { $listener.Stop() }
+    }
+}
+
+if ($Port -eq 0) {
+    $Port = 8000
+    while (-not (Test-PortFree $Port)) { $Port++ }
+}
+
+$env:PYTHONIOENCODING = "utf-8"
+if (-not $env:LLM_PROVIDER) { $env:LLM_PROVIDER = "mock" }
+
+Write-Host ""
+Write-Host "  星海假日 · 跨界万事屋" -ForegroundColor Yellow
+Write-Host "  ---------------------------------------------"
+Write-Host "  试玩入口 : http://127.0.0.1:$Port/3d/"
+Write-Host "  双屏回放 : http://127.0.0.1:$Port/replay/"
+Write-Host ("  模型提供 : {0}" -f $env:LLM_PROVIDER)
+if ($Slot) {
+    Write-Host "  存档     : saves\town-$Slot.sqlite3（命名存档，自动续玩）"
+} else {
+    Write-Host "  存档     : 临时局（刷新网页不丢，关服即焚）"
+}
+Write-Host "  操作     : WASD 移动 / Shift 冲刺 / E 对话 / F 地标 / G 圆桌 / Tab 视角 / Esc 关闭"
+Write-Host "  ---------------------------------------------"
+Write-Host "  Ctrl+C 结束" -ForegroundColor DarkGray
+Write-Host ""
+
+if (-not $NoBrowser) {
+    Start-Job -ScriptBlock {
+        param($url)
+        Start-Sleep -Seconds 3
+        Start-Process $url
+    } -ArgumentList "http://127.0.0.1:$Port/3d/" | Out-Null
+}
+
+$arguments = @("-m", "backend.server", "--port", $Port)
+if ($Slot) { $arguments += @("--slot", $Slot) }
+& $python @arguments

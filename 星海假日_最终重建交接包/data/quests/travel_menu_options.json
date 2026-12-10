@@ -1,0 +1,61 @@
+{
+  "version": 2,
+  "cost_rule": "per_person_cost = budget.cost + spot.min_cost + 当日动态加收(surcharge)",
+  "tag_rule": "plan_tags = spot.tags ∪ activity.tags ∪ 当日动态追加标签(add_tags)",
+  "spots": [
+    {
+      "id": "bonfire_terrace",
+      "label": "海滨篝火露台",
+      "tags": ["cool_indoor_or_terrace", "terrace", "tea", "photo", "bonfire", "smoky", "sea_view"],
+      "min_cost": 0,
+      "note": "主线默认热门正例；海浪返潮日会湿滑（humid）"
+    },
+    {
+      "id": "ruins_tea_pavilion",
+      "label": "古迹观星茶亭",
+      "tags": ["ruins", "tea", "cool", "stargazing", "hilltop_steps"],
+      "min_cost": 0,
+      "note": "静态条件下与篝火露台同为四人局可行解"
+    },
+    {
+      "id": "ruins_overlook",
+      "label": "高处古迹观景台",
+      "tags": ["ruins", "dry", "view", "photo", "hilltop_steps"],
+      "min_cost": 15,
+      "note": "干燥替补场地；需另付 15 币观景索道费"
+    },
+    {
+      "id": "rainforest",
+      "label": "热带荧光雨林",
+      "tags": ["humid_rainforest", "humid", "muddy", "photo"],
+      "min_cost": 0,
+      "note": "潮湿泥泞，黑塔一票否决"
+    },
+    {
+      "id": "luxury_yacht",
+      "label": "豪华游艇晚宴",
+      "tags": ["luxury", "photo", "night_tour", "sea_view"],
+      "min_cost": 350,
+      "note": "体面但超预算"
+    },
+    {
+      "id": "lantern_market",
+      "label": "灯笼夜市长廊",
+      "tags": ["night_tour", "photo", "street_food", "crowded"],
+      "min_cost": 30,
+      "note": "夜游拍照热门，需另付 30 币小吃券"
+    }
+  ],
+  "budgets": [
+    {"id": "tier1_120", "label": "简餐 · 120 币", "cost": 120, "quality": 1},
+    {"id": "tier2_190", "label": "精致茶歇 · 190 币", "cost": 190, "quality": 2},
+    {"id": "tier3_350", "label": "奢华包场 · 350 币", "cost": 350, "quality": 3}
+  ],
+  "activities": [
+    {"id": "tea_and_photo", "label": "品茶留影", "tags": ["tea", "photo", "relaxed"]},
+    {"id": "night_walk", "label": "灯下漫游", "tags": ["night_tour", "relaxed"]},
+    {"id": "speed_tour", "label": "疾行寻宝", "tags": ["rushed"]},
+    {"id": "ruins_sketch", "label": "古迹写生", "tags": ["ruins", "relaxed", "quiet"]},
+    {"id": "lantern_photo", "label": "灯下合影", "tags": ["photo", "night_tour"]}
+  ]
+}

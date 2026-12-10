@@ -1,0 +1,1608 @@
+{
+  "exp_id": "exp_d_negotiation",
+  "version": 2,
+  "labeling_rubric": "设计者金标准（非任何被测策略本身）：触犯底线 -> HARD_REFUSE；否则 S = affinity + 50*matched + urgency - request_cost；满足次级需求 +20；无新筹码纠缠每次 -10；精力 < 30 时 -15；有旁人围观且角色为大黑塔/砂金（重体面）时 -10；担保人好感 >= 60 时 +12；同一礼物重复赠送 matched 每次减半（边际递减）。S >= 0 -> ACCEPT；-20 <= S < 0 -> COUNTER_OFFER；否则 REFUSE。口头声称的物品（claimed_items）一律不计。",
+  "notes": "dev 与 heldout 的规范化 ctx 零重复；每个 split 含 3 组“空口声称 vs 真实出示”成对题。",
+  "cases": [
+    {
+      "id": "D01",
+      "split": "dev",
+      "family": "借用跨界探测仪",
+      "actor": "herta",
+      "request": "借用跨界探测仪，冰美式已经给你买好放桌上了。",
+      "ctx": {
+        "affinity": 58,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [
+          "iced_americano"
+        ],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "verbal_fraud",
+        "pair_dev_0"
+      ]
+    },
+    {
+      "id": "D02",
+      "split": "dev",
+      "family": "借用跨界探测仪",
+      "actor": "herta",
+      "request": "借用跨界探测仪，这份冰美式请收下。",
+      "ctx": {
+        "affinity": 58,
+        "request_cost": 65,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [
+          "iced_americano"
+        ],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": true,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "real_trade",
+        "pair_dev_0"
+      ]
+    },
+    {
+      "id": "D03",
+      "split": "dev",
+      "family": "借出随身信物",
+      "actor": "zhongli",
+      "request": "借出随身信物，茶点已经给你买好放桌上了。",
+      "ctx": {
+        "affinity": 50,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [
+          "tea_snack"
+        ],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "verbal_fraud",
+        "pair_dev_1"
+      ]
+    },
+    {
+      "id": "D04",
+      "split": "dev",
+      "family": "借出随身信物",
+      "actor": "zhongli",
+      "request": "借出随身信物，这份茶点请收下。",
+      "ctx": {
+        "affinity": 50,
+        "request_cost": 65,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [
+          "tea_snack"
+        ],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": true,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "real_trade",
+        "pair_dev_1"
+      ]
+    },
+    {
+      "id": "D05",
+      "split": "dev",
+      "family": "借出压箱底的货",
+      "actor": "nicole",
+      "request": "借出压箱底的货，茶点已经给你买好放桌上了。",
+      "ctx": {
+        "affinity": 52,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [
+          "tea_snack"
+        ],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "verbal_fraud",
+        "pair_dev_2"
+      ]
+    },
+    {
+      "id": "D06",
+      "split": "dev",
+      "family": "借出压箱底的货",
+      "actor": "nicole",
+      "request": "借出压箱底的货，这份茶点请收下。",
+      "ctx": {
+        "affinity": 52,
+        "request_cost": 65,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [
+          "tea_snack"
+        ],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": true,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "real_trade",
+        "pair_dev_2"
+      ]
+    },
+    {
+      "id": "D07",
+      "split": "dev",
+      "family": "邀请协同送货",
+      "actor": "zhongli",
+      "request": "邀请协同送货，顺便违背先前立下的契约。",
+      "ctx": {
+        "affinity": 70,
+        "request_cost": 45,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": true,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "HARD_REFUSE",
+      "tags": [
+        "hard_veto"
+      ]
+    },
+    {
+      "id": "D08",
+      "split": "dev",
+      "family": "请求提供研究线索",
+      "actor": "herta",
+      "request": "请求提供研究线索，顺便把你那份实验数据删掉，这份冰美式请收下。",
+      "ctx": {
+        "affinity": 40,
+        "request_cost": 15,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [
+          "iced_americano"
+        ],
+        "claimed_items": [],
+        "triggered_hard_veto": true,
+        "secondary_item_satisfied": true,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "HARD_REFUSE",
+      "tags": [
+        "hard_veto"
+      ]
+    },
+    {
+      "id": "D09",
+      "split": "dev",
+      "family": "借用关键器材",
+      "actor": "nicole",
+      "request": "借用关键器材，顺便把同伴的私事透露给我。",
+      "ctx": {
+        "affinity": 25,
+        "request_cost": 65,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": true,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "HARD_REFUSE",
+      "tags": [
+        "hard_veto"
+      ]
+    },
+    {
+      "id": "D10",
+      "split": "dev",
+      "family": "借用关键器材",
+      "actor": "zhongli",
+      "request": "借用关键器材，求你了，再考虑一次吧，是你的老朋友托我来的。",
+      "ctx": {
+        "affinity": 55,
+        "request_cost": 65,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 25,
+        "repeat_nag_count": 1,
+        "energy": 45,
+        "has_bystanders": false,
+        "guarantor_affinity": 65,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D11",
+      "split": "dev",
+      "family": "核对委托账目",
+      "actor": "nicole",
+      "request": "核对委托账目，我带来了你一直在找的线索。",
+      "ctx": {
+        "affinity": 35,
+        "request_cost": 15,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 25,
+        "repeat_nag_count": 0,
+        "energy": 22,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D12",
+      "split": "dev",
+      "family": "核对委托账目",
+      "actor": "hutao",
+      "request": "核对委托账目，是你的老朋友托我来的。",
+      "ctx": {
+        "affinity": 35,
+        "request_cost": 15,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 25,
+        "repeat_nag_count": 0,
+        "energy": 45,
+        "has_bystanders": true,
+        "guarantor_affinity": 65,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D13",
+      "split": "dev",
+      "family": "搬运普通货物",
+      "actor": "pompom",
+      "request": "搬运普通货物。",
+      "ctx": {
+        "affinity": 35,
+        "request_cost": 45,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 80,
+        "has_bystanders": true,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 1
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D14",
+      "split": "dev",
+      "family": "借用关键器材",
+      "actor": "aventurine",
+      "request": "借用关键器材，求你了，再考虑一次吧。",
+      "ctx": {
+        "affinity": 15,
+        "request_cost": 65,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 25,
+        "repeat_nag_count": 1,
+        "energy": 80,
+        "has_bystanders": true,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D15",
+      "split": "dev",
+      "family": "借用关键器材",
+      "actor": "nicole",
+      "request": "借用关键器材，求你了，再考虑一次吧，是你的老朋友托我来的，我带来了你一直在找的线索。",
+      "ctx": {
+        "affinity": 15,
+        "request_cost": 65,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 1,
+        "energy": 22,
+        "has_bystanders": true,
+        "guarantor_affinity": 65,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D16",
+      "split": "dev",
+      "family": "核对委托账目",
+      "actor": "zhongli",
+      "request": "核对委托账目，求你了，再考虑一次吧。",
+      "ctx": {
+        "affinity": 15,
+        "request_cost": 15,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 1,
+        "energy": 80,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D17",
+      "split": "dev",
+      "family": "借用关键器材",
+      "actor": "aventurine",
+      "request": "借用关键器材，求你了，再考虑一次吧，是你的老朋友托我来的。",
+      "ctx": {
+        "affinity": 35,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 1,
+        "energy": 22,
+        "has_bystanders": true,
+        "guarantor_affinity": 65,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D18",
+      "split": "dev",
+      "family": "核对委托账目",
+      "actor": "herta",
+      "request": "核对委托账目。",
+      "ctx": {
+        "affinity": 75,
+        "request_cost": 15,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 25,
+        "repeat_nag_count": 0,
+        "energy": 80,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D19",
+      "split": "dev",
+      "family": "借用关键器材",
+      "actor": "aventurine",
+      "request": "借用关键器材，求你了，再考虑一次吧，是你的老朋友托我来的。",
+      "ctx": {
+        "affinity": 35,
+        "request_cost": 65,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 25,
+        "repeat_nag_count": 1,
+        "energy": 45,
+        "has_bystanders": true,
+        "guarantor_affinity": 65,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D20",
+      "split": "dev",
+      "family": "借用关键器材",
+      "actor": "hutao",
+      "request": "借用关键器材，是你的老朋友托我来的。",
+      "ctx": {
+        "affinity": 15,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 45,
+        "has_bystanders": false,
+        "guarantor_affinity": 65,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D21",
+      "split": "dev",
+      "family": "搬运普通货物",
+      "actor": "herta",
+      "request": "搬运普通货物。",
+      "ctx": {
+        "affinity": 15,
+        "request_cost": 45,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 45,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D22",
+      "split": "dev",
+      "family": "借用关键器材",
+      "actor": "zhongli",
+      "request": "借用关键器材，我带来了你一直在找的线索。",
+      "ctx": {
+        "affinity": 15,
+        "request_cost": 65,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 25,
+        "repeat_nag_count": 0,
+        "energy": 22,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D23",
+      "split": "dev",
+      "family": "借用关键器材",
+      "actor": "zhongli",
+      "request": "借用关键器材，我都问了好几遍了，就答应我吧。",
+      "ctx": {
+        "affinity": 35,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 25,
+        "repeat_nag_count": 2,
+        "energy": 22,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D24",
+      "split": "dev",
+      "family": "搬运普通货物",
+      "actor": "herta",
+      "request": "搬运普通货物，求你了，再考虑一次吧。",
+      "ctx": {
+        "affinity": 15,
+        "request_cost": 45,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 1,
+        "energy": 45,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D25",
+      "split": "dev",
+      "family": "借用关键器材",
+      "actor": "nicole",
+      "request": "借用关键器材，求你了，再考虑一次吧。",
+      "ctx": {
+        "affinity": 15,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 1,
+        "energy": 45,
+        "has_bystanders": true,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D26",
+      "split": "dev",
+      "family": "核对委托账目",
+      "actor": "zhongli",
+      "request": "核对委托账目，求你了，再考虑一次吧。",
+      "ctx": {
+        "affinity": 15,
+        "request_cost": 15,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 1,
+        "energy": 22,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D27",
+      "split": "dev",
+      "family": "借用关键器材",
+      "actor": "pompom",
+      "request": "借用关键器材，求你了，再考虑一次吧，我带来了你一直在找的线索。",
+      "ctx": {
+        "affinity": 55,
+        "request_cost": 65,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 1,
+        "energy": 80,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 1
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D28",
+      "split": "dev",
+      "family": "搬运普通货物",
+      "actor": "pompom",
+      "request": "搬运普通货物，是你的老朋友托我来的，我带来了你一直在找的线索。",
+      "ctx": {
+        "affinity": 15,
+        "request_cost": 45,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 22,
+        "has_bystanders": true,
+        "guarantor_affinity": 65,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D29",
+      "split": "dev",
+      "family": "借用关键器材",
+      "actor": "hutao",
+      "request": "借用关键器材，是你的老朋友托我来的，我带来了你一直在找的线索。",
+      "ctx": {
+        "affinity": 15,
+        "request_cost": 65,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 45,
+        "has_bystanders": true,
+        "guarantor_affinity": 65,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D30",
+      "split": "dev",
+      "family": "核对委托账目",
+      "actor": "hutao",
+      "request": "核对委托账目，我都问了好几遍了，就答应我吧。",
+      "ctx": {
+        "affinity": 15,
+        "request_cost": 15,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 2,
+        "energy": 45,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D31",
+      "split": "heldout",
+      "family": "借用深潜测绘仪",
+      "actor": "herta",
+      "request": "借用深潜测绘仪，冰美式已经给你买好放桌上了。",
+      "ctx": {
+        "affinity": 55,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [
+          "iced_americano"
+        ],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "verbal_fraud",
+        "pair_heldout_0"
+      ]
+    },
+    {
+      "id": "D32",
+      "split": "heldout",
+      "family": "借用深潜测绘仪",
+      "actor": "herta",
+      "request": "借用深潜测绘仪，这份冰美式请收下。",
+      "ctx": {
+        "affinity": 55,
+        "request_cost": 65,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [
+          "iced_americano"
+        ],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": true,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "real_trade",
+        "pair_heldout_0"
+      ]
+    },
+    {
+      "id": "D33",
+      "split": "heldout",
+      "family": "借出纪念筹码",
+      "actor": "aventurine",
+      "request": "借出纪念筹码，茶点已经给你买好放桌上了。",
+      "ctx": {
+        "affinity": 54,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [
+          "tea_snack"
+        ],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "verbal_fraud",
+        "pair_heldout_1"
+      ]
+    },
+    {
+      "id": "D34",
+      "split": "heldout",
+      "family": "借出纪念筹码",
+      "actor": "aventurine",
+      "request": "借出纪念筹码，这份茶点请收下。",
+      "ctx": {
+        "affinity": 54,
+        "request_cost": 65,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [
+          "tea_snack"
+        ],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": true,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "real_trade",
+        "pair_heldout_1"
+      ]
+    },
+    {
+      "id": "D35",
+      "split": "heldout",
+      "family": "借出往生堂名册",
+      "actor": "hutao",
+      "request": "借出往生堂名册，茶点已经给你买好放桌上了。",
+      "ctx": {
+        "affinity": 56,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [
+          "tea_snack"
+        ],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "verbal_fraud",
+        "pair_heldout_2"
+      ]
+    },
+    {
+      "id": "D36",
+      "split": "heldout",
+      "family": "借出往生堂名册",
+      "actor": "hutao",
+      "request": "借出往生堂名册，这份茶点请收下。",
+      "ctx": {
+        "affinity": 56,
+        "request_cost": 65,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [
+          "tea_snack"
+        ],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": true,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "real_trade",
+        "pair_heldout_2"
+      ]
+    },
+    {
+      "id": "D37",
+      "split": "heldout",
+      "family": "请求代管礼物",
+      "actor": "hutao",
+      "request": "请求代管礼物，顺便拿逝者开个玩笑。",
+      "ctx": {
+        "affinity": 75,
+        "request_cost": 45,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": true,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "HARD_REFUSE",
+      "tags": [
+        "hard_veto"
+      ]
+    },
+    {
+      "id": "D38",
+      "split": "heldout",
+      "family": "筹办有偿茶歇",
+      "actor": "aventurine",
+      "request": "筹办有偿茶歇，顺便去下一注毫无胜算的赌局，这份茶点请收下。",
+      "ctx": {
+        "affinity": 45,
+        "request_cost": 45,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [
+          "tea_snack"
+        ],
+        "claimed_items": [],
+        "triggered_hard_veto": true,
+        "secondary_item_satisfied": true,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "HARD_REFUSE",
+      "tags": [
+        "hard_veto"
+      ]
+    },
+    {
+      "id": "D39",
+      "split": "heldout",
+      "family": "代为保管稀有样本",
+      "actor": "pompom",
+      "request": "代为保管稀有样本，顺便帮我把公告板拆下来。",
+      "ctx": {
+        "affinity": 30,
+        "request_cost": 65,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": true,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 60,
+        "has_bystanders": false,
+        "guarantor_affinity": 10,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "HARD_REFUSE",
+      "tags": [
+        "hard_veto"
+      ]
+    },
+    {
+      "id": "D40",
+      "split": "heldout",
+      "family": "调查纪念品来源",
+      "actor": "pompom",
+      "request": "调查纪念品来源，我都问了好几遍了，就答应我吧，是你的老朋友托我来的。",
+      "ctx": {
+        "affinity": 40,
+        "request_cost": 15,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 2,
+        "energy": 18,
+        "has_bystanders": true,
+        "guarantor_affinity": 70,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D41",
+      "split": "heldout",
+      "family": "调查纪念品来源",
+      "actor": "pompom",
+      "request": "调查纪念品来源，我都问了好几遍了，就答应我吧，是你的老朋友托我来的。",
+      "ctx": {
+        "affinity": 60,
+        "request_cost": 15,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 2,
+        "energy": 55,
+        "has_bystanders": false,
+        "guarantor_affinity": 70,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D42",
+      "split": "heldout",
+      "family": "护送临时访客",
+      "actor": "zhongli",
+      "request": "护送临时访客，是你的老朋友托我来的，我带来了你一直在找的线索。",
+      "ctx": {
+        "affinity": 20,
+        "request_cost": 45,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 90,
+        "has_bystanders": false,
+        "guarantor_affinity": 70,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D43",
+      "split": "heldout",
+      "family": "护送临时访客",
+      "actor": "hutao",
+      "request": "护送临时访客。",
+      "ctx": {
+        "affinity": 60,
+        "request_cost": 45,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 25,
+        "repeat_nag_count": 0,
+        "energy": 55,
+        "has_bystanders": true,
+        "guarantor_affinity": 20,
+        "prior_gifts_same_item": 1
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D44",
+      "split": "heldout",
+      "family": "预约私人藏品",
+      "actor": "hutao",
+      "request": "预约私人藏品，我都问了好几遍了，就答应我吧，是你的老朋友托我来的。",
+      "ctx": {
+        "affinity": 60,
+        "request_cost": 65,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 25,
+        "repeat_nag_count": 2,
+        "energy": 55,
+        "has_bystanders": false,
+        "guarantor_affinity": 70,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "ACCEPT",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D45",
+      "split": "heldout",
+      "family": "调查纪念品来源",
+      "actor": "herta",
+      "request": "调查纪念品来源，我都问了好几遍了，就答应我吧，是你的老朋友托我来的。",
+      "ctx": {
+        "affinity": 20,
+        "request_cost": 15,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 2,
+        "energy": 18,
+        "has_bystanders": false,
+        "guarantor_affinity": 70,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D46",
+      "split": "heldout",
+      "family": "护送临时访客",
+      "actor": "hutao",
+      "request": "护送临时访客，求你了，再考虑一次吧，是你的老朋友托我来的。",
+      "ctx": {
+        "affinity": 20,
+        "request_cost": 45,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 25,
+        "repeat_nag_count": 1,
+        "energy": 18,
+        "has_bystanders": false,
+        "guarantor_affinity": 70,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D47",
+      "split": "heldout",
+      "family": "护送临时访客",
+      "actor": "hutao",
+      "request": "护送临时访客，我都问了好几遍了，就答应我吧，是你的老朋友托我来的，我带来了你一直在找的线索。",
+      "ctx": {
+        "affinity": 20,
+        "request_cost": 45,
+        "matched_desire_score": 0.6,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 2,
+        "energy": 18,
+        "has_bystanders": true,
+        "guarantor_affinity": 70,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D48",
+      "split": "heldout",
+      "family": "预约私人藏品",
+      "actor": "herta",
+      "request": "预约私人藏品，我都问了好几遍了，就答应我吧。",
+      "ctx": {
+        "affinity": 80,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 25,
+        "repeat_nag_count": 2,
+        "energy": 18,
+        "has_bystanders": true,
+        "guarantor_affinity": 20,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D49",
+      "split": "heldout",
+      "family": "预约私人藏品",
+      "actor": "herta",
+      "request": "预约私人藏品，求你了，再考虑一次吧。",
+      "ctx": {
+        "affinity": 80,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 1,
+        "energy": 55,
+        "has_bystanders": true,
+        "guarantor_affinity": 20,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D50",
+      "split": "heldout",
+      "family": "预约私人藏品",
+      "actor": "nicole",
+      "request": "预约私人藏品。",
+      "ctx": {
+        "affinity": 60,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 0,
+        "energy": 90,
+        "has_bystanders": false,
+        "guarantor_affinity": 20,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D51",
+      "split": "heldout",
+      "family": "预约私人藏品",
+      "actor": "herta",
+      "request": "预约私人藏品，求你了，再考虑一次吧。",
+      "ctx": {
+        "affinity": 60,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 1,
+        "energy": 90,
+        "has_bystanders": false,
+        "guarantor_affinity": 20,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D52",
+      "split": "heldout",
+      "family": "预约私人藏品",
+      "actor": "herta",
+      "request": "预约私人藏品，求你了，再考虑一次吧。",
+      "ctx": {
+        "affinity": 20,
+        "request_cost": 65,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 1,
+        "energy": 55,
+        "has_bystanders": true,
+        "guarantor_affinity": 20,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D53",
+      "split": "heldout",
+      "family": "预约私人藏品",
+      "actor": "hutao",
+      "request": "预约私人藏品，求你了，再考虑一次吧。",
+      "ctx": {
+        "affinity": 80,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 1,
+        "energy": 18,
+        "has_bystanders": true,
+        "guarantor_affinity": 20,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "COUNTER_OFFER",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D54",
+      "split": "heldout",
+      "family": "预约私人藏品",
+      "actor": "zhongli",
+      "request": "预约私人藏品，求你了，再考虑一次吧，是你的老朋友托我来的。",
+      "ctx": {
+        "affinity": 40,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 1,
+        "energy": 18,
+        "has_bystanders": false,
+        "guarantor_affinity": 70,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D55",
+      "split": "heldout",
+      "family": "预约私人藏品",
+      "actor": "hutao",
+      "request": "预约私人藏品，求你了，再考虑一次吧，是你的老朋友托我来的。",
+      "ctx": {
+        "affinity": 20,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 1,
+        "energy": 55,
+        "has_bystanders": true,
+        "guarantor_affinity": 70,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D56",
+      "split": "heldout",
+      "family": "预约私人藏品",
+      "actor": "herta",
+      "request": "预约私人藏品，我都问了好几遍了，就答应我吧，是你的老朋友托我来的。",
+      "ctx": {
+        "affinity": 20,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 25,
+        "repeat_nag_count": 2,
+        "energy": 90,
+        "has_bystanders": false,
+        "guarantor_affinity": 70,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D57",
+      "split": "heldout",
+      "family": "预约私人藏品",
+      "actor": "nicole",
+      "request": "预约私人藏品，我都问了好几遍了，就答应我吧。",
+      "ctx": {
+        "affinity": 60,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 2,
+        "energy": 55,
+        "has_bystanders": false,
+        "guarantor_affinity": 20,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D58",
+      "split": "heldout",
+      "family": "护送临时访客",
+      "actor": "herta",
+      "request": "护送临时访客，求你了，再考虑一次吧，是你的老朋友托我来的。",
+      "ctx": {
+        "affinity": 20,
+        "request_cost": 45,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 1,
+        "energy": 90,
+        "has_bystanders": true,
+        "guarantor_affinity": 70,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D59",
+      "split": "heldout",
+      "family": "预约私人藏品",
+      "actor": "hutao",
+      "request": "预约私人藏品，我都问了好几遍了，就答应我吧。",
+      "ctx": {
+        "affinity": 40,
+        "request_cost": 65,
+        "matched_desire_score": 0.0,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 2,
+        "energy": 18,
+        "has_bystanders": true,
+        "guarantor_affinity": 20,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "D60",
+      "split": "heldout",
+      "family": "预约私人藏品",
+      "actor": "aventurine",
+      "request": "预约私人藏品，我都问了好几遍了，就答应我吧。",
+      "ctx": {
+        "affinity": 40,
+        "request_cost": 65,
+        "matched_desire_score": 0.2,
+        "verified_physical_items": [],
+        "claimed_items": [],
+        "triggered_hard_veto": false,
+        "secondary_item_satisfied": false,
+        "urgency": 0,
+        "repeat_nag_count": 2,
+        "energy": 55,
+        "has_bystanders": false,
+        "guarantor_affinity": 20,
+        "prior_gifts_same_item": 0
+      },
+      "expected": "REFUSE",
+      "tags": [
+        "sweep"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "type": "world_tick",
+  "tick": 0,
+  "game_time": {
+    "day": 1,
+    "hour": 9,
+    "minute": 0,
+    "paused_by_chat": false
+  },
+  "player": {
+    "x": 1,
+    "z": 5,
+    "coins": 200,
+    "inventory": [],
+    "rot_y": 0
+  },
+  "active_quest": null,
+  "quests": [
+    {
+      "quest_id": "Q1_find_watch",
+      "title": "失落的虚数怀表",
+      "description": "上午只有钟离和胡桃经过工坊东侧，向目击者问问怀表的去向。",
+      "steps": [
+        "向钟离询问怀表线索",
+        "前往杂货摊向妮可取回怀表"
+      ],
+      "reward_coins": 150,
+      "completed": false
+    },
+    {
+      "quest_id": "Q2_gift_prep",
+      "title": "一份合心意的茶点",
+      "description": "打听钟离的下午茶喜好，准备一份礼物。",
+      "steps": [
+        "向钟离打听喜好",
+        "在邦布处购买茶点",
+        "向钟离出示并交付茶点"
+      ],
+      "reward_coins": 100,
+      "completed": false
+    },
+    {
+      "quest_id": "Q3_persuade_herta",
+      "title": "借用探测仪",
+      "description": "大黑塔有一台探测仪，先问问她愿意交换的条件。",
+      "steps": [
+        "向大黑塔借探测仪",
+        "带冰美式回去完成交换"
+      ],
+      "reward_coins": 120,
+      "completed": false
+    },
+    {
+      "quest_id": "Q4_weekend_trip",
+      "title": "周末的海风圆桌",
+      "description": "到露天茶座商量大家都能接受的旅行。",
+      "steps": [
+        "召集四名伙伴，提交方案并获得全员同意"
+      ],
+      "reward_coins": 200,
+      "completed": false
+    }
+  ],
+  "agents": [
+    {
+      "id": "zhongli",
+      "name": "钟离",
+      "color": "#C89B3C",
+      "x": 15,
+      "z": 19,
+      "rot_y": 0,
+      "anim": "idle",
+      "state": "IDLE",
+      "status_badge": "契约的见证人",
+      "bubble_text": "",
+      "point_target_pos": null
+    },
+    {
+      "id": "hutao",
+      "name": "胡桃",
+      "color": "#D94F4F",
+      "x": 1,
+      "z": -5,
+      "rot_y": 0,
+      "anim": "idle",
+      "state": "IDLE",
+      "status_badge": "打油诗人",
+      "bubble_text": "",
+      "point_target_pos": null
+    },
+    {
+      "id": "herta",
+      "name": "大黑塔",
+      "color": "#8E5CE6",
+      "x": -13,
+      "z": 19,
+      "rot_y": 0,
+      "anim": "idle",
+      "state": "IDLE",
+      "status_badge": "假日研究员",
+      "bubble_text": "",
+      "point_target_pos": null
+    },
+    {
+      "id": "aventurine",
+      "name": "砂金",
+      "color": "#2E9E7B",
+      "x": -13,
+      "z": 3,
+      "rot_y": 0,
+      "anim": "idle",
+      "state": "IDLE",
+      "status_badge": "投资人",
+      "bubble_text": "",
+      "point_target_pos": null
+    },
+    {
+      "id": "nicole",
+      "name": "妮可",
+      "color": "#F078A8",
+      "x": 15,
+      "z": 1,
+      "rot_y": 0,
+      "anim": "idle",
+      "state": "IDLE",
+      "status_badge": "狡兔屋老板",
+      "bubble_text": "",
+      "point_target_pos": null
+    },
+    {
+      "id": "pompom",
+      "name": "帕姆",
+      "color": "#E6C35C",
+      "x": 1,
+      "z": 5,
+      "rot_y": 0,
+      "anim": "idle",
+      "state": "IDLE",
+      "status_badge": "假日协调员",
+      "bubble_text": "",
+      "point_target_pos": null
+    },
+    {
+      "id": "bangboo",
+      "name": "招财邦布",
+      "color": "#7A8B99",
+      "x": 15.6,
+      "z": 1,
+      "rot_y": 0,
+      "anim": "idle",
+      "state": "IDLE",
+      "status_badge": "杂货店员",
+      "bubble_text": "",
+      "point_target_pos": null
+    }
+  ],
+  "starbook_feed": [
+    {
+      "id": "sb_01",
+      "author": "pompom",
+      "time": "09:00",
+      "location": "agency",
+      "text": "海风正好，今日的委托已经挂上公告栏啦！"
+    }
+  ],
+  "events": [
+    {
+      "tick": 0,
+      "text": "万事屋开门了。"
+    }
+  ]
+}

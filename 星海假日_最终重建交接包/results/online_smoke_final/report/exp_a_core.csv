@@ -1,0 +1,5 @@
+﻿condition,n_episodes,spatial_accuracy_mean,spatial_accuracy_std,preference_f1_mean,preference_f1_std,retrieval_exposures,anchor_leaks,privacy_cases,p50_latency_ms,p95_latency_ms,tokens_total,estimated_usd
+B0_scripted,2,1.0,0.0,0.5,0.0,0,0,0,0.0,0.0,0,0.0
+B1_static,2,0.0,0.0,0.5,0.0,0,0,0,1795.05,2237.845,7728,0.001243
+B2_unfiltered,2,1.0,0.0,0.5,0.0,2,0,0,1741.005,2144.405,7874,0.001269
+Ours,2,1.0,0.0,0.5,0.0,0,0,0,1849.325,2201.315,8742,0.001405

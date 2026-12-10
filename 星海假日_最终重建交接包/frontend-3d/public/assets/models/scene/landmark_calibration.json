@@ -1,0 +1,82 @@
+{
+  "scale_reference": {
+    "main_character_height_m": 1.5,
+    "shopkeeper_bangboo_height_m": 1.0,
+    "world_size_m": 60.0,
+    "walkable_ground_y": 0.0
+  },
+  "landmarks": {
+    "agency": {
+      "file": "agency.glb",
+      "position": [
+        1.0,
+        0.0,
+        1.0
+      ],
+      "scaleMode": "width",
+      "targetSize": 5.8,
+      "rotationYDeg": 0,
+      "notes": "Central odd-jobs agency cabin + bounty board; door ~1.95m for 1.5m chars"
+    },
+    "fountain": {
+      "file": "fountain.glb",
+      "position": [
+        1.0,
+        0.0,
+        -9.0
+      ],
+      "scaleMode": "width",
+      "targetSize": 5.2,
+      "rotationYDeg": 0,
+      "notes": "North starfish shallow fountain; rim ~0.50m for 1.5m chars"
+    },
+    "cafe": {
+      "file": "cafe.glb",
+      "position": [
+        -13.0,
+        0.0,
+        -1.0
+      ],
+      "scaleMode": "width",
+      "targetSize": 4.1,
+      "rotationYDeg": 0,
+      "notes": "West 5-seat round table terrace; tabletop ~0.76m, chairs ~0.42m for 1.5m chars"
+    },
+    "shop": {
+      "file": "shop.glb",
+      "position": [
+        15.0,
+        0.0,
+        -1.0
+      ],
+      "scaleMode": "width",
+      "targetSize": 4.5,
+      "rotationYDeg": -25,
+      "notes": "East striped curio stall; lowered center counter ~0.64m so 1.0m Bangboo peeks comfortably over"
+    },
+    "workshop": {
+      "file": "workshop.glb",
+      "position": [
+        -13.0,
+        0.0,
+        15.0
+      ],
+      "scaleMode": "width",
+      "targetSize": 4.8,
+      "rotationYDeg": 45,
+      "notes": "Southwest garden research workshop; open front faces SE plaza, workbench ~0.78m for 1.5m Herta"
+    },
+    "bench": {
+      "file": "bench.glb",
+      "position": [
+        15.0,
+        0.0,
+        17.0
+      ],
+      "scaleMode": "width",
+      "targetSize": 4.3,
+      "rotationYDeg": 0,
+      "notes": "Southeast seaside boardwalk bench; deck ~0.30m, seat ~0.42m above deck facing ocean"
+    }
+  }
+}

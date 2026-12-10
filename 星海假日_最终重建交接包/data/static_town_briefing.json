@@ -1,0 +1,303 @@
+{
+  "town_name": "星海假日海滨小镇",
+  "coordinate_convention": "世界尺寸 60m×60m (-30..30)，-Z 为北，+Z 为南（面海海岸），-X 为西，+X 为东。万事屋联络站位于全岛正中央 (1, 1)。",
+  "landmarks": [
+    {
+      "id": "agency",
+      "name": "万事屋联络站",
+      "world_pos": [
+        1.0,
+        1.0
+      ],
+      "zone": "全岛正中央广场",
+      "adjacent_routes": [
+        "向正北步行约10米即达中心海星喷泉 (fountain)",
+        "向正西步行约14米可达海风露天茶座 (cafe)",
+        "向正东步行约14米可达狡兔奇物摊 (shop)",
+        "向西南步行约20米可达花园科研工坊 (workshop)",
+        "向东南海岸步行约21米可达观海木栈道 (bench)"
+      ],
+      "services": "悬赏公告板（发布主线委托 Q1-Q4 与假日寻访支线 S1-S3）、失物登记、联络官出生驻地",
+      "keywords": [
+        "万事屋",
+        "公告板",
+        "委托",
+        "接任务",
+        "失物登记",
+        "寻物招领",
+        "联络官",
+        "出生点",
+        "岛中央",
+        "广场中心",
+        "委托板",
+        "接单",
+        "报到",
+        "登记",
+        "问询处"
+      ]
+    },
+    {
+      "id": "fountain",
+      "name": "中心海星喷泉",
+      "world_pos": [
+        1.0,
+        -9.0
+      ],
+      "zone": "中央广场正北侧",
+      "adjacent_routes": [
+        "向南步行10米回到万事屋联络站 (agency)",
+        "向西南步行可达海风露天茶座 (cafe)",
+        "向东南步行可达狡兔奇物摊 (shop)"
+      ],
+      "services": "古海蚀层青灰星砂石砖浅水喷泉、通风开阔的临时露天集会点",
+      "keywords": [
+        "喷泉",
+        "海星喷泉",
+        "浅水池",
+        "星砂石砖",
+        "古海蚀层",
+        "石砖",
+        "北边广场",
+        "露天集会",
+        "临时集会点",
+        "看水",
+        "喷水",
+        "水池",
+        "星砂",
+        "石材",
+        "打卡拍照"
+      ]
+    },
+    {
+      "id": "cafe",
+      "name": "海风露天茶座",
+      "world_pos": [
+        -13.0,
+        -1.0
+      ],
+      "zone": "小镇西侧观景露台",
+      "adjacent_routes": [
+        "向东穿过万事屋联络站 (agency) 可去往狡兔奇物摊 (shop)",
+        "向东北可前往中心海星喷泉 (fountain)",
+        "向正南沿着花园步道步行16米直达花园科研工坊 (workshop)"
+      ],
+      "services": "午后品茗茶歇、五席圆桌共创会议厅（列车长帕姆主持）",
+      "keywords": [
+        "茶座",
+        "露天座位",
+        "喝茶",
+        "品茗",
+        "茶歇",
+        "围坐",
+        "聊天",
+        "开会",
+        "圆桌",
+        "五张椅子",
+        "观景露台",
+        "下午茶",
+        "坐下喝",
+        "歇歇",
+        "谈事"
+      ]
+    },
+    {
+      "id": "shop",
+      "name": "狡兔奇物摊",
+      "world_pos": [
+        15.0,
+        -1.0
+      ],
+      "zone": "小镇东侧条纹集市摊",
+      "adjacent_routes": [
+        "向西经过万事屋联络站 (agency) 可去往海风露天茶座 (cafe)",
+        "向西北可达中心海星喷泉 (fountain)",
+        "向正南沿海风步道步行18米直达观海木栈道 (bench)"
+      ],
+      "services": "招财邦布常驻守摊，出售清茶佐餐茶点 (tea_snack, 50币)、冰美式 (iced_americano, 30币) 等补给",
+      "keywords": [
+        "奇物摊",
+        "商店",
+        "杂货",
+        "买东西",
+        "采购",
+        "补给",
+        "点心",
+        "小点心",
+        "零嘴",
+        "茶点",
+        "清茶佐餐",
+        "冰美式",
+        "冰饮",
+        "饮料",
+        "提神",
+        "摊位",
+        "柜台",
+        "邦布",
+        "买",
+        "零食",
+        "冷饮",
+        "渴了",
+        "饿了",
+        "苦味",
+        "咖啡"
+      ]
+    },
+    {
+      "id": "workshop",
+      "name": "花园科研工坊",
+      "world_pos": [
+        -13.0,
+        15.0
+      ],
+      "zone": "小镇西南侧花园工坊区",
+      "adjacent_routes": [
+        "向正北步行16米可达海风露天茶座 (cafe)",
+        "向东北穿过中央万事屋联络站 (agency) 可达中心海星喷泉 (fountain) 或狡兔奇物摊 (shop)",
+        "向正东沿南岸步道步行28米可达观海木栈道 (bench)"
+      ],
+      "services": "大黑塔科研测绘工作台、跨界探测仪校准处",
+      "keywords": [
+        "工坊",
+        "花园工坊",
+        "科研",
+        "测绘",
+        "实验台",
+        "探测仪",
+        "校准",
+        "花架",
+        "工作台",
+        "修东西",
+        "仪器",
+        "器材",
+        "工具"
+      ]
+    },
+    {
+      "id": "bench",
+      "name": "观海木栈道",
+      "world_pos": [
+        15.0,
+        17.0
+      ],
+      "zone": "小镇东南侧临海栈道",
+      "adjacent_routes": [
+        "向正北步行18米直达狡兔奇物摊 (shop)",
+        "向西北经万事屋联络站 (agency) 可前往中心海星喷泉 (fountain) 或海风露天茶座 (cafe)",
+        "向正西沿海岸线可前往花园科研工坊 (workshop)"
+      ],
+      "services": "面朝大海的木栈道长椅、居民疲惫时小憩恢复精力与夜间观浪留影之处",
+      "keywords": [
+        "木栈道",
+        "长椅",
+        "坐下休息",
+        "小憩",
+        "歇脚",
+        "看海",
+        "观浪",
+        "海岸",
+        "栈道尽头",
+        "夜里拍照",
+        "坐下",
+        "看浪",
+        "吹海风",
+        "腿酸",
+        "累了",
+        "休息"
+      ]
+    }
+  ],
+  "residents": [
+    {
+      "id": "zhongli",
+      "name": "钟离",
+      "usual_landmark": "bench",
+      "usual_landmark_name": "观海木栈道 (bench)",
+      "note": "白天多在木栈道品茶，午间 12–14 点去海风露天茶座 (cafe) 小憩"
+    },
+    {
+      "id": "hutao",
+      "name": "胡桃",
+      "usual_landmark": "fountain",
+      "usual_landmark_name": "中心海星喷泉 (fountain)",
+      "note": "白天在喷泉一带采风，午间去万事屋联络站 (agency)，傍晚到木栈道"
+    },
+    {
+      "id": "herta",
+      "name": "大黑塔",
+      "usual_landmark": "workshop",
+      "usual_landmark_name": "花园科研工坊 (workshop)",
+      "note": "常驻工坊做测绘，午间去海风露天茶座 (cafe)"
+    },
+    {
+      "id": "aventurine",
+      "name": "砂金",
+      "usual_landmark": "cafe",
+      "usual_landmark_name": "海风露天茶座 (cafe)",
+      "note": "常在茶座看账本，午间去中心海星喷泉 (fountain)"
+    },
+    {
+      "id": "nicole",
+      "name": "妮可",
+      "usual_landmark": "shop",
+      "usual_landmark_name": "狡兔奇物摊 (shop)",
+      "note": "全天照看奇物摊"
+    },
+    {
+      "id": "pompom",
+      "name": "帕姆",
+      "usual_landmark": "agency",
+      "usual_landmark_name": "万事屋联络站 (agency)",
+      "note": "在万事屋公告板接待旅客、更新活动告示，午间去茶座"
+    },
+    {
+      "id": "bangboo",
+      "name": "招财邦布",
+      "usual_landmark": "shop",
+      "usual_landmark_name": "狡兔奇物摊 (shop)",
+      "note": "脚本店员，全天守摊收银"
+    }
+  ],
+  "info_hub": {
+    "landmark": "agency",
+    "landmark_name": "万事屋联络站 (agency)",
+    "note": "活动临时改期会由主办人托帕姆更新到万事屋公告板；不清楚活动安排时可以去那里打听"
+  },
+  "scheduled_events": [
+    {
+      "event_id": "evt_tea_tasting",
+      "title": "岩王午后品茗会",
+      "default_time": "14:00",
+      "default_landmark": "cafe",
+      "default_landmark_name": "海风露天茶座 (cafe)",
+      "host": "zhongli",
+      "note": "供应清茶与微甜茶点"
+    },
+    {
+      "event_id": "evt_curio_demo",
+      "title": "黑塔奇物公开测绘演示",
+      "default_time": "16:00",
+      "default_landmark": "workshop",
+      "default_landmark_name": "花园科研工坊 (workshop)",
+      "host": "herta",
+      "note": "展示跨界探测装置"
+    },
+    {
+      "event_id": "evt_night_photo",
+      "title": "海风怪谈与落日留影会",
+      "default_time": "19:00",
+      "default_landmark": "bench",
+      "default_landmark_name": "观海木栈道 (bench)",
+      "host": "hutao",
+      "note": "海岸夜游与拍照留念"
+    },
+    {
+      "event_id": "evt_lucky_market",
+      "title": "假日筹码鉴赏沙龙",
+      "default_time": "11:30",
+      "default_landmark": "fountain",
+      "default_landmark_name": "中心海星喷泉 (fountain)",
+      "host": "aventurine",
+      "note": "公开展示纪念筹码"
+    }
+  ]
+}

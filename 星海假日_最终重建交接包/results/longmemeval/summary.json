@@ -1,0 +1,403 @@
+{
+  "dataset": "LongMemEval (cleaned) knowledge-update subset",
+  "dataset_sha256": "821a2034d219ab45846873dd14c14f12cfe7776e73527a483f9dac095d38620c",
+  "sample_size": 20,
+  "top_k": 3,
+  "distractors_per_question": 4,
+  "seed": 42,
+  "caveat": "Retrieval-only diagnostic: counts supporting sessions found, not answers produced.",
+  "summary": {
+    "Recent3": {
+      "support_session_recall": 0.475,
+      "all_support_sessions_rate": 0.2,
+      "questions": 20
+    },
+    "TownRetrieval3": {
+      "support_session_recall": 0.975,
+      "all_support_sessions_rate": 0.95,
+      "questions": 20
+    }
+  },
+  "per_question": [
+    {
+      "question_id": "6a1eabeb",
+      "answers": [
+        "answer_a25d4a91_1",
+        "answer_a25d4a91_2"
+      ],
+      "Recent3": [
+        "distractor::answer_766ab8da_1",
+        "answer_a25d4a91_2",
+        "distractor::answer_eecb10d9_1"
+      ],
+      "Recent3_hits": 1,
+      "TownRetrieval3": [
+        "answer_a25d4a91_2",
+        "answer_a25d4a91_1",
+        "distractor::answer_7e9ad7b4_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "6aeb4375",
+      "answers": [
+        "answer_3f9693b7_1",
+        "answer_3f9693b7_2"
+      ],
+      "Recent3": [
+        "distractor::answer_0eb23770_1",
+        "distractor::answer_c7ddc051_1",
+        "answer_3f9693b7_1"
+      ],
+      "Recent3_hits": 1,
+      "TownRetrieval3": [
+        "answer_3f9693b7_2",
+        "answer_3f9693b7_1",
+        "distractor::answer_d6d2eba8_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "830ce83f",
+      "answers": [
+        "answer_0b1a0942_1",
+        "answer_0b1a0942_2"
+      ],
+      "Recent3": [
+        "distractor::answer_02e66dec_1",
+        "distractor::answer_c44b9df4_1",
+        "answer_0b1a0942_2"
+      ],
+      "Recent3_hits": 1,
+      "TownRetrieval3": [
+        "answer_0b1a0942_1",
+        "distractor::answer_02e66dec_1",
+        "distractor::answer_9282283d_1"
+      ],
+      "TownRetrieval3_hits": 1
+    },
+    {
+      "question_id": "852ce960",
+      "answers": [
+        "answer_3a6f1e82_1",
+        "answer_3a6f1e82_2"
+      ],
+      "Recent3": [
+        "distractor::answer_8748f791_1",
+        "distractor::answer_766ab8da_1",
+        "answer_3a6f1e82_2"
+      ],
+      "Recent3_hits": 1,
+      "TownRetrieval3": [
+        "answer_3a6f1e82_1",
+        "answer_3a6f1e82_2",
+        "distractor::answer_7e9ad7b4_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "945e3d21",
+      "answers": [
+        "answer_6a4f8626_1",
+        "answer_6a4f8626_2"
+      ],
+      "Recent3": [
+        "distractor::answer_a25d4a91_1",
+        "answer_6a4f8626_2",
+        "answer_6a4f8626_1"
+      ],
+      "Recent3_hits": 2,
+      "TownRetrieval3": [
+        "answer_6a4f8626_2",
+        "answer_6a4f8626_1",
+        "distractor::answer_7e9ad7b4_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "d7c942c3",
+      "answers": [
+        "answer_eecb10d9_1",
+        "answer_eecb10d9_2"
+      ],
+      "Recent3": [
+        "answer_eecb10d9_1",
+        "distractor::answer_73540165_1",
+        "answer_eecb10d9_2"
+      ],
+      "Recent3_hits": 2,
+      "TownRetrieval3": [
+        "answer_eecb10d9_2",
+        "answer_eecb10d9_1",
+        "distractor::answer_3a6f1e82_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "71315a70",
+      "answers": [
+        "answer_c44b9df4_1",
+        "answer_c44b9df4_2"
+      ],
+      "Recent3": [
+        "distractor::answer_e1403127_1",
+        "answer_c44b9df4_1",
+        "distractor::answer_c7ddc051_1"
+      ],
+      "Recent3_hits": 1,
+      "TownRetrieval3": [
+        "answer_c44b9df4_2",
+        "answer_c44b9df4_1",
+        "distractor::answer_e1403127_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "89941a93",
+      "answers": [
+        "answer_e1403127_1",
+        "answer_e1403127_2"
+      ],
+      "Recent3": [
+        "distractor::answer_c44b9df4_1",
+        "distractor::answer_eecb10d9_1",
+        "distractor::answer_3a6f1e82_1"
+      ],
+      "Recent3_hits": 0,
+      "TownRetrieval3": [
+        "answer_e1403127_1",
+        "answer_e1403127_2",
+        "distractor::answer_a25d4a91_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "ce6d2d27",
+      "answers": [
+        "answer_73540165_1",
+        "answer_73540165_2"
+      ],
+      "Recent3": [
+        "distractor::answer_0b1a0942_1",
+        "answer_73540165_1",
+        "answer_73540165_2"
+      ],
+      "Recent3_hits": 2,
+      "TownRetrieval3": [
+        "answer_73540165_2",
+        "answer_73540165_1",
+        "distractor::answer_e2f4f947_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "9ea5eabc",
+      "answers": [
+        "answer_02e66dec_1",
+        "answer_02e66dec_2"
+      ],
+      "Recent3": [
+        "distractor::answer_6a4f8626_1",
+        "distractor::answer_8748f791_1",
+        "distractor::answer_3f9693b7_1"
+      ],
+      "Recent3_hits": 0,
+      "TownRetrieval3": [
+        "answer_02e66dec_1",
+        "answer_02e66dec_2",
+        "distractor::answer_6a4f8626_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "07741c44",
+      "answers": [
+        "answer_7e9ad7b4_1",
+        "answer_7e9ad7b4_2"
+      ],
+      "Recent3": [
+        "distractor::answer_0b1a0942_1",
+        "distractor::answer_a25d4a91_1",
+        "answer_7e9ad7b4_1"
+      ],
+      "Recent3_hits": 1,
+      "TownRetrieval3": [
+        "answer_7e9ad7b4_2",
+        "answer_7e9ad7b4_1",
+        "distractor::answer_8748f791_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "a1eacc2a",
+      "answers": [
+        "answer_0eb23770_1",
+        "answer_0eb23770_2"
+      ],
+      "Recent3": [
+        "distractor::answer_cdbe2250_1",
+        "distractor::answer_b191df5b_1",
+        "answer_0eb23770_2"
+      ],
+      "Recent3_hits": 1,
+      "TownRetrieval3": [
+        "answer_0eb23770_2",
+        "answer_0eb23770_1",
+        "distractor::answer_b191df5b_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "184da446",
+      "answers": [
+        "answer_e2f4f947_1",
+        "answer_e2f4f947_2"
+      ],
+      "Recent3": [
+        "distractor::answer_3a6f1e82_1",
+        "answer_e2f4f947_2",
+        "distractor::answer_eecb10d9_1"
+      ],
+      "Recent3_hits": 1,
+      "TownRetrieval3": [
+        "answer_e2f4f947_2",
+        "answer_e2f4f947_1",
+        "distractor::answer_8748f791_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "031748ae",
+      "answers": [
+        "answer_8748f791_1",
+        "answer_8748f791_2"
+      ],
+      "Recent3": [
+        "answer_8748f791_1",
+        "distractor::answer_a25d4a91_1",
+        "distractor::answer_e2f4f947_1"
+      ],
+      "Recent3_hits": 1,
+      "TownRetrieval3": [
+        "answer_8748f791_1",
+        "answer_8748f791_2",
+        "distractor::answer_a25d4a91_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "4d6b87c8",
+      "answers": [
+        "answer_766ab8da_1",
+        "answer_766ab8da_2"
+      ],
+      "Recent3": [
+        "distractor::answer_cdbe2250_1",
+        "distractor::answer_d6d2eba8_1",
+        "distractor::answer_e2f4f947_1"
+      ],
+      "Recent3_hits": 0,
+      "TownRetrieval3": [
+        "answer_766ab8da_2",
+        "answer_766ab8da_1",
+        "distractor::answer_d6d2eba8_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "0f05491a",
+      "answers": [
+        "answer_d6d2eba8_1",
+        "answer_d6d2eba8_2"
+      ],
+      "Recent3": [
+        "distractor::answer_7e9ad7b4_1",
+        "distractor::answer_a25d4a91_1",
+        "answer_d6d2eba8_1"
+      ],
+      "Recent3_hits": 1,
+      "TownRetrieval3": [
+        "answer_d6d2eba8_1",
+        "answer_d6d2eba8_2",
+        "distractor::answer_8748f791_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "08e075c7",
+      "answers": [
+        "answer_cdbe2250_1",
+        "answer_cdbe2250_2"
+      ],
+      "Recent3": [
+        "answer_cdbe2250_1",
+        "answer_cdbe2250_2",
+        "distractor::answer_3a6f1e82_1"
+      ],
+      "Recent3_hits": 2,
+      "TownRetrieval3": [
+        "answer_cdbe2250_2",
+        "answer_cdbe2250_1",
+        "distractor::answer_9282283d_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "f9e8c073",
+      "answers": [
+        "answer_b191df5b_1",
+        "answer_b191df5b_2"
+      ],
+      "Recent3": [
+        "distractor::answer_c7ddc051_1",
+        "distractor::answer_6a4f8626_1",
+        "distractor::answer_d6d2eba8_1"
+      ],
+      "Recent3_hits": 0,
+      "TownRetrieval3": [
+        "answer_b191df5b_1",
+        "answer_b191df5b_2",
+        "distractor::answer_6a4f8626_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "41698283",
+      "answers": [
+        "answer_c7ddc051_1",
+        "answer_c7ddc051_2"
+      ],
+      "Recent3": [
+        "distractor::answer_0b1a0942_1",
+        "distractor::answer_02e66dec_1",
+        "distractor::answer_7e9ad7b4_1"
+      ],
+      "Recent3_hits": 0,
+      "TownRetrieval3": [
+        "answer_c7ddc051_2",
+        "answer_c7ddc051_1",
+        "distractor::answer_7e9ad7b4_1"
+      ],
+      "TownRetrieval3_hits": 2
+    },
+    {
+      "question_id": "2698e78f",
+      "answers": [
+        "answer_9282283d_1",
+        "answer_9282283d_2"
+      ],
+      "Recent3": [
+        "answer_9282283d_2",
+        "distractor::answer_e1403127_1",
+        "distractor::answer_73540165_1"
+      ],
+      "Recent3_hits": 1,
+      "TownRetrieval3": [
+        "answer_9282283d_2",
+        "answer_9282283d_1",
+        "distractor::answer_e1403127_1"
+      ],
+      "TownRetrieval3_hits": 2
+    }
+  ]
+}

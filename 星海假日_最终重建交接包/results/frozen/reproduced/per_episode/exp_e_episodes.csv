@@ -1,0 +1,7 @@
+﻿scenario_id,condition,seed,planned_ticks,completed_ticks,completion_ratio,max_tick_lag_ms,p95_tick_lag_ms,mean_tick_lag_ms,external_calls,model_calls,applied_intents,events_hit,events_missed,tokens,estimated_usd,wall_clock_s
+E01,Pure-LLM Tick,42,1500,1500,1.0,2.643,0.974,0.622,0,9000,4500,4,0,5394056,0.0,0.936
+E01,Ours Hybrid,42,1500,1500,1.0,0.291,0.032,0.014,0,3,0,4,0,1409,0.0,0.021
+E01,Pure-LLM Tick,2026,1500,1500,1.0,2.541,0.982,0.638,0,9000,4500,4,0,5394061,0.0,0.962
+E01,Ours Hybrid,2026,1500,1500,1.0,0.303,0.036,0.015,0,4,0,4,0,1950,0.0,0.023
+E01,Pure-LLM Tick,7,1500,1500,1.0,1.704,0.943,0.616,0,9000,4500,4,0,5394019,0.0,0.927
+E01,Ours Hybrid,7,1500,1500,1.0,0.245,0.036,0.015,0,3,0,4,0,1409,0.0,0.024

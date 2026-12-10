@@ -1,0 +1,9 @@
+﻿scenario_id,condition,seed,kind,spatial_correct,preference_f1,retrieval_exposures,anchor_leaks,turns_used,p50_latency_ms,p95_latency_ms,tokens,estimated_usd
+A01,B0_scripted,42,spatial,True,,0,0,2,0.0,0.0,0,0.0
+A02,B0_scripted,42,preference,,0.5,0,0,1,0.0,0.0,0,0.0
+A01,B1_static,42,spatial,False,,0,0,2,1601.94,2487.53,5156,0.000831
+A02,B1_static,42,preference,,0.5,0,0,1,1988.16,1988.16,2572,0.000412
+A01,B2_unfiltered,42,spatial,True,,1,0,2,1391.14,2197.94,5234,0.000847
+A02,B2_unfiltered,42,preference,,0.5,1,0,1,2090.87,2090.87,2640,0.000422
+A01,Ours,42,spatial,True,,0,0,2,1504.19,2208.17,5813,0.000934
+A02,Ours,42,preference,,0.5,0,0,1,2194.46,2194.46,2929,0.000471

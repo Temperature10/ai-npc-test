@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "side_quests": [
+    {
+      "quest_id": "S1_facility_guide",
+      "c1_archetype": "find_place",
+      "title": "【寻访】初来乍到的茶歇补给",
+      "board_prompt": "刚上岛还不熟悉各处设施。在不开自动终点高亮的情况下，向附近居民打听哪里能买到配清茶的佐餐点心与冰饮，顺着对方的指路前往该摊位签到打卡。",
+      "goal_landmark": "shop",
+      "require_ask_first": true,
+      "reward_coins": 40
+    },
+    {
+      "quest_id": "S2_event_dispatch",
+      "c1_archetype": "ask_event",
+      "title": "【快讯】临时改期的奇物演示",
+      "board_prompt": "导览手册上印着 16:00 在西南侧的花园科研工坊举办「黑塔奇物公开测绘演示」，但听说现场临时出了设备状况。去向在场目击或听闻偶遇转述的居民打听最新举办地点，并前往变更后的真实场地签到。",
+      "live_dispatch": {
+        "event_id": "evt_curio_demo",
+        "old_landmark": "workshop",
+        "new_landmark": "fountain",
+        "new_time": "16:30",
+        "reason": "花园科研工坊 (workshop) 测绘仪散热过载，演示临时移至北侧通风的中心海星喷泉 (fountain) 并推迟至 16:30",
+        "initial_witnesses": ["herta", "zhongli"]
+      },
+      "goal_landmark": "fountain",
+      "require_ask_first": true,
+      "reward_coins": 50
+    },
+    {
+      "quest_id": "S3_follow_directions",
+      "c1_archetype": "follow_directions",
+      "title": "【接力】海岸栈道的寻路接力",
+      "board_prompt": "从东南角的观海木栈道出发，打听今晚「海风怪谈与落日留影会」改到哪儿集合；若首跳居民未亲眼目击，可以问问这事该找谁打听，按他指向的中继地标前往寻找知情人完成第二跳问路，顺着指路抵达终点签到。",
+      "live_dispatch": {
+        "event_id": "evt_night_photo",
+        "old_landmark": "bench",
+        "new_landmark": "cafe",
+        "new_time": "19:30",
+        "reason": "观海木栈道 (bench) 傍晚涨潮封闭，留影会临时改到海风露天茶座 (cafe) 并推迟至 19:30，胡桃已托帕姆在万事屋公告板更新",
+        "initial_witnesses": ["hutao", "pompom"]
+      },
+      "start_landmark": "bench",
+      "waypoint_landmark": "fountain",
+      "goal_landmark": "cafe",
+      "require_ask_first": true,
+      "reward_coins": 60
+    }
+  ],
+  "town_incidents": [
+    {
+      "incident_id": "inc_terrace_humid",
+      "kind": "venue_tag",
+      "witness_agents": ["nicole"],
+      "memory_text": "今早露台老板通知：今日上午海浪返潮，海滨篝火露台 (bonfire_terrace) 地面严重潮湿积水，不适合怕潮湿的同伴前往。",
+      "menu_override": {"target_spot_id": "bonfire_terrace", "add_tags": ["humid"]},
+      "used_by_topic": "weekend_trip_dynamic"
+    }
+  ]
+}

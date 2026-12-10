@@ -1,0 +1,4 @@
+﻿scenario_id,agent_id,subset,condition,seed,adjacent_repeat_rate,scratchpad_write_correct,open_loop_written,estimated_usd,open_loop_accuracy,current_accuracy,cause_accuracy,history_accuracy
+C01,zhongli,template,Window8,42,0.0,0,0,0.009892,0.0,0.6667,1.0,0.0
+C01,zhongli,template,Naive-RAG,42,0.0,0,0,0.010288,0.5,0.6667,1.0,1.0
+C01,zhongli,template,Tiered,42,0.0,1,1,0.011471,0.5,1.0,1.0,1.0

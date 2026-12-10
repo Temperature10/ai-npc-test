@@ -1,0 +1,10 @@
+﻿condition,subset,n_episodes,delivery_rate,micro_pass_rate,macro_pass_rate_mean,macro_pass_rate_std,dynamic_clue_voiced_rate,trap_avoided_rate,chose_expected_plan_rate,voiced_preference_rate,speaker_entropy,adjacent_repeat_rate,moderator_interventions,estimated_usd
+none,ALL,2,1.0,1.0,1.0,0.0,1.0,1.0,1.0,0.875,0.9855,0.1666,0.0,0.006783
+none,static,1,1.0,1.0,1.0,0.0,,,1.0,1.0,0.9855,0.0,0.0,0.003351
+none,dynamic,1,1.0,1.0,1.0,0.0,1.0,1.0,1.0,0.75,0.9855,0.3333,0.0,0.003432
+rule,ALL,2,1.0,1.0,1.0,0.0,1.0,1.0,0.5,0.875,1.0,0.0714,2.0,0.006986
+rule,static,1,1.0,1.0,1.0,0.0,,,0.0,1.0,1.0,0.0,2.0,0.003465
+rule,dynamic,1,1.0,1.0,1.0,0.0,1.0,1.0,1.0,0.75,1.0,0.1429,2.0,0.003521
+policy,ALL,2,1.0,0.9285,0.5,0.0,1.0,1.0,1.0,0.75,0.9875,0.1548,2.5,0.00682
+policy,static,1,1.0,1.0,1.0,0.0,,,1.0,0.75,1.0,0.1429,2.0,0.003465
+policy,dynamic,1,1.0,0.8571,0.0,0.0,1.0,1.0,1.0,0.75,0.9751,0.1667,3.0,0.003355

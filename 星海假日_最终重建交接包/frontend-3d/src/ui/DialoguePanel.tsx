@@ -1,0 +1,119 @@
+import { useEffect, useRef, useState } from "react";
+
+import type { AgentFrame, ChatReply, PlayerFrame } from "../types";
+
+const EMOTION_LABEL: Record<string, string> = {
+  neutral: "平静",
+  happy: "愉快",
+  disdain: "不屑",
+  thinking: "思索",
+};
+
+const QUICK_LINES = [
+  "刚刚带东西离开的人去了哪里？",
+  "下午那场奇物公开演示还在工坊办吗？",
+  "想买点配茶的小点心，该往哪走？",
+  "你平日对什么有兴趣？",
+  "这事该找谁打听？",
+];
+
+export function DialoguePanel({ agent, player, reply, pending, onSend, onClose }: {
+  agent: AgentFrame;
+  player: PlayerFrame;
+  reply: ChatReply | null;
+  pending: boolean;
+  onSend: (message: string, offeredItemId: string | null, offerMode: "show" | "gift") => void;
+  onClose: () => void;
+}) {
+  const [text, setText] = useState("");
+  const [offered, setOffered] = useState<string | null>(null);
+  const [mode, setMode] = useState<"show" | "gift">("show");
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    input.current?.focus();
+  }, [agent.id]);
+
+  const send = () => {
+    const message = text.trim();
+    if (!message || pending) return;
+    onSend(message, offered, mode);
+    setText("");
+  };
+
+  return (
+    <div className="panel dialogue">
+      <header>
+        <img src={`/3d/ui/avatars/${agent.id}.svg`} alt={agent.name} />
+        <div className="who">
+          {agent.name}
+          <em>{agent.status_badge}</em>
+        </div>
+        <div className="affinity">
+          <span style={{ fontSize: 11, color: "var(--muted)" }}>好感 {Math.round(agent.affinity)}</span>
+          <div className="score-bar">
+            <i style={{ width: `${Math.max(0, Math.min(100, agent.affinity))}%` }} />
+          </div>
+        </div>
+        <div className="emotion-badge">{EMOTION_LABEL[reply?.emotion ?? "neutral"] ?? "平静"}</div>
+        <button className="action ghost" onClick={onClose}>
+          结束 (Esc)
+        </button>
+      </header>
+
+      <div className="speech">
+        {pending ? "……" : reply?.speech || `${agent.name}看了你一眼，等着你开口。`}
+        {reply?.action && reply.action !== "none" && (
+          <div style={{ marginTop: 6, fontSize: 11.5, color: "var(--gold)" }}>
+            动作：{reply.action} → {reply.target || "（无目标）"}
+          </div>
+        )}
+      </div>
+
+      {player.inventory.length > 0 && (
+        <div className="offer-row">
+          <span style={{ fontSize: 11.5, color: "var(--muted)" }}>出示/赠送背包物品：</span>
+          {player.inventory.map((item, index) => (
+            <span
+              key={item}
+              className={`offer-chip ${offered === item ? "selected" : ""}`}
+              onClick={() => setOffered(offered === item ? null : item)}
+            >
+              {player.inventory_labels[index] ?? item}
+            </span>
+          ))}
+          {offered && (
+            <span className="offer-chip selected" onClick={() => setMode(mode === "show" ? "gift" : "show")}>
+              {mode === "show" ? "仅出示（点此改为赠送）" : "赠送（点此改为仅出示）"}
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="quick-row">
+        {QUICK_LINES.map((line) => (
+          <span key={line} onClick={() => setText(line)}>
+            {line}
+          </span>
+        ))}
+      </div>
+
+      <div className="input-row">
+        <input
+          ref={input}
+          value={text}
+          placeholder="说点什么……（回车发送）"
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={(event) => {
+            event.stopPropagation();
+            if (event.key === "Enter") send();
+          }}
+          onKeyUp={(event) => event.stopPropagation()}
+        />
+        <button className="action" onClick={send} disabled={pending}>
+          发送
+        </button>
+      </div>
+    </div>
+  );
+}
