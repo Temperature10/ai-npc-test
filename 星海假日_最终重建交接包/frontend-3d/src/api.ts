@@ -9,8 +9,10 @@ async function post<T>(path: string, body: unknown): Promise<T> {
     body: JSON.stringify(body ?? {}),
   });
   if (!response.ok) {
-    const detail = await response.text();
-    throw new Error(`${path} ${response.status}: ${detail}`);
+    const body = await response.json().catch(() => null);
+    const detail = body?.detail;
+    throw new Error(typeof detail === "string" ? detail :
+      detail?.speech || `请求失败（HTTP ${response.status}）`);
   }
   return (await response.json()) as T;
 }

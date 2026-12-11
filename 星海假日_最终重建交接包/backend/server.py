@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from .budget import BudgetExceeded
 from .config import ROOT, SHOP_STOCK, TICK_SECONDS, load_llm_config
 from .geometry import load_map
 from .llm_client import LLMClient
@@ -73,13 +74,17 @@ class SpeedRequest(BaseModel):
 
 
 def create_app(slot: str | None = None, seed: int = 42, autosave_every: int = 150) -> FastAPI:
-    config = load_llm_config()
+    config = load_llm_config(for_game=True)
     client = LLMClient(config)
-    world = WorldEngine(seed=seed, client=client)
+    # Only start paid ambient conversations while a game client is connected.
+    world = WorldEngine(seed=seed, client=client, enable_encounters=config.is_mock)
+    viewers = 0
     store = SaveStore(slot)
     saved = store.load()
     if saved:
         world.load_dict(saved)
+        if not config.is_mock and config.max_usd > 0:
+            client.ledger.max_usd = config.max_usd
 
     @asynccontextmanager
     async def lifespan(instance: FastAPI):
@@ -95,6 +100,7 @@ def create_app(slot: str | None = None, seed: int = 42, autosave_every: int = 15
             if world.encounter_executor:
                 await asyncio.to_thread(world.encounter_executor.shutdown, wait=True, cancel_futures=True)
                 world.encounter_executor = None
+            client.close()
             if store.persistent:
                 store.save(world.to_dict())
             store.close()
@@ -103,6 +109,10 @@ def create_app(slot: str | None = None, seed: int = 42, autosave_every: int = 15
     app.state.world = world
     app.state.store = store
     app.state.lock = asyncio.Lock()
+
+    @app.exception_handler(BudgetExceeded)
+    async def budget_exceeded(_request, _error) -> JSONResponse:
+        return JSONResponse({"detail": "本局在线模型预算已达上限。"}, status_code=429)
 
     # ----------------------------------------------------------------- reads
     @app.get("/api/map")
@@ -140,7 +150,7 @@ def create_app(slot: str | None = None, seed: int = 42, autosave_every: int = 15
             "seed": world.seed,
             "slot": slot,
             "persistent": store.persistent,
-            "budget": client.ledger.summary(),
+            "budget": {**client.ledger.summary(), "max_usd": client.ledger.max_usd},
             "shop": SHOP_STOCK,
             "characters": {
                 agent_id: {"name": card["name"], "color": card["color"], "title": card["title"],
@@ -269,13 +279,19 @@ def create_app(slot: str | None = None, seed: int = 42, autosave_every: int = 15
     # ------------------------------------------------------------- websocket
     @app.websocket("/ws/town")
     async def ws_town(socket: WebSocket) -> None:
+        nonlocal viewers
         await socket.accept()
+        viewers += 1
+        world.enable_encounters = True
         try:
             while True:
                 await socket.send_json(world.snapshot())
                 await asyncio.sleep(TICK_SECONDS)
         except (WebSocketDisconnect, RuntimeError):
             return
+        finally:
+            viewers -= 1
+            world.enable_encounters = config.is_mock or viewers > 0
 
     # ---------------------------------------------------------------- static
     if DIST_DIR.exists():

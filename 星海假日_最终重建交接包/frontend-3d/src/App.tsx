@@ -23,6 +23,7 @@ export default function App() {
   const [talkingTo, setTalkingTo] = useState<string | null>(null);
   const [openingChat, setOpeningChat] = useState(false);
   const [reply, setReply] = useState<ChatReply | null>(null);
+  const [chatError, setChatError] = useState("");
   const [inspector, setInspector] = useState<InspectorDebug | null>(null);
   const [pending, setPending] = useState(false);
   const [toast, setToast] = useState("");
@@ -72,6 +73,7 @@ export default function App() {
     chat.current = session;
     setOpeningChat(true);
     setReply(null);
+    setChatError("");
     setInspector(null);
     try {
       await api.beginChat(id);
@@ -114,8 +116,11 @@ export default function App() {
   const send = useCallback(
     async (message: string, offeredItemId: string | null, offerMode: "show" | "gift") => {
       const session = chat.current;
-      if (!session?.started || session.cancelled) return;
+      if (!session?.started || session.cancelled) return false;
       setPending(true);
+      setReply(null);
+      setInspector(null);
+      setChatError("");
       try {
         const result = await api.chat({
           target_agent_id: session.id,
@@ -123,16 +128,21 @@ export default function App() {
           offered_item_id: offeredItemId,
           offer_mode: offerMode,
         });
-        if (session.cancelled) return;
+        if (session.cancelled) return false;
         setReply(result);
         setInspector(result.inspector_debug);
+        return true;
       } catch (error) {
-        flash(String(error).slice(0, 120));
+        if (!session.cancelled) {
+          setChatError(error instanceof TypeError ? "未能连接游戏服务。" :
+            error instanceof Error ? error.message : "本次请求失败。");
+        }
+        return false;
       } finally {
         if (!session.cancelled) setPending(false);
       }
     },
-    [flash],
+    [],
   );
 
   const buyItem = async (id: string) => {
@@ -215,7 +225,7 @@ export default function App() {
 
   return (
     <div className="stage">
-      <div ref={surface} className="game-surface" aria-label="小镇游戏画面">
+      <div ref={surface} className="game-surface" data-capture={capture} aria-label="小镇游戏画面">
         <Scene tick={tick} map={map} cameraMode={cameraMode} view={view} />
       </div>
       {!tick && <div className="loading">正在连接星海假日小镇……</div>}
@@ -228,7 +238,8 @@ export default function App() {
           <span className="chip">
             背包 {tick?.player.inventory_labels.length ? tick.player.inventory_labels.join("、") : "空"}
           </span>
-          <span className="chip">{runtime ? `${runtime.provider}${runtime.model ? ` · ${runtime.model}` : ""}` : "…"}</span>
+          <span className="chip">{runtime?.provider === "mock" ? "离线对话 · mock" :
+            runtime ? [runtime.provider, runtime.model].filter(Boolean).join(" · ") : "…"}</span>
           <span className="chip">视角 {cameraMode === "follow" ? "跟拍" : cameraMode === "sandbox" ? "沙盘" : "剧场"}</span>
         </div>
 
@@ -252,6 +263,8 @@ export default function App() {
             agent={agent}
             player={tick.player}
             reply={reply}
+            error={chatError}
+            provider={runtime?.provider}
             pending={pending}
             onSend={send}
             onClose={() => void closeChat().catch(error => flash(String(error)))}
@@ -264,7 +277,8 @@ export default function App() {
               <kbd>W A S D</kbd> 移动
             </span>
             {cameraMode === "follow" && <span>
-              <kbd>{capture === "free" ? "点击画面" : "移动鼠标"}</kbd> {capture === "free" ? "启用转向" : "转向"}
+              {capture === "free" ? <><kbd>点击画面</kbd> 启用转向</> : capture === "alt" ?
+                <><kbd>松开 Alt</kbd> 返回转向</> : <><kbd>移动鼠标</kbd> 转向 · <kbd>按住 Alt</kbd> 使用光标</>}
             </span>}
             <span><kbd>按住右键</kbd> 快跑</span>
             {capture !== "free" && <span><kbd>Esc</kbd> 释放鼠标</span>}

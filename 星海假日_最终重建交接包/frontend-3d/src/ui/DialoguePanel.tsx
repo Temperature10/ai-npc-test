@@ -17,12 +17,14 @@ const QUICK_LINES = [
   "这事该找谁打听？",
 ];
 
-export function DialoguePanel({ agent, player, reply, pending, onSend, onClose }: {
+export function DialoguePanel({ agent, player, reply, pending, error, provider, onSend, onClose }: {
   agent: AgentFrame;
   player: PlayerFrame;
   reply: ChatReply | null;
   pending: boolean;
-  onSend: (message: string, offeredItemId: string | null, offerMode: "show" | "gift") => void;
+  error: string;
+  provider?: string;
+  onSend: (message: string, offeredItemId: string | null, offerMode: "show" | "gift") => Promise<boolean>;
   onClose: () => void;
 }) {
   const [text, setText] = useState("");
@@ -34,12 +36,17 @@ export function DialoguePanel({ agent, player, reply, pending, onSend, onClose }
     input.current?.focus();
   }, [agent.id]);
 
-  const send = () => {
+  const send = async () => {
     const message = text.trim();
     if (!message || pending) return;
-    onSend(message, offered, mode);
-    setText("");
+    if (await onSend(message, offered, mode)) {
+      setText((draft) => draft.trim() === message ? "" : draft);
+    }
   };
+
+  const source = reply?.inspector_debug.provider ?? provider;
+  const sourceLabel = agent.id === "bangboo" || source === "scripted" ? "角色脚本" :
+    source === "mock" ? "离线模拟" : source === "deepseek" ? "在线 · DeepSeek" : source;
 
   return (
     <div className="panel dialogue">
@@ -47,7 +54,7 @@ export function DialoguePanel({ agent, player, reply, pending, onSend, onClose }
         <img src={`/3d/ui/avatars/${agent.id}.svg`} alt={agent.name} />
         <div className="who">
           {agent.name}
-          <em>{agent.status_badge}</em>
+          <em>{agent.status_badge}{sourceLabel && ` · ${sourceLabel}`}</em>
         </div>
         <div className="affinity">
           <span style={{ fontSize: 11, color: "var(--muted)" }}>好感 {Math.round(agent.affinity)}</span>
@@ -62,8 +69,12 @@ export function DialoguePanel({ agent, player, reply, pending, onSend, onClose }
       </header>
 
       <div className="speech">
-        {pending ? "……" : reply?.speech || `${agent.name}看了你一眼，等着你开口。`}
-        {reply?.action && reply.action !== "none" && (
+        {error ? <span role="alert">这条消息没有收到回复。{error}</span> :
+          pending ? "……" : reply?.speech || `${agent.name}看了你一眼，等着你开口。`}
+        {!pending && reply?.inspector_debug.status === "degraded" && (
+          <small className="reply-status" role="status">这是连接中断时的备用台词，可以重新发送。</small>
+        )}
+        {!pending && reply?.action && reply.action !== "none" && (
           <div style={{ marginTop: 6, fontSize: 11.5, color: "var(--gold)" }}>
             动作：{reply.action} → {reply.target || "（无目标）"}
           </div>

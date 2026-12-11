@@ -91,10 +91,11 @@ class LLMConfig:
 
 PROVIDER_PRESETS = {
     "deepseek": {
-        "base_url": "https://api.deepseek.com/v1",
-        "model": "deepseek-chat",
-        "input_usd_per_million": 0.27,
-        "output_usd_per_million": 1.10,
+        "base_url": "https://api.deepseek.com",
+        "model": "deepseek-flash",
+        # Reserve at the peak cache-miss rate. Actual cached/off-peak usage can cost less.
+        "input_usd_per_million": 0.30,
+        "output_usd_per_million": 1.20,
         "extra_body": {"thinking": {"type": "disabled"}},
     },
     "openai": {"base_url": "https://api.openai.com/v1", "model": "gpt-4o-mini",
@@ -112,7 +113,7 @@ def _read_env_file(path: Path) -> dict[str, str]:
     values: dict[str, str] = {}
     if not path.exists():
         return values
-    for raw in path.read_text(encoding="utf-8").splitlines():
+    for raw in path.read_text(encoding="utf-8-sig").splitlines():
         line = raw.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
@@ -121,9 +122,24 @@ def _read_env_file(path: Path) -> dict[str, str]:
     return values
 
 
-def load_llm_config(overrides: dict[str, str] | None = None) -> LLMConfig:
-    env: dict[str, str] = {}
-    env.update(_read_env_file(ROOT / ".env"))
+def _key_from_file(path: Path, provider: str) -> str:
+    text = path.read_text(encoding="utf-8-sig").strip()
+    token = r"[A-Za-z0-9._~+/-]+=*"
+    if re.fullmatch(token, text):
+        return text
+    label = re.escape(provider)
+    entries = re.findall(
+        rf"""(?im)^[ \t]*{label}(?:[_ -]?api[_ -]?key)?[ \t]*[:：=][ \t]*["']?({token})["']?[ \t]*$""",
+        text,
+    )
+    if len(entries) != 1:
+        raise ValueError(f"LLM_KEY_FILE 需要一行独立密钥，或一条明确标记为 {provider} 的密钥。")
+    return entries[0]
+
+
+def load_llm_config(overrides: dict[str, str] | None = None, *, for_game: bool = False) -> LLMConfig:
+    profile = ROOT / ".env.play"
+    env = _read_env_file(profile if for_game and profile.is_file() else ROOT / ".env")
     env.update({k: v for k, v in os.environ.items() if k.startswith("LLM_")})
     env.update(overrides or {})
 
@@ -131,12 +147,11 @@ def load_llm_config(overrides: dict[str, str] | None = None) -> LLMConfig:
     preset = PROVIDER_PRESETS.get(provider, {})
     api_key = env.get("LLM_API_KEY", "").strip()
     key_file = env.get("LLM_KEY_FILE", "").strip()
-    if not api_key and key_file:
-        candidate = Path(key_file)
+    if provider != "mock" and not api_key and key_file:
+        candidate = Path(key_file).expanduser()
         if not candidate.is_absolute():
             candidate = ROOT / candidate
-        if candidate.exists():
-            api_key = candidate.read_text(encoding="utf-8").strip()
+        api_key = _key_from_file(candidate, provider)
 
     def number(name: str, fallback: float) -> float:
         raw = env.get(name, "").strip()

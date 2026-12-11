@@ -32,6 +32,7 @@ from .config import (
 )
 from .geometry import distance, heading_to, load_map
 from .llm_client import LLMClient
+from .lore import select_chapter
 from .budget import BudgetExceeded
 from .memory_store import PUBLIC, MemoryItem, MemoryStore
 from .navigation import path_world
@@ -245,11 +246,14 @@ class WorldEngine:
     def game_time_label(self) -> str:
         return f"Day {self.day} {self.clock_label()}"
 
-    def _scheduled_landmark(self, card: dict, hour: int) -> str:
+    def _schedule_slot(self, card: dict, hour: int) -> dict:
         for slot in card["daily_schedule"]:
             if slot["start_hour"] <= hour < slot["end_hour"]:
-                return slot["landmark"]
-        return card["daily_schedule"][0]["landmark"]
+                return slot
+        return card["daily_schedule"][0]
+
+    def _scheduled_landmark(self, card: dict, hour: int) -> str:
+        return self._schedule_slot(card, hour)["landmark"]
 
     # ------------------------------------------------------------------ tick
     def step(self, steps: int = 1) -> None:
@@ -698,7 +702,7 @@ class WorldEngine:
         listener: str = "player",
     ) -> dict:
         if agent_id == "bangboo":
-            return self._shop_chat(message)
+            return self._shop_chat(message, listener, offered_item_id)
         opened = self.begin_chat(agent_id, enforce_range=enforce_range)
         if not opened.get("ok"):
             return opened
@@ -727,7 +731,8 @@ class WorldEngine:
 
         stamp = self.game_time_label()
         store = self.memories[agent_id]
-        store.remember_exchange(message, result.intent.speech)
+        if not result.usage.get("degraded"):
+            store.remember_exchange(message, result.intent.speech)
         store.add(f"联络官说：{message}", "PLAYER_CHAT", self.tick, stamp, seen_by=[agent_id])
 
         if gift_item:
@@ -758,6 +763,7 @@ class WorldEngine:
             (self.agents[a].affinity for a in known if a != "bangboo"
              and distance(self.agents[a].pos, agent.pos) <= 4.0), default=0.0)
         quest_state = self.quests.chat_modifiers(agent.id, message)
+        schedule = self._schedule_slot(world_data.characters()[agent.id], self.hour)
         ctx = ChatContext(
             agent_id=agent.id,
             listener=listener,
@@ -766,6 +772,7 @@ class WorldEngine:
             day=self.day,
             tick=self.tick,
             location_label=self.map.landmark_label(landmark_id),
+            scheduled_activity=schedule["activity"] if schedule["landmark"] == landmark_id else "",
             player_inventory=list(self.player.inventory),
             offered_item_id=offered_item_id,
             agent_inventory=list(agent.inventory),
@@ -828,11 +835,37 @@ class WorldEngine:
             self.dialogue_target = None
         return {"ok": True}
 
-    def _shop_chat(self, message: str) -> dict:
-        lines = ["嗯呢！（今日营业。）", "嗯呢嗯呢！（冰美式三十币。）", "嗯呢！（茶点五十币。）"]
-        return {"agent_id": "bangboo", "name": "招财邦布", "speech": lines[len(message) % len(lines)],
+    def _shop_chat(self, message: str, listener: str, offered_item_id: str | None) -> dict:
+        store = self.memories["bangboo"]
+        debug = {"retrieved_memories": [], "blocked_memories": []}
+        names = {"tea_snack": ("茶点", "茶", "点心"), "iced_americano": ("冰美式", "美式", "咖啡")}
+        requested = [item for item, aliases in names.items() if any(name in message for name in aliases)]
+        shopping = requested or offered_item_id or any(word in message for word in ("营业", "多少钱", "价格", "买", "卖什么", "菜单"))
+        if shopping:
+            stock = requested or list(SHOP_STOCK)
+            prices = "，".join(f"{SHOP_STOCK[item]['label']} {SHOP_STOCK[item]['price']} 币" for item in stock)
+            speech = f"嗯呢！（{prices}。）"
+        elif any(word in message for word in ("叫什么", "你是谁")):
+            speech = "嗯呢！（我是招财邦布，今天也在看店。）"
+        elif any(word in message for word in ("你好", "在吗", "早上好")):
+            speech = "嗯呢！（你好呀，欢迎光临。）"
+        else:
+            speech = "嗯呢？（可以再说清楚一点吗？）"
+        if listener == "player":
+            lore = None
+            if self.condition.enable_state_rag and not shopping:
+                lore = select_chapter(world_data.characters()["bangboo"], message, store.story_cursor)
+            if lore:
+                result = store.retrieve(message, self.tick, listener=listener, top_k=1, lore=lore)
+                lore = result.lore
+                debug = result.inspector()
+                if lore:
+                    speech = lore.scripted_reply(message, result.memories[0].item.text)
+            store.story_cursor = lore.chapter if lore else None
+            store.remember_exchange(message, speech)
+        return {"agent_id": "bangboo", "name": "招财邦布", "speech": speech,
                 "emotion": "neutral", "action": "none", "target": "",
-                "inspector_debug": {"mode": "scripted_L1", "retrieved_memories": [], "blocked_memories": [],
+                "inspector_debug": {"mode": "scripted_L1", **debug,
                                     "scratchpad": {}, "decision_gate": {"version": "scripted"},
                                     "latency_ms": 0, "tokens_used": 0, "status": "ok"}}
 

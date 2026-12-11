@@ -1,5 +1,6 @@
 {
   "town_name": "星海假日海滨小镇",
+  "player_role": "跨界万事屋联络官",
   "coordinate_convention": "世界尺寸 60m×60m (-30..30)，-Z 为北，+Z 为南（面海海岸），-X 为西，+X 为东。万事屋联络站位于全岛正中央 (1, 1)。",
   "landmarks": [
     {

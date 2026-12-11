@@ -89,6 +89,24 @@ def test_keyword_free_spatial_question_still_produces_point_at():
     assert reply["inspector_debug"]["blocked_action"] is None
 
 
+def test_online_timeout_does_not_masquerade_as_a_substantive_reply(monkeypatch):
+    from backend.config import LLMConfig
+    from backend.prompts import PromptPayload
+
+    client = LLMClient(LLMConfig(provider="offline-test-double"))
+
+    def timeout(_messages):
+        raise TimeoutError("simulated connection timeout")
+
+    monkeypatch.setattr(client, "_call_remote", timeout)
+    payload = PromptPayload("herta", "大黑塔", "简洁", player_message="我喜欢你",
+                            style_exemplars=["口头承诺不会出现在样本柜里。"])
+    intent, usage = client.complete(payload)
+    assert usage["degraded"] and client.ledger.external_calls == 1
+    assert "再说" in intent.speech and "样本柜" not in intent.speech
+    assert intent.action == "none" and not intent.scratchpad_patch
+
+
 def test_paid_turns_reserve_budget_without_blocking_player_preemption(monkeypatch):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event

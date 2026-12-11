@@ -1,10 +1,11 @@
-import { Suspense, useMemo, useRef, type RefObject } from "react";
+import { Suspense, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, Sky } from "@react-three/drei";
 import * as THREE from "three";
 
 import { Character } from "./Character";
 import { Island } from "./Island";
+import { MotionTrack, type Pose } from "./motion";
 import type { AgentFrame, MapPayload, WorldTick } from "../types";
 
 import type { CameraMode, ViewAngles } from "../useGameControls";
@@ -20,7 +21,7 @@ function Lighting() {
         position={[24, 32, 16]}
         intensity={1.5}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-45}
         shadow-camera-right={45}
         shadow-camera-top={45}
@@ -77,30 +78,44 @@ function PointBeam({ from, to }: { from: [number, number]; to: { x: number; z: n
   );
 }
 
-function SmoothActor({ target, children }: { target: [number, number, number]; children: React.ReactNode }) {
-  const group = useRef<THREE.Group>(null);
-  useFrame((_, delta) => {
-    if (!group.current) return;
-    const lerp = Math.min(1, delta * 9);
-    group.current.position.x += (target[0] - group.current.position.x) * lerp;
-    group.current.position.z += (target[2] - group.current.position.z) * lerp;
-    let diff = target[1] - group.current.rotation.y;
-    while (diff > Math.PI) diff -= Math.PI * 2;
-    while (diff < -Math.PI) diff += Math.PI * 2;
-    group.current.rotation.y += diff * Math.min(1, delta * 10);
-  });
+function SmoothActor({ pose, tick, actorRef, children }: {
+  pose: Pose;
+  tick: number;
+  actorRef?: RefObject<THREE.Group>;
+  children: React.ReactNode;
+}) {
+  const localRef = useRef<THREE.Group>(null);
+  const group = actorRef ?? localRef;
+  const track = useRef<MotionTrack | null>(null);
+  const rendered = useRef<Pose>({ x: 0, z: 0, rot_y: 0 });
+  const { x, z, rot_y } = pose;
+  useLayoutEffect(() => {
+    const next = { x, z, rot_y };
+    const now = performance.now();
+    if (!track.current) track.current = new MotionTrack(next, tick, now);
+    else track.current.update(next, tick, now);
+  }, [x, z, rot_y, tick]);
+  useFrame(() => {
+    if (!group.current || !track.current) return;
+    track.current.sample(performance.now(), rendered.current);
+    group.current.position.set(rendered.current.x, 0, rendered.current.z);
+    group.current.rotation.y = rendered.current.rot_y;
+  }, -2);
   return <group ref={group}>{children}</group>;
 }
 
-function CameraRig({ tick, map, mode, view }: {
+function CameraRig({ tick, map, mode, view, playerRef }: {
   tick: WorldTick | null;
   map: MapPayload | null;
   mode: CameraMode;
   view: RefObject<ViewAngles>;
+  playerRef: RefObject<THREE.Group>;
 }) {
   const { camera } = useThree();
   const look = useRef(new THREE.Vector3());
-  const initialized = useRef(false);
+  const desired = useRef(new THREE.Vector3());
+  const target = useRef(new THREE.Vector3());
+  const chaseDistance = useRef(Infinity);
 
   /** Pull the chase camera in until it is over a walkable cell, so it never ends up inside a
    *  building - the player spawns right behind the agency, which is the worst case. */
@@ -119,35 +134,53 @@ function CameraRig({ tick, map, mode, view }: {
 
   useFrame((_, delta) => {
     if (!tick) return;
-    const player = tick.player;
-    let desired: THREE.Vector3;
-    let target: THREE.Vector3;
     if (mode === "sandbox") {
-      desired = new THREE.Vector3(0, 46, 34);
-      target = new THREE.Vector3(0, 0, 0);
+      desired.current.set(0, 46, 34);
+      target.current.set(0, 0, 0);
     } else if (mode === "theatre") {
-      desired = new THREE.Vector3(-13 + 7, 6.5, -1 + 9);
-      target = new THREE.Vector3(-13, 1.1, -1);
+      desired.current.set(-6, 6.5, 8);
+      target.current.set(-13, 1.1, -1);
     } else {
       const { yaw, pitch } = view.current!;
       const dirX = -Math.sin(yaw);
       const dirZ = Math.cos(yaw);
-      if (!initialized.current) {
-        look.current.set(player.x, 1.1, player.z);
-        initialized.current = true;
-      }
-      target = new THREE.Vector3(player.x, 1.1, player.z);
-      look.current.lerp(target, 1 - Math.exp(-12 * delta));
-      const distance = clampBehind(look.current.x, look.current.z, dirX, dirZ, 7.4 * Math.cos(pitch));
+      const player = playerRef.current?.position ?? tick.player;
+      look.current.set(player.x, 1.1, player.z);
+      const clearance = clampBehind(look.current.x, look.current.z, dirX, dirZ, 7.4 * Math.cos(pitch));
+      // Retract before a wall immediately, ease back out when a clear sightline opens.
+      const distance = Math.min(clearance, chaseDistance.current + delta * 8);
+      chaseDistance.current = distance;
       camera.position.set(look.current.x + dirX * distance, look.current.y + 7.4 * Math.sin(pitch),
                           look.current.z + dirZ * distance);
       camera.lookAt(look.current);
       return;
     }
-    initialized.current = false;
-    camera.position.lerp(desired, Math.min(1, delta * 3.2));
-    look.current.lerp(target, Math.min(1, delta * 5));
+    chaseDistance.current = Infinity;
+    camera.position.lerp(desired.current, Math.min(1, delta * 3.2));
+    look.current.lerp(target.current, Math.min(1, delta * 5));
     camera.lookAt(look.current);
+  }, -1);
+  return null;
+}
+
+function RenderResolution({ onChange }: { onChange: (ratio: number) => void }) {
+  const windowStats = useRef({ seconds: 0, frames: 0 });
+  useFrame(({ viewport }, delta) => {
+    const stats = windowStats.current;
+    if (document.hidden) {
+      stats.seconds = stats.frames = 0;
+      return;
+    }
+    stats.seconds += delta;
+    stats.frames++;
+    if (stats.seconds < 2) return;
+    const fps = stats.frames / stats.seconds;
+    stats.seconds = stats.frames = 0;
+    const max = Math.min(window.devicePixelRatio || 1, 1.5);
+    const min = Math.min(0.75, max);
+    const next = fps < 30 ? Math.max(min, viewport.dpr - 0.25)
+      : fps > 56 ? Math.min(max, viewport.dpr + 0.125) : viewport.dpr;
+    if (next !== viewport.dpr) onChange(next);
   });
   return null;
 }
@@ -158,8 +191,11 @@ export function Scene({ tick, map, cameraMode, view }: {
   cameraMode: CameraMode;
   view: RefObject<ViewAngles>;
 }) {
+  const playerRef = useRef<THREE.Group>(null);
+  const [pixelRatio, setPixelRatio] = useState(() => Math.min(window.devicePixelRatio || 1, 1.5));
   return (
-    <Canvas shadows camera={{ position: [2, 6, 14], fov: 52 }} dpr={[1, 1.8]}>
+    <Canvas shadows camera={{ position: [2, 6, 14], fov: 52 }} dpr={pixelRatio}>
+      <RenderResolution onChange={setPixelRatio} />
       <color attach="background" args={["#8fd3f4"]} />
       <fog attach="fog" args={["#bfe6ff", 60, 150]} />
       <Sky sunPosition={[24, 18, 16]} turbidity={3} rayleigh={0.5} />
@@ -167,7 +203,7 @@ export function Scene({ tick, map, cameraMode, view }: {
       <Suspense fallback={null}>
         {map && <Island landmarks={map.landmarks} />}
         {tick?.agents.map((agent) => (
-          <SmoothActor key={agent.id} target={[agent.x, agent.rot_y, agent.z]}>
+          <SmoothActor key={agent.id} tick={tick.tick} pose={agent}>
             <Character
               id={agent.id}
               anim={agent.anim}
@@ -179,7 +215,7 @@ export function Scene({ tick, map, cameraMode, view }: {
           </SmoothActor>
         ))}
         {tick && (
-          <SmoothActor target={[tick.player.x, tick.player.rot_y, tick.player.z]}>
+          <SmoothActor actorRef={playerRef} tick={tick.tick} pose={tick.player}>
             <Character id="player" anim={tick.player.moving ? (tick.player.sprinting ? "run" : "walk") : "idle"} color="#4FC3F7" height={1.5} />
           </SmoothActor>
         )}
@@ -189,7 +225,7 @@ export function Scene({ tick, map, cameraMode, view }: {
             <PointBeam key={`beam-${agent.id}`} from={[agent.x, agent.z]} to={agent.point_target_pos!} />
           ))}
       </Suspense>
-      <CameraRig tick={tick} map={map} mode={cameraMode} view={view} />
+      <CameraRig tick={tick} map={map} mode={cameraMode} view={view} playerRef={playerRef} />
     </Canvas>
   );
 }

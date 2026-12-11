@@ -118,7 +118,7 @@ class Harness:
         nav = self.api("/api/player/navigate", {"landmark_id": landmark_id})
         assert nav.get("ok"), nav
         if nav["steps"]:
-            self._wait_until_still()
+            self._wait_until_still(nav["steps"])
 
     def buy(self, label: str) -> None:
         self.page.get_by_role("button", name="打开摊位", exact=False).wait_for()
@@ -139,13 +139,15 @@ class Harness:
             self.page.wait_for_timeout(900)
         raise AssertionError(f"could not reach {agent_id}")
 
-    def _wait_until_still(self, limit: int = 40) -> None:
-        for _ in range(limit):
+    def _wait_until_still(self, steps: int) -> None:
+        # One grid cell is 2 m. At 3.6 m/s a long route can exceed twelve seconds.
+        deadline = time.monotonic() + 5 + 1.25 * steps
+        while time.monotonic() < deadline:
             player = self.state()["player"]
             if not player["moving"] and not player["navigation_target"]:
                 return
             self.page.wait_for_timeout(300)
-        raise AssertionError("player did not reach the destination")
+        raise AssertionError(f"player did not finish {steps}-cell route: {player}")
 
     def show_coffee_to_herta(self) -> dict:
         # Approach via the same nav endpoint, then use the actual chat and inventory controls.
@@ -290,12 +292,34 @@ def check_controls_and_board(harness: Harness, base: str) -> None:
     with page.expect_response(move) as jog:
         page.mouse.up(button="right")
     assert not jog.value.request.post_data_json["sprint"]
+    with page.expect_response(move) as alt_stop:
+        page.keyboard.down("Alt")
+    assert alt_stop.value.request.post_data_json["dx"] == alt_stop.value.request.post_data_json["dz"] == 0
+    page.wait_for_function("!document.pointerLockElement && document.querySelector('.game-surface').dataset.capture === 'alt'")
+    page.get_by_text("脑内透视台", exact=True).click()
+    assert page.locator(".side-panel .tab.active").inner_text() == "脑内透视台"
+    page.keyboard.up("w")
+    page.keyboard.up("Alt")
+    page.wait_for_function("document.pointerLockElement?.matches('.game-surface')")
+
+    # Losing focus while using the HUD cancels the pending return to the game.
+    page.keyboard.down("Alt")
+    page.wait_for_function("!document.pointerLockElement")
+    page.evaluate("window.dispatchEvent(new Event('blur'))")
+    page.keyboard.up("Alt")
+    page.wait_for_function("!document.pointerLockElement && document.querySelector('.game-surface').dataset.capture === 'free'")
+    page.mouse.click(720, 450)
+    page.wait_for_function("document.pointerLockElement?.matches('.game-surface')")
+    with page.expect_response(move):
+        page.keyboard.down("w")
     with page.expect_response(move) as stop:
         page.keyboard.press("g")
     assert stop.value.request.post_data_json["dx"] == stop.value.request.post_data_json["dz"] == 0
     page.keyboard.up("w")
     page.wait_for_function("!document.pointerLockElement")
-    print("  已验证捕获鼠标、旋转、冲刺、停止")
+    page.keyboard.press("Alt")
+    assert page.locator(".game-surface").get_attribute("data-capture") == "free"
+    print("  已验证捕获鼠标、旋转、冲刺、Alt 操作面板与恢复、失焦和圆桌停止")
     with page.expect_response(lambda r: r.url.endswith("/api/roundtable/run"), timeout=90000) as response:
         page.get_by_role("button", name="带今日突发状况").click()
     result = response.value.json()
@@ -325,6 +349,22 @@ def check_controls_and_board(harness: Harness, base: str) -> None:
             break
         time.sleep(0.1)
     assert later >= tick + 3
+    page.get_by_text("离线对话 · mock", exact=True).wait_for()
+    for message in ("我喜欢你", "你认识阮梅吗"):
+        box.fill(message)
+        with page.expect_response(lambda r: r.url.endswith("/api/chat")) as receipt:
+            box.press("Enter")
+        answer = receipt.value.json()
+        assert answer["agent_id"] == "herta" and answer["action"] == "none", answer
+        assert answer["inspector_debug"]["provider"] == "mock"
+        speech = answer["speech"]
+        page.locator(".dialogue .speech").filter(has_text=speech).wait_for()
+        if message == "我喜欢你":
+            assert speech and "样本柜" not in speech and "这阵子我更在意" not in speech
+            assert not answer["inspector_debug"]["scratchpad_applied"].get("preferences")
+        else:
+            assert "认识" in speech and "阮梅" in speech.replace("·", "") and "模拟宇宙" in speech
+        print(f"    大黑塔 / {message} → {speech}")
     with page.expect_response(lambda r: r.url.endswith("/api/chat/end")):
         box.press("Escape")
     assert harness.state()["dialogue_target"] is None
@@ -374,7 +414,12 @@ def main(argv: list[str] | None = None) -> int:
         harness = Harness(page, base)
         page.goto(f"{base}/3d/", wait_until="networkidle")
         page.wait_for_selector("[data-testid=topbar]", timeout=30000)
-        page.wait_for_timeout(2500)
+        page.wait_for_function("""() => {
+            const loaded = performance.getEntriesByType('resource').filter(e => e.responseEnd > 0);
+            return ['pompom', 'bangboo', 'player'].every(id =>
+                loaded.some(e => e.name.endsWith('/models/characters/' + id + '.glb')))
+                && document.querySelectorAll('.name-tag').length === 7;
+        }""", timeout=60000)
         canvas = page.locator("canvas").count()
         print(f"  /3d/ 已加载，canvas={canvas}，名牌={page.locator('.name-tag').count()}")
         assert canvas >= 1, "no WebGL canvas"

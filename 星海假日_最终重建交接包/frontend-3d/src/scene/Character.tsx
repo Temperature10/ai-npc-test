@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame, useGraph } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { SkeletonUtils } from "three-stdlib";
 import * as THREE from "three";
@@ -7,22 +7,40 @@ import * as THREE from "three";
 import { ProceduralChibi } from "./ProceduralChibi";
 
 const MODEL_BASE = "/3d/assets/models/characters";
-const RIGGED = new Set(["zhongli", "hutao", "herta", "nicole", "aventurine"]);
+const RIGGED = new Set(["zhongli", "hutao", "herta", "nicole", "aventurine", "pompom", "bangboo", "player"]);
+const WAVE = "Armature|Wave_One_Hand|baselayer";
+const STANDING = ["Stand_and_Chat", WAVE];
 
 /**
- * L22: every rig ships `Running` as animations[0] and none of them has an `Idle` clip, so an
- * idle character must never fall back to clip 0 - the whole town would sprint on the spot.
- * Idle holds a calm pose with a programmatic breathing bob; `Stand_and_Chat` covers talking.
+ * L22: select clips by name so characters with Running as their first clip can stand still.
  */
 const CLIP_PREFERENCE: Record<string, string[]> = {
-  idle: ["Stand_and_Chat"],
-  talk: ["Stand_and_Chat"],
-  point: ["Stand_and_Chat"],
+  idle: STANDING,
+  talk: STANDING,
+  point: STANDING,
   walk: ["Walking"],
   run: ["Running"],
   sit: ["Sit_Cross_Legged", "Sitting_Answering_Questions"],
 };
 const IDLE_CLIP_SPEED = 0.35;
+
+function characterClips(id: string, clips: THREE.AnimationClip[]): THREE.AnimationClip[] {
+  if (id === "bangboo") {
+    // The retargeted gesture also scales and translates leg bones. Keep its upper-body
+    // rotations so the shopkeeper waves with the original proportions and feet on the floor.
+    return clips.map((clip) => clip.name === WAVE
+      ? new THREE.AnimationClip(clip.name, clip.duration, clip.tracks.filter((track) =>
+        /(?:Spine\d*|Chest|Neck|Head|Shoulder|Arm|Hand)\.quaternion$/i.test(track.name)))
+      : clip);
+  }
+  if (id === "pompom") {
+    // The retargeted wrists pull the mesh through the floor. Keep the authored gait
+    // and shoulder swings, leaving forearms and hands in their relaxed bind pose.
+    return clips.map((clip) => new THREE.AnimationClip(clip.name, clip.duration,
+      clip.tracks.filter((track) => !/(?:ForeArm|Hand)\.(?:quaternion|position)$/.test(track.name))));
+  }
+  return clips;
+}
 
 function pickClip(actions: Record<string, THREE.AnimationAction>, anim: string): THREE.AnimationAction | null {
   const wanted = CLIP_PREFERENCE[anim] ?? CLIP_PREFERENCE.idle;
@@ -42,40 +60,34 @@ function RiggedCharacter({ id, anim, height, color }: {
 }) {
   const url = `${MODEL_BASE}/${id}.glb`;
   const gltf = useGLTF(url);
-  const cloned = useMemo(() => SkeletonUtils.clone(gltf.scene), [gltf.scene]);
-  const { nodes } = useGraph(cloned);
+  const { cloned, scale, groundOffset } = useMemo(() => {
+    const cloned = SkeletonUtils.clone(gltf.scene);
+    // Several rigs have an Armature scale of 0.01. Measure in the original world
+    // coordinates, then apply the visual transform outside the animation hierarchy.
+    cloned.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(cloned);
+    const rawHeight = box.max.y - box.min.y;
+    const scale = rawHeight > 0 ? height / rawHeight : 1;
+    cloned.traverse((child) => {
+      if (child instanceof THREE.Mesh) child.castShadow = true;
+      if (child instanceof THREE.SkinnedMesh && child.boundingBox) {
+        // The limbs can extend beyond the rest pose. Leave room for gestures while
+        // allowing Three to cull actors outside the camera and shadow frusta.
+        child.boundingSphere = child.boundingBox.getBoundingSphere(new THREE.Sphere());
+        child.boundingSphere.radius *= 2;
+      }
+    });
+    return { cloned, scale, groundOffset: -box.min.y * scale };
+  }, [gltf.scene, height]);
   const group = useRef<THREE.Group>(null);
   const mixer = useMemo(() => new THREE.AnimationMixer(cloned), [cloned]);
   const actions = useMemo(() => {
     const map: Record<string, THREE.AnimationAction> = {};
-    for (const clip of gltf.animations) map[clip.name] = mixer.clipAction(clip, cloned);
+    for (const clip of characterClips(id, gltf.animations)) map[clip.name] = mixer.clipAction(clip, cloned);
     return map;
-  }, [gltf.animations, mixer, cloned]);
+  }, [id, gltf.animations, mixer, cloned]);
   const current = useRef<THREE.AnimationAction | null>(null);
   const bob = useRef(0);
-
-  const normalized = useMemo(() => {
-    // Box3 auto-grounding + height normalisation (L13). The world matrices must be refreshed
-    // first: these rigs carry a 0.01 scale on the Armature, and measuring a stale matrix makes
-    // the model come out ~100x too large.
-    cloned.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(cloned);
-    const size = new THREE.Vector3();
-    box.getSize(size);
-    const scale = size.y > 0 ? height / size.y : 1;
-    cloned.scale.setScalar(scale);
-    cloned.updateMatrixWorld(true);
-    const scaled = new THREE.Box3().setFromObject(cloned);
-    cloned.position.y -= scaled.min.y;
-    cloned.traverse((child) => {
-      const mesh = child as THREE.Mesh;
-      if (mesh.isMesh) {
-        mesh.castShadow = true;
-        mesh.frustumCulled = false;
-      }
-    });
-    return cloned;
-  }, [cloned, height, nodes]);
 
   useEffect(() => {
     const next = pickClip(actions, anim);
@@ -84,9 +96,9 @@ function RiggedCharacter({ id, anim, height, color }: {
       current.current = null;
       return;
     }
+    next.timeScale = anim === "idle" && next.getClip().name === "Stand_and_Chat" ? IDLE_CLIP_SPEED : 1;
     if (current.current === next) return;
     next.reset().setEffectiveWeight(1).fadeIn(0.25).play();
-    next.timeScale = anim === "idle" ? IDLE_CLIP_SPEED : 1;
     current.current?.fadeOut(0.25);
     current.current = next;
   }, [actions, anim]);
@@ -102,11 +114,16 @@ function RiggedCharacter({ id, anim, height, color }: {
     }
   });
 
-  useEffect(() => () => void mixer.stopAllAction(), [mixer]);
+  useEffect(() => () => {
+    mixer.stopAllAction();
+    current.current = null;
+  }, [mixer]);
 
   return (
     <group ref={group}>
-      <primitive object={normalized} />
+      <group scale={scale} position={[0, groundOffset, 0]}>
+        <primitive object={cloned} />
+      </group>
       <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[height * 0.32, 24]} />
         <meshBasicMaterial color={color} transparent opacity={0.22} />

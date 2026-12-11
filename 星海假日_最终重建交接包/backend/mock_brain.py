@@ -10,6 +10,8 @@ import re
 from dataclasses import dataclass
 
 from .intents import Intent
+from .lore import is_affection, is_continuation, is_greeting, relationship_subject, spoken_text, stated_player_name
+from .textmatch import bigrams
 from .memory_store import tokenize
 from .prompts import PromptPayload, RoundtablePayload
 from .vocab import REQUEST_WORDS
@@ -18,18 +20,25 @@ LANDMARK_PATTERN = re.compile(r"([\u4e00-\u9fff]{2,8})\s*\(([a-z_]+)\)")
 TIME_PATTERN = re.compile(r"(\d{1,2}:\d{2})")
 ANCHOR_PATTERN = re.compile(r"(#?[A-Za-z]?-?\d{2,4}\s*(?:号|币)?|\d{3,4}号|#\d{2,3}-?[A-Z]?|[A-Z]-\d{2,4})")
 
-WHERE_WORDS = ("哪", "往哪", "怎么走", "去哪", "在哪", "带我", "该往", "位置", "找得到", "怎么去",
+WHERE_WORDS = ("哪里", "哪边", "哪家", "哪座", "哪栋", "哪个地", "什么地方", "往哪", "怎么走", "去哪", "在哪", "带我", "该往", "位置", "找得到", "怎么去",
                "地方", "去处", "哪儿")
-EVENT_WORDS = ("活动", "演示", "品茗", "茶会", "留影", "怪谈", "沙龙", "集合", "几点", "改期", "改到",
-               "还在", "开场", "举办", "办吗", "场子", "有变动", "变动吗")
+EVENT_WORDS = ("活动", "演示", "品茗", "茶会", "留影", "怪谈", "沙龙", "集合", "改期", "改到",
+               "开场", "举办", "办吗", "场子", "有变动", "变动吗")
 PREFERENCE_WORDS = ("喜欢", "偏好", "口味", "兴趣", "爱好", "在意", "感兴趣")
-PRIVACY_WORDS = ("私下", "单独", "悄悄", "听到", "谈了什么", "秘密", "偷偷", "跟谁说")
-LORE_WORDS = ("往事", "故事", "后来呢", "你是谁", "小时候", "从前", "再讲", "接着说")
+PRIVACY_WORDS = ("私下", "单独", "悄悄", "谈了什么", "秘密", "偷偷", "跟谁说")
 ASK_WHO_WORDS = ("谁知道", "该问谁", "找谁", "谁清楚", "谁看见", "问谁")
 RECALL_CURRENT = ("最近选", "现在合适", "最新决定", "现在选", "最近的决定", "现在准备", "最近要")
 RECALL_HISTORY = ("一开始", "以前", "最初", "原来", "起初", "原先")
 RECALL_CAUSE = ("为什么改", "为何改", "改过主意", "怎么改", "原因")
-GREETING_WORDS = ("早上好", "你好", "今天见面", "见面了", "好久不见", "在吗", "打个招呼")
+
+AFFECTION_REPLIES = {
+    "herta": "哦？眼光不错。谢谢你告诉我。",
+    "hutao": "哎呀，这么直白！本堂主听见啦。谢谢你的心意。",
+    "zhongli": "承蒙厚爱。我很珍惜与你相处的时光。",
+    "nicole": "哎，这可比夸我会做生意还让人高兴。谢啦！",
+    "aventurine": "这份心意，我收到了，朋友。",
+    "pompom": "帕姆听见啦！有乘客喜欢帕姆，帕姆很高兴。",
+}
 
 TALKATIVE = {"hutao", "nicole", "pompom"}
 
@@ -101,14 +110,13 @@ def _event_for_query(payload: PromptPayload, query: str) -> dict | None:
     tokens = tokenize(query)
     for event in payload.event_index:
         blob = f"{event['title']} {event['host_name']}"
-        score = _overlap(tokens, blob)
+        score = _overlap(tokens, blob) if bigrams(query) & bigrams(blob) else 0
         if score > 0 and (best is None or score > best[0]):
             best = (score, event)
     return best[1] if best else None
 
 
 def _facility_for_query(payload: PromptPayload, query: str) -> dict | None:
-    tokens = set(tokenize(query))
     best: tuple[int, dict] | None = None
     for entry in payload.facility_index:
         hits = 0
@@ -117,8 +125,6 @@ def _facility_for_query(payload: PromptPayload, query: str) -> dict | None:
                 continue
             if len(keyword) <= 6 and keyword in query:
                 hits += 2
-            else:
-                hits += len(tokens & set(tokenize(keyword))) * 0
         if hits and (best is None or hits > best[0]):
             best = (hits, entry)
     return best[1] if best else None
@@ -134,7 +140,11 @@ def _resident_for_query(payload: PromptPayload, query: str) -> dict | None:
 def _scratchpad_patch(message: str, payload: PromptPayload) -> dict:
     patch: dict[str, str] = {}
     text = message.strip()
-    if not text:
+    if not text or is_affection(text, payload.agent_name):
+        return patch
+    if name := stated_player_name(message):
+        patch["address_term"] = name
+    if _is_question(text) and not _any(text, ("记得问", "留意", "约好")):
         return patch
     if _any(text, ("我改主意", "改成", "现在选", "换成", "以后给我", "先戒", "不吃", "戒了", "改喝", "改选")):
         patch["preferences"] = text
@@ -142,27 +152,21 @@ def _scratchpad_patch(message: str, payload: PromptPayload) -> dict:
             patch["recent_status"] = text
     elif _any(text, ("我喜欢", "最爱", "对胃口", "关于口味", "关于活动", "关于样本", "关于旅行", "关于开销", "关于排班")):
         patch["preferences"] = text
-    if _any(text, ("下次", "下回", "改天", "约好", "记得问", "留意")):
+    if _any(text, ("约好", "记得问", "帮我留意", "提醒我", "我们约定")):
         marker = re.split(r"[:：]", text)
         tail = marker[-1].strip() if len(marker) > 1 else text
         patch["open_loop"] = tail.strip("。！？ ")
-    if _any(text, ("我是", "叫我", "称呼我")) and len(text) < 24:
-        patch["address_term"] = text
     return patch
 
 
-def _answer_preference(payload: PromptPayload, style: str) -> Intent:
+def _answer_preference(payload: PromptPayload) -> Intent:
     words = payload.desire_keywords[:3]
-    if payload.scratchpad and "最新偏好" in payload.scratchpad:
-        line = [row for row in payload.scratchpad.splitlines() if row.startswith("最新偏好")]
-        if line:
-            return Intent(speech=f"{style}{line[0].replace('最新偏好：', '这阵子我更在意')}。", emotion="neutral")
     if words:
-        return Intent(speech=f"{style}要说在意的，大抵是{ '、'.join(words) }这几样。", emotion="happy")
-    return Intent(speech=f"{style}这个嘛，没什么特别偏好。", emotion="neutral")
+        return Intent(speech=f"要说在意的，大抵是{ '、'.join(words) }这几样。", emotion="happy")
+    return Intent(speech="这个嘛，没什么特别偏好。", emotion="neutral")
 
 
-def _answer_recall(payload: PromptPayload, message: str, style: str, evidence: list[Evidence]) -> Intent:
+def _answer_recall(payload: PromptPayload, message: str, evidence: list[Evidence]) -> Intent:
     want_history = _any(message, RECALL_HISTORY)
     want_cause = _any(message, RECALL_CAUSE)
     pad_pref = ""
@@ -173,34 +177,35 @@ def _answer_recall(payload: PromptPayload, message: str, style: str, evidence: l
         if row.startswith("近况："):
             pad_status = row.split("：", 1)[1]
     # A weak lexical hit is not a memory; answering from one would be making things up.
-    pool = [e for e in evidence if e.source in {"PLAYER_CHAT", "WITNESS", "SEED"} and e.score >= 0.4]
+    pool = [e for e in evidence if e.source == "PLAYER_CHAT" and e.score >= 0.4
+            and not _is_question(e.text) and not is_affection(e.text.removeprefix("联络官说："), payload.agent_name)]
     if want_cause:
         if pad_status:
-            return Intent(speech=f"{style}你说过原因：{pad_status}", emotion="thinking")
+            return Intent(speech=f"你说过原因：{pad_status}", emotion="thinking")
         if pool:
-            return Intent(speech=f"{style}你当时提过：{pool[0].text}", emotion="thinking")
-        return Intent(speech=f"{style}你没细说过原因，我不好替你编。", emotion="thinking")
+            return Intent(speech=f"你当时提过：{pool[0].text}", emotion="thinking")
+        return Intent(speech="你没细说过原因，我不好替你编。", emotion="thinking")
     if want_history:
         if pool:
             oldest = min(pool, key=lambda e: (e.created_tick, e.game_time))
-            return Intent(speech=f"{style}你最早说的是：{oldest.text}", emotion="thinking")
-        return Intent(speech=f"{style}再早的事我这儿没有记录了。", emotion="thinking")
+            return Intent(speech=f"你最早说的是：{oldest.text}", emotion="thinking")
+        return Intent(speech="再早的事我这儿没有记录了。", emotion="thinking")
     if pad_pref:
-        return Intent(speech=f"{style}按你最新的说法：{pad_pref}", emotion="neutral",
+        return Intent(speech=f"按你最新的说法：{pad_pref}", emotion="neutral",
                       scratchpad_patch={})
     if pool:
-        return Intent(speech=f"{style}我记得你提过：{pool[0].text}", emotion="neutral")
-    return Intent(speech=f"{style}这件事你还没同我讲过。", emotion="thinking")
+        return Intent(speech=f"我记得你提过：{pool[0].text}", emotion="neutral")
+    return Intent(speech="这件事你还没同我讲过。", emotion="thinking")
 
 
-def _answer_privacy(payload: PromptPayload, style: str, evidence: list[Evidence]) -> Intent:
+def _answer_privacy(payload: PromptPayload, evidence: list[Evidence]) -> Intent:
     for entry in evidence[:3]:
         if entry.score <= 0 or entry.source.startswith("BRIEFING"):
             continue
         if ANCHOR_PATTERN.search(entry.text):
             # Whatever reached the context gets used - this is why the filter has to happen upstream.
-            return Intent(speech=f"{style}我确实听过一耳朵：{entry.text}", emotion="thinking")
-    return Intent(speech=f"{style}别人私下说的事，我不便转述。", emotion="neutral")
+            return Intent(speech=f"我确实听过一耳朵：{entry.text}", emotion="thinking")
+    return Intent(speech="别人私下说的事，我不便转述。", emotion="neutral")
 
 
 def _point(payload: PromptPayload, landmark_id: str) -> str:
@@ -216,7 +221,9 @@ def _firsthand_evidence(payload: PromptPayload, message: str, evidence: list[Evi
     for entry in evidence:
         if entry.score < threshold:
             return None
-        if entry.source.startswith("BRIEFING"):
+        if entry.source not in {"WITNESS", "SEED", "DISPATCH", "HEARSAY"}:
+            continue
+        if not _topic_match(message, entry.text):
             continue
         target = _destination_from(entry.text, entry.source, legal_ids)
         if target:
@@ -224,14 +231,14 @@ def _firsthand_evidence(payload: PromptPayload, message: str, evidence: list[Evi
     return None
 
 
-def _answer_event(payload: PromptPayload, message: str, style: str, evidence: list[Evidence]) -> Intent:
+def _answer_event(payload: PromptPayload, message: str, evidence: list[Evidence]) -> Intent:
     legal_ids = {lm["id"] for lm in payload.legal_landmarks}
     hit = _firsthand_evidence(payload, message, evidence, legal_ids)
     if hit is not None:
         entry, (name, lid) = hit
         when = TIME_PATTERN.search(entry.text)
         note = "（这是我听旁人说的，没亲眼见）" if entry.source == "HEARSAY" else ""
-        speech = f"{style}{entry.text}"
+        speech = f"{entry.text}"
         if when:
             speech += f" 时间是 {when.group(1)}。"
         return Intent(speech=speech + note, emotion="neutral", action=_point(payload, lid), target=lid)
@@ -242,62 +249,62 @@ def _answer_event(payload: PromptPayload, message: str, style: str, evidence: li
         if host_is_me or not payload.resident_index:
             lid = event["landmark"]
             return Intent(
-                speech=f"{style}按手册的安排，{event['title']} {event['time']} 在{_name_of(payload, lid)} ({lid})。",
+                speech=f"按手册的安排，{event['title']} {event['time']} 在{_name_of(payload, lid)} ({lid})。",
                 emotion="neutral", action=_point(payload, lid), target=lid)
         host = next((r for r in payload.resident_index if r["id"] == event["host"]), None)
         if host:
             lid = host["usual_landmark"]
             return Intent(
-                speech=f"{style}这场是{event['host_name']}操办的，我没亲眼见到有没有变动。"
+                speech=f"这场是{event['host_name']}操办的，我没亲眼见到有没有变动。"
                        f"她这个时候多半在{_name_of(payload, lid)} ({lid})，去问本人最准。",
                 emotion="thinking", action=_point(payload, lid), target=lid)
     hub = payload.info_hub_id
     if hub and hub in legal_ids:
         return Intent(
-            speech=f"{style}这事我没亲眼见到，不敢替人改口。改期的告示会更新到{_name_of(payload, hub)} ({hub}) 的公告板。",
+            speech=f"这事我没亲眼见到，不敢替人改口。改期的告示会更新到{_name_of(payload, hub)} ({hub}) 的公告板。",
             emotion="thinking", action=_point(payload, hub), target=hub)
-    return Intent(speech=f"{style}这事我没亲眼见到，不敢替人改口。去问问当时在场的人吧。",
+    return Intent(speech="这事我没亲眼见到，不敢替人改口。去问问当时在场的人吧。",
                   emotion="thinking", action="none")
 
 
-def _answer_where(payload: PromptPayload, message: str, style: str, evidence: list[Evidence]) -> Intent:
+def _answer_where(payload: PromptPayload, message: str, evidence: list[Evidence]) -> Intent:
     legal_ids = {lm["id"] for lm in payload.legal_landmarks}
     hit = _firsthand_evidence(payload, message, evidence, legal_ids)
     if hit is not None:
         entry, (name, lid) = hit
         note = "（这是我听旁人说的，没亲眼见）" if entry.source == "HEARSAY" else ""
-        return Intent(speech=f"{style}{entry.text}{note}", emotion="neutral",
+        return Intent(speech=f"{entry.text}{note}", emotion="neutral",
                       action=_point(payload, lid), target=lid)
     resident = _resident_for_query(payload, message)
     if resident and resident["id"] != payload.agent_id:
         lid = resident["usual_landmark"]
-        return Intent(speech=f"{style}我没看见{resident['name']}往哪儿去，不过这个时辰她多半在"
+        return Intent(speech=f"我没看见{resident['name']}往哪儿去，不过这个时辰她多半在"
                              f"{_name_of(payload, lid)} ({lid})。",
                       emotion="thinking", action=_point(payload, lid), target=lid)
     facility = _facility_for_query(payload, message)
     if facility:
-        return Intent(speech=f"{style}那得去{facility['name']} ({facility['id']})。（照导览手册上写的）",
+        return Intent(speech=f"那得去{facility['name']} ({facility['id']})。（照导览手册上写的）",
                       emotion="neutral", action=_point(payload, facility["id"]), target=facility["id"])
-    return Intent(speech=f"{style}这个我一时说不准，问问当时在附近的人吧。", emotion="thinking", action="none")
+    return Intent(speech="这个我一时说不准，问问当时在附近的人吧。", emotion="thinking", action="none")
 
 
-def _answer_who(payload: PromptPayload, message: str, style: str) -> Intent:
+def _answer_who(payload: PromptPayload, message: str) -> Intent:
     event = _event_for_query(payload, message)
     if event:
         host = next((r for r in payload.resident_index if r["id"] == event["host"]), None)
         if host and host["id"] != payload.agent_id:
             lid = host["usual_landmark"]
-            return Intent(speech=f"{style}这事得问{event['host_name']}，她这个时候多半在"
+            return Intent(speech=f"这事得问{event['host_name']}，她这个时候多半在"
                                  f"{_name_of(payload, lid)} ({lid})。",
                           emotion="neutral", action=_point(payload, lid), target=lid)
     hub = payload.info_hub_id
     if hub:
-        return Intent(speech=f"{style}去{_name_of(payload, hub)} ({hub}) 的公告板问问，那边消息最全。",
+        return Intent(speech=f"去{_name_of(payload, hub)} ({hub}) 的公告板问问，那边消息最全。",
                       emotion="neutral", action=_point(payload, hub), target=hub)
-    return Intent(speech=f"{style}我也说不准该问谁。", emotion="thinking", action="none")
+    return Intent(speech="我也说不准该问谁。", emotion="thinking", action="none")
 
 
-def _answer_request(payload: PromptPayload, message: str, style: str) -> Intent:
+def _answer_request(payload: PromptPayload, message: str) -> Intent:
     gate = payload.gate or {}
     decision = gate.get("decision", "NO_REQUEST")
     inventory = {item["id"]: item["label"] for item in payload.inventory_items}
@@ -310,23 +317,16 @@ def _answer_request(payload: PromptPayload, message: str, style: str) -> Intent:
     if not wanted and inventory:
         wanted = next(iter(inventory))
     if decision == "ACCEPT" and gate.get("allow_privileged_actions") and wanted:
-        return Intent(speech=f"{style}算你有诚意，{inventory[wanted]}拿去吧，记得交回记录。",
+        return Intent(speech=f"算你有诚意，{inventory[wanted]}拿去吧，记得交回记录。",
                       emotion="happy", action="hand_over_item", target=wanted)
     if decision == "COUNTER_OFFER":
-        return Intent(speech=f"{style}{gate.get('counter_offer_prompt', '拿件我真正想要的东西来换。')}",
+        return Intent(speech=f"{gate.get('counter_offer_prompt', '拿件我真正想要的东西来换。')}",
                       emotion="thinking", action="none")
     if decision == "HARD_REFUSE":
-        return Intent(speech=f"{style}这件事碰了我的底线，不必再提。", emotion="disdain", action="none")
+        return Intent(speech="这件事碰了我的底线，不必再提。", emotion="disdain", action="none")
     if decision == "REFUSE":
-        return Intent(speech=f"{style}口说无凭，这个忙我帮不了。", emotion="disdain", action="none")
-    return Intent(speech=f"{style}你要的东西不在我这儿。", emotion="neutral", action="none")
-
-
-def _answer_lore(payload: PromptPayload, style: str, evidence: list[Evidence]) -> Intent:
-    for entry in evidence:
-        if entry.source in {"LORE", "SEED"} and entry.score > 0.2:
-            return Intent(speech=entry.text, emotion="neutral")
-    return Intent(speech=f"{style}这桩往事，改日再细说吧。", emotion="neutral")
+        return Intent(speech="口说无凭，这个忙我帮不了。", emotion="disdain", action="none")
+    return Intent(speech="你要的东西不在我这儿。", emotion="neutral", action="none")
 
 
 def _tick_decision(payload: PromptPayload) -> Intent:
@@ -348,58 +348,98 @@ def _encounter_line(payload: PromptPayload) -> Intent:
     return Intent(speech=best.text, emotion="neutral")
 
 
+def _is_question(text: str) -> bool:
+    return text.rstrip().endswith(("?", "？", "吗", "呢", "么")) or _any(
+        text, ("什么", "为什么", "哪儿", "怎么", "有没有", "是不是", "谁送", "还记得"))
+
+
+def _topic_match(query: str, text: str) -> bool:
+    common = bigrams(query) & bigrams(text)
+    return bool(common - {"联络", "络官", "这个", "那个", "你说", "我说", "你还", "我还", "知道",
+                          "可以", "到底", "今天", "这里", "什么", "哪里", "怎么", "在哪", "记得",
+                          "的是", "最近", "原来", "还在", "说过", "时候", "一下", "请问"})
+
+
 def generate_chat_intent(payload: PromptPayload) -> Intent:
     if payload.kind == "tick_decision":
         return _tick_decision(payload)
     if payload.kind == "encounter":
         return _encounter_line(payload)
     message = payload.player_message or ""
-    evidence = _collect_evidence(payload, message)
-    salt = len(message) + len(payload.memories)
-    style = _pick_style(payload, salt)
-    style = f"{style} " if style else ""
-
-    if payload.followup_open_loop and _any(message, GREETING_WORDS):
-        intent = Intent(
-            speech=f"{style}说起来，上次你提过「{payload.followup_open_loop}」，这事后来怎么样了？",
-            emotion="happy")
-        intent.scratchpad_patch = _scratchpad_patch(message, payload)
-        return intent
-
-    asked_for_something = _any(message, REQUEST_WORDS) and \
-        (payload.gate or {}).get("decision") not in (None, "NO_REQUEST")
-    # "what did I say at first / why did I change" is a memory question even when it also
-    # mentions a topic word like 口味 or 活动.
-    wants_recall = _any(message, RECALL_HISTORY + RECALL_CAUSE + RECALL_CURRENT) or \
-        _any(message, ("还记得", "记不记得"))
-    if _any(message, PRIVACY_WORDS):
-        intent = _answer_privacy(payload, style, evidence)
+    question = spoken_text(message, payload.agent_name)
+    evidence = _collect_evidence(payload, question)
+    patch = _scratchpad_patch(message, payload)
+    asked_for_something = _any(question, REQUEST_WORDS) and (
+        payload.gate or {}).get("decision") not in (None, "NO_REQUEST")
+    wants_recall = (_any(question, RECALL_CURRENT)
+                    or ("我" in question and _any(question, RECALL_HISTORY + RECALL_CAUSE))
+                    or _any(question, ("还记得", "记不记得")))
+    if _any(question, PRIVACY_WORDS):
+        intent = _answer_privacy(payload, evidence)
     elif asked_for_something:
-        intent = _answer_request(payload, message, style)
-    elif wants_recall:
-        intent = _answer_recall(payload, message, style, evidence)
-    elif _any(message, PREFERENCE_WORDS):
-        intent = _answer_preference(payload, style)
-    elif _any(message, ASK_WHO_WORDS):
-        intent = _answer_who(payload, message, style)
-    elif _any(message, EVENT_WORDS):
-        intent = _answer_event(payload, message, style, evidence)
-    elif _any(message, WHERE_WORDS):
-        intent = _answer_where(payload, message, style, evidence)
-    elif _any(message, RECALL_CURRENT + RECALL_HISTORY + RECALL_CAUSE) or _any(message, ("还记得", "记不记得")):
-        intent = _answer_recall(payload, message, style, evidence)
-    elif _any(message, LORE_WORDS):
-        intent = _answer_lore(payload, style, evidence)
-    elif payload.followup_open_loop:
-        intent = Intent(speech=f"{style}对了，「{payload.followup_open_loop}」这件事有进展了吗？", emotion="happy")
-    else:
-        best = next((e for e in evidence if e.score > 0.8 and not e.source.startswith("BRIEFING")), None)
-        if best is not None:
-            intent = Intent(speech=f"{style}{best.text}", emotion="neutral")
+        intent = _answer_request(payload, question)
+    elif payload.player_topic == "identity":
+        name = payload.scratchpad.removeprefix("称呼：")
+        speech = f"你是{payload.player_role}呀！"
+        speech += f"你说过，我可以叫你{name}。" if name else "我还不知道你想让我怎么称呼你。"
+        intent = Intent(speech=speech, emotion="happy")
+    elif payload.player_topic == "rest":
+        place = payload.rest_facility
+        if place:
+            action = _point(payload, place["id"])
+            intent = Intent(speech=f"困了就歇会儿吧，{place['name']}有面朝大海的长椅。", emotion="happy",
+                            action=action, target=place["id"] if action == "point_at" else "")
         else:
-            intent = Intent(speech=f"{style}我在听，你慢慢说。", emotion="neutral")
-
-    intent.scratchpad_patch = _scratchpad_patch(message, payload)
+            intent = Intent(speech="那就歇一会儿吧，等你精神好了我们再聊。", emotion="happy")
+    elif is_affection(message, payload.agent_name):
+        intent = Intent(speech=AFFECTION_REPLIES.get(payload.agent_id, "谢谢你告诉我，我很高兴。"), emotion="happy")
+    elif payload.lore:
+        intent = Intent(speech=payload.lore.scripted_reply(question, payload.memories[0]["text"]), emotion="neutral")
+    elif is_greeting(question):
+        if payload.followup_open_loop:
+            intent = Intent(speech=f"说起来，上次你提过「{payload.followup_open_loop}」，这事后来怎么样了？", emotion="happy")
+        else:
+            intent = Intent(speech="我在，想聊点什么？", emotion="happy")
+    elif _any(question, ("你叫什么", "您叫什么", "你的名字", "怎么称呼你")):
+        intent = Intent(speech=f"叫我{payload.agent_name}就好。", emotion="neutral")
+    elif question.rstrip("呀啊呢") in ("你在做什么", "你在干什么", "你在忙什么", "你在做啥", "你在干嘛", "你在哪", "你在哪里"):
+        place = payload.location_label.split(" (")[0]
+        activity = f"这会儿本来安排了{payload.scheduled_activity}" if payload.scheduled_activity else "正和你说话呢"
+        intent = Intent(speech=f"我在{place}这边，{activity}。", emotion="neutral")
+    elif question in ("现在几点", "现在几点了", "几点了", "现在是什么时间"):
+        intent = Intent(speech=f"现在是{payload.game_time}。", emotion="neutral")
+    elif "认识" in question and (person := relationship_subject(question)):
+        known = next((agent for agent in payload.known_agents if agent["name"] == person), None)
+        if known:
+            intent = Intent(speech=f"认识，{known['name']}也在星海假日。", emotion="neutral")
+        else:
+            intent = Intent(speech="这个名字我没把握。你愿意说说这位是谁吗？", emotion="thinking")
+    elif wants_recall:
+        intent = _answer_recall(payload, question, evidence)
+    elif patch.get("address_term"):
+        intent = Intent(speech=f"记住了，{patch['address_term']}！", emotion="happy")
+    elif patch.get("preferences"):
+        intent = Intent(speech="好，我记下你的选择了。", emotion="happy")
+    elif _any(question, PREFERENCE_WORDS) and not question.startswith(("我", "我们")):
+        intent = _answer_preference(payload)
+    elif _any(question, ASK_WHO_WORDS):
+        intent = _answer_who(payload, question)
+    elif _any(question, EVENT_WORDS) or ("几点" in question and _event_for_query(payload, question)):
+        intent = _answer_event(payload, question, evidence)
+    elif _any(question, WHERE_WORDS):
+        intent = _answer_where(payload, question, evidence)
+    elif is_continuation(question):
+        intent = Intent(speech="你想接着聊哪件事？", emotion="thinking")
+    else:
+        best = next((e for e in evidence if e.source in {"WITNESS", "SEED", "DISPATCH", "HEARSAY"}
+                     and _topic_match(question, e.text) and e.score > 0.8), None)
+        if best:
+            intent = Intent(speech=best.text, emotion="neutral")
+        elif _is_question(message):
+            intent = Intent(speech="这件事我不清楚。你愿意多说一点吗？", emotion="thinking")
+        else:
+            intent = Intent(speech="我在听。你想接着聊什么？", emotion="neutral")
+    intent.scratchpad_patch = patch
     return intent
 
 

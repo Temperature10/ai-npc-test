@@ -7,6 +7,7 @@ frontend-3d/dist/
 saves/
 _assets_raw/
 .env
+.env.play
 *.log
 # 195 MB source archive: already shipped inside 最终重建交接包v1.zip at the repo root, and over
 # GitHub's 100 MB per-file limit. Regenerate the optimised assets with scripts/build_assets.py.

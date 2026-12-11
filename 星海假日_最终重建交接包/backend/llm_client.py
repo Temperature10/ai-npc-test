@@ -42,6 +42,7 @@ class LLMClient:
         messages = payload.render_messages()
         prompt_tokens = sum(estimate_tokens(m["content"]) for m in messages)
         degraded = False
+        served_model = ""
         reserved = 0.0
 
         if self.config.is_mock:
@@ -56,19 +57,32 @@ class LLMClient:
             if self.config.is_reasoning_model:
                 token_cap = self.config.request_body(messages)["max_completion_tokens"]
             reserved = self.ledger.estimate(prompt_tokens, token_cap)
+            # A transport timeout may occur after the upstream has generated tokens.
+            # Keep the reserved output estimate unless the provider reports usage.
+            completion_tokens = token_cap
             with self._accounting_lock:
                 self.ledger.check_before(self._reserved_usd + reserved)
                 self._reserved_usd += reserved
             try:
                 try:
                     content, usage = self._call_remote(messages)
-                    intent = parse_intent(content)
                     prompt_tokens = usage.get("prompt_tokens", prompt_tokens)
                     completion_tokens = usage.get("completion_tokens", estimate_tokens(content))
+                    served_model = usage.get("model", "")
+                    if not content.strip():
+                        raise ValueError("empty completion")
+                    if self.config.provider == "deepseek":
+                        obj = json.loads(content)
+                        if not isinstance(obj, dict):
+                            raise ValueError("expected a JSON object")
+                        if kind == "chat" and not (isinstance(obj.get("speech"), str) and obj["speech"].strip()):
+                            raise ValueError("no speech in chat reply")
+                        intent = parse_intent(obj)
+                    else:
+                        intent = parse_intent(content)
                 except Exception as exc:  # graceful degradation, never crash the world (L08)
                     self.last_error = f"{type(exc).__name__}: {exc}"
                     intent = self._fallback_intent(payload)
-                    completion_tokens = estimate_tokens(intent.speech)
                     degraded = True
                 external = True
             except BaseException:
@@ -95,6 +109,8 @@ class LLMClient:
             "provider": self.config.provider,
             "degraded": degraded,
         }
+        if served_model:
+            usage_info["model"] = served_model
         return intent, usage_info
 
     # -- remote ------------------------------------------------------------
@@ -115,15 +131,16 @@ class LLMClient:
         body = self.config.request_body(messages)
         response = client.post("/chat/completions", json=body)
         if response.status_code == 400:
-            body = self._adapt_body(body, response.json())
-            response = client.post("/chat/completions", json=body)
+            adapted = self._adapt_body(body, response.json())
+            if adapted != body:
+                response = client.post("/chat/completions", json=adapted)
         response.raise_for_status()
         data = response.json()
-        content = data["choices"][0]["message"]["content"]
+        content = data["choices"][0]["message"]["content"] or ""
         usage = data.get("usage") or {}
         return content, {
-            "prompt_tokens": usage.get("prompt_tokens", 0),
-            "completion_tokens": usage.get("completion_tokens", 0),
+            "model": data.get("model", ""),
+            **{name: usage[name] for name in ("prompt_tokens", "completion_tokens") if isinstance(usage.get(name), int)},
             "reasoning_tokens": (usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0),
         }
 
@@ -144,8 +161,15 @@ class LLMClient:
         return adapted
 
     def _fallback_intent(self, payload: PromptPayload | RoundtablePayload) -> Intent:
-        line = payload.style_exemplars[0] if payload.style_exemplars else "……让我缓一缓。"
-        return Intent(speech=line, emotion="neutral", action="none")
+        lines = {
+            "herta": "等等，通讯断了一下。把刚才那句话再说一遍？",
+            "pompom": "信号刚刚断了帕。乘客能再说一遍吗？",
+            "hutao": "哎呀，刚才那句没听全，再说一次？",
+            "zhongli": "方才有些断续，劳烦再说一遍。",
+            "aventurine": "朋友，信号有点差。你刚才说什么来着？",
+            "nicole": "喂？刚才断了一下，再说一遍，我听着呢。",
+        }
+        return Intent(speech=lines.get(payload.agent_id, "刚才没听清，能再说一遍吗？"))
 
     def close(self) -> None:
         if self._client is not None:

@@ -11,7 +11,7 @@ function isTextField(target: EventTarget | null) {
 export function useGameControls(mode: CameraMode, paused: boolean) {
   const surface = useRef<HTMLDivElement>(null);
   const view = useRef<ViewAngles>({ yaw: 0, pitch: 0.47 });
-  const [capture, setCapture] = useState<"free" | "locked" | "local">("free");
+  const [capture, setCapture] = useState<"free" | "locked" | "local" | "alt">("free");
 
   // Coalesce mouse turns and keep requests in order: a delayed walk must never overtake a stop.
   const desired = useRef({ dx: 0, dz: 0, sprint: false });
@@ -26,6 +26,9 @@ export function useGameControls(mode: CameraMode, paused: boolean) {
     let localLook = false;
     let active = true;
     let locked = false;
+    let intent: "free" | "look" | "alt" = "free";
+    let waitingForUnlock = false;
+    let requestId = 0;
     const flush = async () => {
       if (pending.current || delivered.current === desired.current) return;
       const command = desired.current;
@@ -59,34 +62,50 @@ export function useGameControls(mode: CameraMode, paused: boolean) {
       sample();
     };
     const release = () => {
+      intent = "free";
+      waitingForUnlock = false;
+      requestId++;
       localLook = false;
       if (document.pointerLockElement === area) document.exitPointerLock();
       setCapture("free");
       clear();
     };
-    const onLockChange = () => {
-      const nowLocked = document.pointerLockElement === area;
-      if (nowLocked && (paused || mode !== "follow")) { release(); return; }
-      if (locked && !nowLocked) clear();
-      locked = nowLocked;
-      localLook = false;
-      setCapture(locked ? "locked" : "free");
-    };
-    const fallback = () => {
-      if (active && !paused && mode === "follow") {
+    const canLook = () => active && !paused && mode === "follow" && !document.hidden &&
+      document.hasFocus() && !isTextField(document.activeElement);
+    const enterLook = () => {
+      if (!canLook()) { release(); return; }
+      intent = "look";
+      const id = ++requestId;
+      const fallback = () => {
+        if (id !== requestId || intent !== "look" || !canLook()) return;
         localLook = true;
         setCapture("local");
-      }
-    };
-    const down = (event: MouseEvent) => {
-      if (paused || event.button > 2 || event.button === 1) return;
-      if (event.button === 2) { sprint = true; sample(); }
-      if (mode !== "follow" || document.pointerLockElement === area || localLook) return;
+      };
       if (!area.requestPointerLock) { fallback(); return; }
       try { area.requestPointerLock()?.catch(fallback); } catch { fallback(); }
     };
+    const onLockChange = () => {
+      const nowLocked = document.pointerLockElement === area;
+      const wasLocked = locked;
+      locked = nowLocked;
+      if (nowLocked) {
+        localLook = false;
+        if (intent !== "look" || !canLook()) { document.exitPointerLock(); return; }
+        setCapture("locked");
+      } else if (waitingForUnlock) {
+        waitingForUnlock = false;
+        if (intent === "look") enterLook();
+      } else if (wasLocked && intent === "look") {
+        release(); // browser Escape or an external unlock
+      }
+    };
+    const down = (event: MouseEvent) => {
+      if (paused || intent === "alt" || event.altKey || event.button > 2 || event.button === 1) return;
+      if (event.button === 2) { sprint = true; sample(); }
+      if (mode === "follow" && intent === "free") enterLook();
+    };
     const move = (event: MouseEvent) => {
-      if (paused || mode !== "follow") return;
+      if (intent !== "look" || paused || mode !== "follow") return;
       if (document.pointerLockElement !== area &&
           !(localLook && event.target instanceof Node && area.contains(event.target))) return;
       view.current.yaw += event.movementX * 0.0025;
@@ -95,17 +114,39 @@ export function useGameControls(mode: CameraMode, paused: boolean) {
     const up = (event: MouseEvent) => {
       if (event.button === 2) { sprint = false; sample(); }
     };
-    const menu = (event: MouseEvent) => { if (!paused) event.preventDefault(); };
+    const menu = (event: MouseEvent) => { if (!paused && intent !== "alt") event.preventDefault(); };
     const keydown = (event: KeyboardEvent) => {
       if (event.code === "Escape") { release(); return; }
-      if (paused || isTextField(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === "Alt" && intent !== "free" && canLook()) {
+        event.preventDefault();
+        if (intent === "alt") return;
+        intent = "alt";
+        requestId++;
+        localLook = false;
+        clear();
+        setCapture("alt");
+        if (document.pointerLockElement === area) {
+          waitingForUnlock = true;
+          document.exitPointerLock();
+        }
+        return;
+      }
+      if (paused || intent === "alt" || isTextField(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
       if (["KeyW", "KeyA", "KeyS", "KeyD"].includes(event.code)) {
         event.preventDefault();
         keys.add(event.code);
         sample();
       }
     };
-    const keyup = (event: KeyboardEvent) => { if (keys.delete(event.code)) sample(); };
+    const keyup = (event: KeyboardEvent) => {
+      if (event.key === "Alt" && intent === "alt" && !event.altKey) {
+        event.preventDefault();
+        if (!canLook()) { release(); return; }
+        intent = "look";
+        if (!waitingForUnlock) enterLook();
+      }
+      if (keys.delete(event.code)) sample();
+    };
     const hidden = () => { if (document.hidden) release(); };
     if (paused) release();
     area.addEventListener("mousedown", down);

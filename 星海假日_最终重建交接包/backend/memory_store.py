@@ -22,6 +22,7 @@ from .config import (
     RETRIEVAL_TOP_K,
     SCRATCHPAD_CHAR_LIMIT,
 )
+from .lore import LoreTurn, player_topic, stated_player_name
 
 SourceType = Literal["LORE", "SEED", "WITNESS", "HEARSAY", "PLAYER_CHAT", "DISPATCH"]
 HEARSAY_PREFIX = "[道听途说，未经亲眼证实]: "
@@ -237,7 +238,13 @@ class PlayerScratchpad:
 
     @classmethod
     def from_dict(cls, payload: dict) -> "PlayerScratchpad":
-        return cls(**payload)
+        pad = cls(**payload)
+        old_term = pad.address_term.strip(" ，。！？!?")
+        if player_topic(old_term) == "identity" or old_term in {"谁", "什么名字"}:
+            pad.address_term = ""
+        elif name := stated_player_name(old_term):
+            pad.address_term = name
+        return pad
 
 
 @dataclass
@@ -245,9 +252,22 @@ class RetrievalResult:
     memories: list[ScoredMemory]
     blocked: list[dict]
     considered: int
+    lore: LoreTurn | None = None
 
     def texts(self) -> list[str]:
         return [m.item.prompt_text() for m in self.memories]
+
+    def inspector(self) -> dict:
+        return {
+            "retrieved_memories": [
+                {"id": e.item.mem_id, "text": e.item.prompt_text(), "score": round(e.score, 4),
+                 "source": e.item.source_type, "bm25": round(e.bm25, 3), "cosine": round(e.cosine, 3),
+                 "retention": round(e.retention, 3), "cooldown": e.cooldown, "rank": i + 1}
+                for i, e in enumerate(self.memories)
+            ],
+            "blocked_memories": self.blocked,
+            "considered": self.considered,
+        }
 
 
 class MemoryStore:
@@ -259,6 +279,7 @@ class MemoryStore:
         self.retriever: BaseColdRetriever = retriever or TownRetriever()
         self.items: list[MemoryItem] = []
         self.window: list[dict] = []
+        self.story_cursor: str | None = None
         self.scratchpad = PlayerScratchpad()
         self.turn = 0
         self._counter = 0
@@ -345,15 +366,23 @@ class MemoryStore:
         top_k: int = RETRIEVAL_TOP_K,
         reinforce: bool = True,
         include_lore: bool = False,
+        lore: LoreTurn | None = None,
     ) -> RetrievalResult:
         candidates, blocked = self.visible(listener, epistemic_filter=epistemic_filter,
-                                           include_lore=include_lore)
+                                           include_lore=include_lore or lore is not None)
+        if lore is not None:
+            tag = f"lore{lore.chapter}"
+            candidates = [item for item in candidates if item.source_type != "LORE" or tag in item.topic_tags]
         if isinstance(self.retriever, TownRetriever):
             detailed = self.retriever.detailed_scores(query, candidates, current_tick, self.turn)
         else:
             scored = self.retriever.score_candidates(query, candidates, current_tick, self.turn)
             detailed = [ScoredMemory(item, score, 0.0, 0.0, item.retention(current_tick), 1.0)
                         for score, item in scored]
+        if lore is not None:
+            # Reserve one of the existing slots for the chapter the player is discussing.
+            # Rank only after permission filtering. Card text never bypasses the memory store.
+            detailed.sort(key=lambda entry: entry.item.source_type != "LORE")
         chosen = detailed[:top_k]
         if reinforce:
             for entry in chosen:
@@ -362,7 +391,8 @@ class MemoryStore:
                 entry.item.strength = min(8.0, entry.item.strength + 0.5)
                 entry.item.last_reinforced_tick = current_tick
                 entry.item.last_mentioned_turn = self.turn
-        return RetrievalResult(memories=chosen, blocked=blocked, considered=len(candidates))
+        return RetrievalResult(memories=chosen, blocked=blocked, considered=len(candidates),
+                               lore=lore if chosen and chosen[0].item.source_type == "LORE" else None)
 
     def recent_window(self) -> list[dict]:
         return list(self.window)
@@ -386,6 +416,7 @@ class MemoryStore:
             "world_tag": self.world_tag,
             "items": [item.to_dict() for item in self.items],
             "window": self.window,
+            "story_cursor": self.story_cursor,
             "scratchpad": self.scratchpad.to_dict(),
             "turn": self.turn,
             "counter": self._counter,
@@ -395,6 +426,7 @@ class MemoryStore:
         self.items = [MemoryItem.from_dict({"seen_by": [self.agent_id], **entry})
                       for entry in payload.get("items", [])]
         self.window = list(payload.get("window", []))
+        self.story_cursor = payload.get("story_cursor")
         self.scratchpad = PlayerScratchpad.from_dict(payload.get("scratchpad", {}))
         self.turn = payload.get("turn", 0)
         self._counter = payload.get("counter", len(self.items))

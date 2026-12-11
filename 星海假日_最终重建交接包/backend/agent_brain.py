@@ -17,6 +17,7 @@ from .conditions import Condition
 from .decision_policy import evaluate_request
 from .intents import PRIVILEGED_ACTIONS, Intent
 from .llm_client import LLMClient
+from .lore import is_affection, is_greeting, player_topic, select_chapter, spoken_text, stated_player_name
 from .memory_store import MemoryStore
 from .prompts import PromptPayload
 from .scripted_brain import scripted_reply
@@ -52,6 +53,7 @@ class ChatContext:
     quest_hint: str = ""
     quest_urgency: float = 0.0
     quest_authorized: bool = False
+    scheduled_activity: str = ""
 
 
 @dataclass
@@ -156,31 +158,36 @@ class AgentBrain:
         persona = card["persona_core"]
         retrieval_debug: dict = {"retrieved_memories": [], "blocked_memories": [], "considered": 0}
         memories: list[dict] = []
-        if self.condition.enable_state_rag:
+        lore = None
+        player_chat = ctx.listener == "player"
+        question = spoken_text(ctx.player_message, card["name"])
+        greeting = is_greeting(question)
+        social_turn = player_chat and not ctx.offered_item_id and (greeting or is_affection(ctx.player_message, card["name"]))
+        topic = player_topic(question) if player_chat and not ctx.offered_item_id and not ctx.quest_hint else ""
+        if self.condition.enable_state_rag and not (social_turn or topic):
+            if (ctx.listener == "player" and not ctx.offered_item_id and not ctx.quest_hint
+                    and not gate["ctx"]["is_request"]):
+                lore = select_chapter(card, ctx.player_message, store.story_cursor, store.recent_window())
             result = store.retrieve(
                 ctx.player_message, ctx.tick, listener=ctx.listener,
-                epistemic_filter=self.condition.epistemic_filter,
-                include_lore=_is_lore_question(ctx.player_message))
+                epistemic_filter=self.condition.epistemic_filter, lore=lore)
+            lore = result.lore
             memories = [
                 {"text": entry.item.prompt_text(), "source_type": entry.item.source_type,
                  "score": round(entry.score, 4), "created_tick": entry.item.created_tick,
                  "game_time": entry.item.game_time}
                 for entry in result.memories
             ]
-            retrieval_debug = {
-                "retrieved_memories": [
-                    {"id": e.item.mem_id, "text": e.item.prompt_text(), "score": round(e.score, 4),
-                     "source": e.item.source_type, "bm25": round(e.bm25, 3), "cosine": round(e.cosine, 3),
-                     "retention": round(e.retention, 3), "cooldown": e.cooldown, "rank": i + 1}
-                    for i, e in enumerate(result.memories)
-                ],
-                "blocked_memories": result.blocked,
-                "considered": result.considered,
-            }
-        history = store.recent_window() if self.condition.memory_mode in {"window8", "tiered", "naive_rag"} else []
-        scratchpad = store.scratchpad.render() if self.condition.tiered_scratchpad else ""
+            retrieval_debug = result.inspector()
+        use_history = player_chat and self.condition.memory_mode in {"window8", "tiered", "naive_rag"}
+        history = store.recent_window() if use_history else []
+        scratchpad = store.scratchpad.render() if player_chat and self.condition.tiered_scratchpad else ""
+        if (social_turn or topic) and scratchpad:
+            term = store.scratchpad.address_term
+            scratchpad = f"称呼：{term}" if term else ""
         followup = ""
-        if self.condition.tiered_scratchpad and self.condition.cross_day_followup:
+        if (player_chat and self.condition.tiered_scratchpad and self.condition.cross_day_followup
+                and not lore and not topic and (not social_turn or greeting)):
             followup = store.cross_day_followup(ctx.day)
         town = world_data.briefing()
         payload = PromptPayload(
@@ -191,6 +198,10 @@ class AgentBrain:
             world_tag=card["world_tag"],
             game_time=ctx.game_time,
             location_label=ctx.location_label,
+            scheduled_activity=ctx.scheduled_activity,
+            social_turn=social_turn,
+            player_topic=topic,
+            player_role=town["player_role"] if player_chat else "",
             player_message=ctx.player_message,
             listener=ctx.listener,
             briefing_lines=world_data.briefing_landmark_lines() if self.condition.inject_briefing else [],
@@ -198,7 +209,7 @@ class AgentBrain:
             resident_lines=world_data.briefing_resident_lines() if self.condition.inject_briefing else [],
             memories=memories,
             scratchpad=scratchpad,
-            maintain_scratchpad=self.condition.tiered_scratchpad,
+            maintain_scratchpad=player_chat and self.condition.tiered_scratchpad,
             followup_open_loop=followup,
             history=history,
             allowed_actions=ctx.allowed_actions,
@@ -206,7 +217,7 @@ class AgentBrain:
             known_agents=[{"id": a, "name": world_data.display_name(a)} for a in ctx.known_agents],
             info_hub_id=(town.get("info_hub", {}).get("landmark", "") if self.condition.inject_briefing else ""),
             facility_index=(
-                [{"id": lm["id"], "name": lm["name"],
+                [{"id": lm["id"], "name": lm["name"], "services": lm["services"],
                   "keywords": [lm["name"], lm["zone"], lm["services"], *lm.get("keywords", [])]}
                  for lm in town["landmarks"]] if self.condition.inject_briefing else []),
             event_index=(
@@ -223,6 +234,7 @@ class AgentBrain:
             hard_veto_rules=card["utility_config"].get("hard_veto_rules", []),
             secondary_need=next(iter(card["utility_config"].get("secondary_needs", [])), {}),
             quest_hint=ctx.quest_hint,
+            lore=lore,
         )
         return payload, retrieval_debug
 
@@ -266,9 +278,20 @@ class AgentBrain:
                                       completion_tokens=0, latency_ms=0.0, external=False,
                                       condition=self.client.condition)
         intent, blocked = self.sandbox(intent, ctx, gate)
+        if ctx.listener == "player" and not usage.get("degraded"):
+            if not payload.lore or intent.action != "none":
+                store.story_cursor = None
+            else:
+                store.story_cursor = payload.lore.chapter
 
         applied: dict = {}
-        if self.condition.tiered_scratchpad:
+        if payload.maintain_scratchpad:
+            if is_affection(ctx.player_message, payload.agent_name):
+                intent.scratchpad_patch.pop("preferences", None)
+            if suggestion := intent.scratchpad_patch.pop("address_term", ""):
+                name = stated_player_name(ctx.player_message)
+                if name and isinstance(suggestion, str) and name in suggestion:
+                    intent.scratchpad_patch["address_term"] = name
             applied = store.scratchpad.apply_patch(intent.scratchpad_patch, ctx.day)
         followup_delivered = False
         if payload.followup_open_loop and mentions_topic(payload.followup_open_loop, intent.speech):
@@ -279,6 +302,7 @@ class AgentBrain:
         inspector = {
             "mode": self.condition.name,
             "provider": usage.get("provider"),
+            **({"model": usage["model"]} if usage.get("model") else {}),
             "retrieved_memories": retrieval_debug["retrieved_memories"],
             "blocked_memories": retrieval_debug["blocked_memories"],
             "memories_considered": retrieval_debug["considered"],
@@ -303,13 +327,6 @@ class AgentBrain:
         return ChatResult(intent=intent, inspector=inspector, gate=gate, usage=usage,
                           blocked_action=blocked, scratchpad_applied=applied,
                           followup_delivered=followup_delivered)
-
-
-LORE_CUES = ("往事", "故事", "后来呢", "你是谁", "小时候", "从前", "再讲", "接着说", "经历", "来历")
-
-
-def _is_lore_question(message: str) -> bool:
-    return any(cue in message for cue in LORE_CUES)
 
 
 def _strip(intent: Intent) -> Intent:

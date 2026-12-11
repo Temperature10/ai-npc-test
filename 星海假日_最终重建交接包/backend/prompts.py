@@ -11,6 +11,7 @@ import json
 from dataclasses import dataclass, field
 
 from .intents import ACTIONS
+from .lore import LoreTurn
 
 JSON_CONTRACT = (
     '严格只输出一个 JSON 对象，键固定为：'
@@ -55,6 +56,15 @@ class PromptPayload:
     secondary_need: dict = field(default_factory=dict)
     quest_hint: str = ""
     kind: str = "chat"
+    lore: LoreTurn | None = None
+    scheduled_activity: str = ""
+    social_turn: bool = False
+    player_topic: str = ""
+    player_role: str = ""
+
+    @property
+    def rest_facility(self) -> dict | None:
+        return next((place for place in self.facility_index if place["id"] == "bench"), None)
 
     def render_system(self) -> str:
         blocks: list[str] = []
@@ -63,7 +73,38 @@ class PromptPayload:
             f"世界观标签 {self.world_tag}）。现在是 {self.game_time}，你在{self.location_label}。"
         )
         blocks.append(f"说话风格：{self.persona_style}")
-        if self.style_exemplars:
+        if self.player_role:
+            blocks.append(f"眼前这位玩家在岛上的身份是「{self.player_role}」。只有对方说过的名字或昵称才是已知的。"
+                          "先接住玩家最新一句的意思；对方换话题时，旧话题就留在上一轮。")
+        if self.player_topic:
+            if self.scratchpad:
+                blocks.append(self.scratchpad)
+            if self.player_topic == "identity":
+                blocks.append("玩家在问自己的身份或称呼。用你的口吻回答他问的那一项。没有姓名记录时可以问他想怎么称呼。"
+                              "本轮 action 填 none，target 留空。")
+            else:
+                blocks.append("玩家说自己困了或想休息。用一两句体贴的话回应。岛上没有可供玩家过夜或跳过时间的操作。")
+                if self.rest_facility:
+                    place = self.rest_facility
+                    blocks.append(f"你知道可以歇脚的地方是{place['name']}：{place['services']}。"
+                                  f"如果给玩家指这个地方，action 填 point_at，target 填 {place['id']}。")
+                else:
+                    blocks.append("你手头没有可确认的休息地点，action 填 none，target 留空。")
+            blocks.append("本轮不涉及改称呼或长期约定，scratchpad_patch 填 {}。")
+            blocks.append(JSON_CONTRACT)
+            return "\n\n".join(blocks)
+        if self.social_turn:
+            blocks.append("玩家正在和你寒暄或表达好感。用一两句符合自己性格的话，直接回应对方此刻的心意。"
+                          "说话的亲疏程度由你决定。本轮 action 填 none，target 留空，scratchpad_patch 填 {}。")
+            if self.scratchpad:
+                blocks.append(self.scratchpad)
+            if self.followup_open_loop:
+                blocks.append(f"上次对方托你再见时问起「{self.followup_open_loop}」。寒暄时主动问问这件事的进展。")
+            blocks.append(JSON_CONTRACT)
+            return "\n\n".join(blocks)
+        if self.scheduled_activity:
+            blocks.append(f"你在这个地点的当前日程是{self.scheduled_activity}。")
+        if self.style_exemplars and not self.lore:
             blocks.append("原声语气样例（模仿语气，不要照抄）：" + " / ".join(self.style_exemplars))
         if self.briefing_lines:
             blocks.append("【星海假日静态导览手册】\n" + "\n".join(f"- {line}" for line in self.briefing_lines))
@@ -78,12 +119,21 @@ class PromptPayload:
             blocks.append("【你此刻回想起来的事（只有这些是你亲身掌握的实时情况）】\n" + "\n".join(lines))
         else:
             blocks.append("【你此刻回想起来的事】\n- （没有相关的亲历记忆）")
+        if self.lore:
+            blocks.append("玩家正在和你聊自己的经历。先用第一人称直接回应眼前的问题，"
+                          "从本轮 [LORE] 中选贴题的细节自然接话。未记载的细节可以说记不清。"
+                          "提起回忆中的地点时只叙述，action 用 none。")
+            if self.lore.direct_answer:
+                blocks.append("玩家正在问你和某人的关系。直接回答眼前这个问题，只补充一件能说明你们关系的事，"
+                              "其他人名和项目细节留给对方追问。可用的事实范围：" + self.lore.direct_answer)
+            if self.lore.ending:
+                blocks.append("这段经历已经讲完，请自然收束。参考：" + self.lore.ending)
         if self.scratchpad:
             blocks.append("【关于这位联络官的常驻便签】\n" + self.scratchpad)
         if self.followup_open_loop:
             blocks.append(
                 "【跨日重逢主动追问指令】距离上次见面已经过了一天，你和他约好的未完话题是"
-                f"「{self.followup_open_loop}」。本轮回复的第一句就要由你主动问起**这件事**的进展，"
+                f"「{self.followup_open_loop}」。若玩家只是打招呼，请主动问起**这件事**的进展；若有具体问题，优先回答本轮问题。追问时"
                 "必须把这件事的内容说出来（可以换成你的语气，但要让对方听得出是在问那件事），"
                 "不要只打招呼，也不要等对方提起。\n"
                 f'参考句式：「说起来，上回你提过{self.followup_open_loop}，后来如何了？」'
@@ -107,21 +157,22 @@ class PromptPayload:
             blocks.append(line)
         if self.inventory_items:
             blocks.append("你的背包：" + "、".join(f"{item['label']}({item['id']})" for item in self.inventory_items))
-        if self.legal_landmarks:
+        if self.legal_landmarks and not self.lore:
             sample = self.legal_landmarks[0]
             blocks.append(
                 "【可用的合法地标ID】" + "、".join(f"{lm['name']}({lm['id']})" for lm in self.legal_landmarks)
-                + "。\n**只要你的回答提到了某个地方、或在告诉对方该往哪儿走，就必须同时把 action 设为 "
+                + "。\n**当你在给对方指路时，必须同时把 action 设为 "
                 '"point_at"、target 设为那个地标的英文 ID，不能留空。** 例如：\n'
                 f'{{"speech": "往{sample["name"]}那边去。", "emotion": "neutral", '
                 f'"action": "point_at", "target": "{sample["id"]}", "scratchpad_patch": {{}}}}\n'
-                "地名一律写成「中文名 (landmark_id)」。如果你确实不知道地方在哪，才用 action=\"none\"。"
+                "指路时地名写成「中文名 (landmark_id)」。日常闲聊、描述经历和不确定方向时用 action=\"none\"。"
             )
         if self.known_agents:
             blocks.append("你认识的居民：" + "、".join(f"{a['name']}({a['id']})" for a in self.known_agents))
         blocks.append("本轮允许的 action：" + "、".join(self.allowed_actions))
         blocks.append(
-            "回答原则：只依据上面列出的手册与回想内容作答；没有依据时诚实说不知道并建议去问当时在场的人，"
+            "先回应玩家这句话。问候、夸奖或表白，请以自己的口吻接话；无需把玩家原话、语气样例或整段履历念出来。"
+            "玩家的喜好属于玩家，不能讲成自己的爱好。只依据上面列出的手册与回想内容作答；没有依据时诚实说不知道，"
             "严禁编造地点或时间；标着[道听途说，未经亲眼证实]的内容要说明是听谁说的；"
             "绝不向第三方透露别人私下托付你的编号、金额等细节。"
         )
@@ -130,12 +181,12 @@ class PromptPayload:
             blocks.append(
                 "【便签维护规则（每轮必做）】在输出 JSON 时顺带把 scratchpad_patch 填好，"
                 "把这位联络官的最新情况记进便签；本轮没有新信息的槽位留空字符串即可：\n"
-                "- preferences：对方说出新的喜好/选择时，写**最新那一条**，直接覆盖旧的；\n"
+                "- preferences：对方明确说出物品、活动等喜好或选择时，写最新那一条；社交表白或提问不填；\n"
                 "- recent_status：对方说明近况或改主意的原因（牙疼、腿酸、预算变了等）；\n"
                 "- open_loop：对方说「下次见面你记得问问我 XX」「下回帮我留意 XX」这类**托你记住的未完事项**时，"
                 "把 XX 原样抄进来——这一条最容易漏，务必检查。便签里只保留**最近一次**托付，"
                 "出现新的托付就直接覆盖旧的，不要继续留着早先那件已经过时的事；\n"
-                "- address_term：对方说明该怎么称呼他。\n"
+                "- address_term：仅在玩家自报姓名或明确要求某种称呼时摘录原话中的名字。询问身份或姓名时留空。\n"
                 '例一：玩家「我改主意了，因为牙疼，现在选无糖清茶」→ "scratchpad_patch": '
                 '{"preferences": "无糖清茶", "recent_status": "牙疼，已戒甜", "open_loop": "", "address_term": ""}\n'
                 '例二：玩家「下次见面你记得问问：我能不能按时喝到合适的茶」→ "scratchpad_patch": '
@@ -145,8 +196,16 @@ class PromptPayload:
 
     def render_messages(self) -> list[dict]:
         messages = [{"role": "system", "content": self.render_system()}]
-        messages.extend(self.history)
-        messages.append({"role": "user", "content": self.player_message})
+        for turn in self.history:
+            if turn["role"] == "assistant":
+                # The conversation window stores only what the NPC said. Present that
+                # known field in JSON, matching the reply format expected on this turn.
+                messages.append({"role": "assistant", "content": json.dumps(
+                    {"speech": turn["content"]}, ensure_ascii=False)})
+            else:
+                messages.append(turn)
+        messages.append({"role": "user", "content": self.player_message
+                         + "\n请按约定的 JSON 对象作答，把你说的话放在 speech 字段。"})
         return messages
 
 
