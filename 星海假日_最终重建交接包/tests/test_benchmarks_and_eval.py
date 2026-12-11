@@ -103,6 +103,25 @@ def test_macro_f1_matches_a_hand_computed_case():
     assert macro_f1(rows) == round((2 * (0.5 * 1.0) / 1.5 + 0.0) / 2, 4)
 
 
+def test_critique_repair_scores_only_objectively_conflicting_drafts():
+    episode = exp_b.run(["policy"], [42], only=("B05",))[0]
+    board = episode["blackboard_history"]
+    valid = episode["feasible_plan"]
+    invalid = episode["initial_proposal"]
+    episode["final_plan"] = valid
+    board.update(draft_plan=invalid, critiques=[{"speaker": "nicole", "spot_id": invalid["spot_id"]}])
+    assert score_episode(episode)["critique_repaired"] == 1
+    episode["final_plan"] = invalid
+    assert score_episode(episode)["critique_repaired"] == 0
+    episode["final_plan"] = valid
+    board["critiques"] = []
+    assert score_episode(episode)["critique_repaired"] == 0
+    board["draft_plan"] = valid
+    assert score_episode(episode)["critique_repaired"] is None
+    del episode["blackboard_history"]
+    assert score_episode(episode)["critique_repaired"] is None
+
+
 def test_offline_pipeline_is_deterministic_and_replays_identically(tmp_path):
     seeds = [42]
     episodes = []

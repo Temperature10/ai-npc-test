@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef } from "react";
+import { Suspense, useMemo, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, Sky } from "@react-three/drei";
 import * as THREE from "three";
@@ -6,6 +6,8 @@ import * as THREE from "three";
 import { Character } from "./Character";
 import { Island } from "./Island";
 import type { AgentFrame, MapPayload, WorldTick } from "../types";
+
+import type { CameraMode, ViewAngles } from "../useGameControls";
 
 const HEIGHTS: Record<string, number> = { bangboo: 1.0 };
 const DEFAULT_HEIGHT = 1.5;
@@ -29,11 +31,11 @@ function Lighting() {
   );
 }
 
-function Bubble({ text, color }: { text: string; color: string }) {
+function Bubble({ text, color, speaker }: { text: string; color: string; speaker: string }) {
   if (!text) return null;
   return (
     <Html center distanceFactor={11} position={[0, 2.25, 0]} zIndexRange={[20, 0]} occlude={false}>
-      <div className="speech-bubble" style={{ borderColor: color }}>
+      <div className="speech-bubble" data-speaker={speaker} style={{ borderColor: color }}>
         {text}
       </div>
     </Html>
@@ -90,27 +92,29 @@ function SmoothActor({ target, children }: { target: [number, number, number]; c
   return <group ref={group}>{children}</group>;
 }
 
-function CameraRig({ tick, map, mode }: {
+function CameraRig({ tick, map, mode, view }: {
   tick: WorldTick | null;
   map: MapPayload | null;
-  mode: "follow" | "sandbox" | "theatre";
+  mode: CameraMode;
+  view: RefObject<ViewAngles>;
 }) {
   const { camera } = useThree();
   const look = useRef(new THREE.Vector3());
+  const initialized = useRef(false);
 
   /** Pull the chase camera in until it is over a walkable cell, so it never ends up inside a
    *  building - the player spawns right behind the agency, which is the worst case. */
   const clampBehind = (px: number, pz: number, dirX: number, dirZ: number, maxDistance: number) => {
     if (!map) return maxDistance;
-    for (let distance = maxDistance; distance >= 1.6; distance -= 0.4) {
+    for (let distance = 1.6; distance <= maxDistance; distance += 0.4) {
       const x = px + dirX * distance;
       const z = pz + dirZ * distance;
       const gx = Math.round((x - 1) / 2) + 15;
       const gz = Math.round((z - 1) / 2) + 15;
       const blocked = map.grid[gz]?.[gx] !== 0;
-      if (!blocked) return distance;
+      if (blocked) return Math.max(1.2, distance - 0.4);
     }
-    return 1.6;
+    return maxDistance;
   };
 
   useFrame((_, delta) => {
@@ -119,22 +123,28 @@ function CameraRig({ tick, map, mode }: {
     let desired: THREE.Vector3;
     let target: THREE.Vector3;
     if (mode === "sandbox") {
-      desired = new THREE.Vector3(player.x * 0.2, 46, player.z * 0.2 + 34);
+      desired = new THREE.Vector3(0, 46, 34);
       target = new THREE.Vector3(0, 0, 0);
     } else if (mode === "theatre") {
       desired = new THREE.Vector3(-13 + 7, 6.5, -1 + 9);
       target = new THREE.Vector3(-13, 1.1, -1);
     } else {
-      const dirX = -Math.sin(player.rot_y);
-      const dirZ = -Math.cos(player.rot_y);
-      const distance = clampBehind(player.x, player.z, dirX, dirZ, 6.6);
-      desired = new THREE.Vector3(
-        player.x + dirX * distance,
-        4.4 + (6.6 - distance) * 0.55,
-        player.z + dirZ * distance,
-      );
+      const { yaw, pitch } = view.current!;
+      const dirX = -Math.sin(yaw);
+      const dirZ = Math.cos(yaw);
+      if (!initialized.current) {
+        look.current.set(player.x, 1.1, player.z);
+        initialized.current = true;
+      }
       target = new THREE.Vector3(player.x, 1.1, player.z);
+      look.current.lerp(target, 1 - Math.exp(-12 * delta));
+      const distance = clampBehind(look.current.x, look.current.z, dirX, dirZ, 7.4 * Math.cos(pitch));
+      camera.position.set(look.current.x + dirX * distance, look.current.y + 7.4 * Math.sin(pitch),
+                          look.current.z + dirZ * distance);
+      camera.lookAt(look.current);
+      return;
     }
+    initialized.current = false;
     camera.position.lerp(desired, Math.min(1, delta * 3.2));
     look.current.lerp(target, Math.min(1, delta * 5));
     camera.lookAt(look.current);
@@ -142,10 +152,11 @@ function CameraRig({ tick, map, mode }: {
   return null;
 }
 
-export function Scene({ tick, map, cameraMode }: {
+export function Scene({ tick, map, cameraMode, view }: {
   tick: WorldTick | null;
   map: MapPayload | null;
-  cameraMode: "follow" | "sandbox" | "theatre";
+  cameraMode: CameraMode;
+  view: RefObject<ViewAngles>;
 }) {
   return (
     <Canvas shadows camera={{ position: [2, 6, 14], fov: 52 }} dpr={[1, 1.8]}>
@@ -164,12 +175,12 @@ export function Scene({ tick, map, cameraMode }: {
               height={HEIGHTS[agent.id] ?? DEFAULT_HEIGHT}
             />
             <NameTag agent={agent} />
-            <Bubble text={agent.bubble_text} color={agent.color} />
+            <Bubble text={agent.bubble_text} color={agent.color} speaker={agent.id} />
           </SmoothActor>
         ))}
         {tick && (
           <SmoothActor target={[tick.player.x, tick.player.rot_y, tick.player.z]}>
-            <Character id="player" anim={tick.player.moving ? "walk" : "idle"} color="#4FC3F7" height={1.5} />
+            <Character id="player" anim={tick.player.moving ? (tick.player.sprinting ? "run" : "walk") : "idle"} color="#4FC3F7" height={1.5} />
           </SmoothActor>
         )}
         {tick?.agents
@@ -178,7 +189,7 @@ export function Scene({ tick, map, cameraMode }: {
             <PointBeam key={`beam-${agent.id}`} from={[agent.x, agent.z]} to={agent.point_target_pos!} />
           ))}
       </Suspense>
-      <CameraRig tick={tick} map={map} mode={cameraMode} />
+      <CameraRig tick={tick} map={map} mode={cameraMode} view={view} />
     </Canvas>
   );
 }

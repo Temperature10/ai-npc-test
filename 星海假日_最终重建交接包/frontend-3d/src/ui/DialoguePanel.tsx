@@ -105,8 +105,9 @@ export function DialoguePanel({ agent, player, reply, pending, onSend, onClose }
           placeholder="说点什么……（回车发送）"
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => {
+            if (event.key === "Escape") return;
             event.stopPropagation();
-            if (event.key === "Enter") send();
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) send();
           }}
           onKeyUp={(event) => event.stopPropagation()}
         />

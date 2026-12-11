@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import type { BoardHistory, PlanChoice } from "../types";
+import { ConstraintBoard } from "../ui/ConstraintBoard";
+
 interface Episode {
+  blackboard_history?: BoardHistory | null;
   exp_id: string;
   scenario_id: string;
   condition: string;
@@ -12,7 +16,7 @@ interface Episode {
   final_landmark?: string | null;
   arrived?: boolean;
   metrics?: Record<string, unknown>;
-  final_plan?: Record<string, unknown>;
+  final_plan?: PlanChoice;
   votes?: Array<Record<string, unknown>>;
 }
 
@@ -101,6 +105,10 @@ function Pane({ episode, cursor }: { episode: Episode | null; cursor: number }) 
   );
   if (!episode) return <div className="panel replay-pane">（未选择轨迹）</div>;
   const goal = episode.ground_truth?.goal_landmark as string | undefined;
+  const finished = cursor >= rows.length - 1;
+  const turn = episode.turns?.[Math.min(cursor, rows.length - 1)]?.turn ?? 0;
+  const board = finished ? episode.blackboard_history :
+    episode.blackboard_history?.snapshots?.filter(snapshot => snapshot.turn <= turn).at(-1);
   return (
     <div className="panel replay-pane">
       <h4>
@@ -123,8 +131,9 @@ function Pane({ episode, cursor }: { episode: Episode | null; cursor: number }) 
             </div>
           ))}
         </div>
-        <MiniMap trail={trail} goal={goal} />
+        {!episode.turns && <MiniMap trail={trail} goal={goal} />}
       </div>
+      {board && <ConstraintBoard board={board} finalPlan={finished ? episode.final_plan : undefined} />}
       <div className="metric-card">
         {episode.final_landmark !== undefined && (
           <div>
@@ -136,17 +145,17 @@ function Pane({ episode, cursor }: { episode: Episode | null; cursor: number }) 
             抵达终点 <b>{episode.arrived ? "是" : "否"}</b>
           </div>
         )}
-        {episode.final_plan && (
+        {finished && episode.final_plan && (
           <div>
             方案 <b>{String(episode.final_plan.spot_label)}</b>
           </div>
         )}
-        {episode.metrics?.macro_pass !== undefined && (
+        {finished && episode.metrics?.macro_pass !== undefined && (
           <div>
             全约束通过 <b>{String(episode.metrics.macro_pass)}</b>
           </div>
         )}
-        {episode.metrics?.dynamic_clue_voiced !== undefined && (
+        {finished && episode.metrics?.dynamic_clue_voiced !== undefined && (
           <div>
             突发情报揭露 <b>{String(episode.metrics.dynamic_clue_voiced)}</b>
           </div>

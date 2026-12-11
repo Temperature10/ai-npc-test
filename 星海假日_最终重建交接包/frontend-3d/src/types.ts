@@ -16,6 +16,7 @@ export interface PlayerFrame {
   reputation: number;
   side_quest_coins_earned: number;
   moving: boolean;
+  sprinting?: boolean;
   navigation_target: string | null;
 }
 
@@ -156,11 +157,43 @@ export interface RoundtableVote {
   reason: string;
 }
 
+export interface PlanChoice {
+  spot_id: string;
+  budget_tier: string;
+  activity_id: string;
+  spot_label?: string;
+  budget_label?: string;
+  activity_label?: string;
+}
+
+export interface BoardSnapshot {
+  draft_plan?: PlanChoice | null;
+  eliminated_spots: Record<string, string>;
+  discovered_constraints: {
+    max_budget?: number | null;
+    min_quality?: number | null;
+    must_tags?: string[];
+    required_any?: string[][];
+    forbid_tags?: string[];
+  };
+}
+
+export interface BoardHistory extends BoardSnapshot {
+  snapshots?: Array<BoardSnapshot & { turn: number }>;
+}
+
+export interface TravelMenu {
+  spots: Array<{ id: string; label: string }>;
+  budgets: Array<{ id: string; label: string }>;
+  activities: Array<{ id: string; label: string }>;
+}
+
 export interface RoundtableResult {
+  blackboard_history?: BoardHistory | null;
   topic_id: string;
   moderator_mode: string;
   turns: Array<{ turn: number; speaker: string; role_type: string; speech: string }>;
-  final_plan: {
+  final_plan: PlanChoice & {
     spot_label: string;
     budget_label: string;
     activity_label: string;

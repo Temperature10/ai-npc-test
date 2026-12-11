@@ -5,6 +5,7 @@ from backend import world_data
 from backend.conditions import get_condition
 from backend.llm_client import LLMClient
 from backend.roundtable import Participant, Roundtable
+from scripts.build_benchmarks import all_plans, feasible
 
 from ..scenario import make_world
 
@@ -46,6 +47,11 @@ def run_case(case: dict, mode: str, seed: int, *, client: LLMClient | None = Non
         truth_incident=truth_incident)
 
     ledger = world.client.ledger.summary()
+    # Freeze the independent benchmark oracle after deliberation. This never enters a prompt.
+    menu = world_data.travel_menu()
+    constraints = {p.agent_id: p.constraints for p in participants}
+    feasible_plans = [plan for plan in all_plans(menu)
+                      if feasible(plan, case["participants"], constraints, menu, incident, personal)]
     return {
         "exp_id": "exp_b",
         "scenario_id": case["id"],
@@ -57,6 +63,9 @@ def run_case(case: dict, mode: str, seed: int, *, client: LLMClient | None = Non
         "topic": case["topic"],
         "participants": case["participants"],
         "turns": result.turns,
+        "blackboard_history": result.blackboard_history,
+        "feasible_plans": feasible_plans,
+        "model_calls": ledger["total_calls"],
         "final_plan": result.final_plan,
         "initial_proposal": initial,
         "feasible_plan": case["feasible_plan"],

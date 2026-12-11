@@ -28,7 +28,7 @@ export function QuestBoard({ mainline, side, activeQuest, onAccept, sideCoins }:
         </p>
       )}
       {quests.map((quest) => (
-        <div key={quest.quest_id} className={`quest-card ${quest.completed ? "done" : ""}`}>
+        <div key={quest.quest_id} data-quest-id={quest.quest_id} className={`quest-card ${quest.completed ? "done" : ""}`}>
           <h4>
             {quest.title}
             {quest.quest_id === activeQuest && <span className="chip" style={{ marginLeft: 6 }}>进行中</span>}

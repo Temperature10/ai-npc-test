@@ -342,3 +342,29 @@ button.action:disabled { opacity: 0.45; cursor: not-allowed; }
 .metric-card { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; }
 .metric-card div { background: rgba(255, 255, 255, 0.06); border-radius: 9px; padding: 6px 10px; }
 .metric-card b { color: var(--gold); }
+
+.game-surface { position: absolute; inset: 0; isolation: isolate; }
+.hint-bar { width: max-content; max-width: calc(100% - 28px); justify-content: center; flex-wrap: wrap; gap: 6px 12px; }
+.hint-bar span { white-space: nowrap; }
+.roundtable-with-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 34%); column-gap: 16px; align-items: start; }
+.roundtable-with-board .constraint-board { grid-column: 2; grid-row: 1; }
+.roundtable-with-board > div { grid-column: 1; grid-row: 1; }
+.constraint-board { padding: 14px; background: #172c32; border: 1px solid #456468; border-radius: 12px; margin-bottom: 12px; }
+.constraint-board h4 { margin: 0 0 10px; color: #ade1d0; font-size: 14px; }
+.constraint-board dl, .constraint-board dd { margin: 0; }
+.constraint-board dt { font-size: 11.5px; color: #afc9c8; margin-top: 10px; }
+.constraint-board dd { margin-top: 4px; font-size: 13px; overflow-wrap: anywhere; }
+.constraint-board del { color: #ffa39c; }
+.board-facts { display: flex; flex-wrap: wrap; gap: 4px; }
+.board-facts span { padding: 2px 6px; background: #28434a; border-radius: 4px; }
+@media (max-width: 720px) {
+  .roundtable-with-board, .replay-grid { display: block; }
+  .quest-board, .side-panel { max-width: 39vw; max-height: 40vh; }
+  .side-panel { top: 60px; }
+  .topbar { max-width: calc(100vw - 28px); flex-wrap: wrap; gap: 3px; }
+  .dialogue { width: calc(100vw - 24px); }
+}
+
+.hint-action { color: inherit; font: inherit; border: 0; background: transparent; padding: 0; cursor: pointer; }
+.hint-action:hover { color: var(--gold); }
+.shop-menu { max-width: 400px; display: grid; gap: 8px; }

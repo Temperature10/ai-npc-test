@@ -15,11 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend.budget import BudgetLedger  # noqa: E402
-from backend.config import load_llm_config  # noqa: E402
-from backend.llm_client import LLMClient  # noqa: E402
 from eval.course_report import build_report  # noqa: E402
-from eval.experiments import exp_a_c1, exp_a_core, exp_b, exp_c, exp_d, exp_e  # noqa: E402
 from eval.tracefile import TraceWriter, build_manifest, read_episodes, write_manifest  # noqa: E402
 
 EXPERIMENTS = ("a_core", "a_c1", "b", "c", "d", "e")
@@ -77,6 +73,12 @@ def main(argv: list[str] | None = None) -> int:
         if elapsed > 3.0:
             print(f"[replay] WARNING: {elapsed:.3f}s exceeds the 3 s offline gate")
         return 0
+
+    # Replay scores recorded events; only a new run needs the simulation and model client.
+    from backend.budget import BudgetLedger
+    from backend.config import load_llm_config
+    from backend.llm_client import LLMClient
+    from eval.experiments import exp_a_c1, exp_a_core, exp_b, exp_c, exp_d, exp_e
 
     seeds = [int(s) for s in args.seeds.split(",") if s.strip()]
     experiments = resolve_experiments(args.exp)

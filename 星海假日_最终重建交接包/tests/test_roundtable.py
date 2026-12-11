@@ -24,9 +24,9 @@ def build(case_id: str):
     return case, participants, (incident["menu_override"] if incident else None)
 
 
-def run(case_id: str, mode: str):
+def run(case_id: str, mode: str, client=None):
     case, participants, truth = build(case_id)
-    engine = Roundtable(LLMClient(), get_condition("Ours"))
+    engine = Roundtable(client or LLMClient(), get_condition("Ours"))
     initial = case["initial_proposal"]
     return case, engine.run(
         topic_id=case["id"], topic=case["topic"], participants=participants, moderator_mode=mode,
@@ -56,6 +56,19 @@ def test_static_case_converges_to_a_plan_everyone_can_accept():
     assert result.metrics["macro_pass"] is True
     assert all(vote["approve"] for vote in result.votes)
     assert len(result.votes) == len(case["participants"])
+
+
+def test_baseline_final_proposer_never_uses_blackboard_pruning(monkeypatch):
+    from backend.roundtable import ConstraintBlackboard
+
+    def unexpected_pruning(*args):
+        raise AssertionError("constraint pruning is a policy-only intervention")
+
+    monkeypatch.setattr(ConstraintBlackboard, "candidates", unexpected_pruning)
+    for mode in ("none", "rule"):
+        _, result = run("B05", mode)
+        assert result.blackboard_history is None
+        assert len(result.votes) == 4
 
 
 def test_policy_moderator_gets_the_quiet_witness_to_speak_up():
@@ -104,3 +117,61 @@ def test_every_participant_has_a_vote_recorded_both_ways():
     _, result = run("B09", "rule")
     for vote in result.votes:
         assert set(vote) >= {"model_approve", "approve", "violated_constraint", "knew_incident"}
+
+def test_matched_budget_and_public_only_draft_repair():
+    for mode in ("none", "rule", "policy"):
+        client = LLMClient()
+        _, result = run("B05", mode, client)
+        assert client.ledger.summary()["total_calls"] == 15
+        if mode != "policy":
+            assert result.blackboard_history is None
+            continue
+        board = result.blackboard_history
+        assert len(board["snapshots"]) == 10
+        assert board["snapshots"][3]["draft_plan"] is None
+        assert board["snapshots"][4]["draft_plan"]["spot_id"] == "bonfire_terrace"
+        assert board["snapshots"][4]["eliminated_spots"] == {}
+        first = board["critiques"][0]
+        assert (first["turn"], first["speaker"], first["spot_id"]) == (6, "zhongli", "bonfire_terrace")
+        assert "海滨篝火露台" in board["eliminated_spots"]["bonfire_terrace"]
+        assert result.final_plan["spot_id"] not in board["eliminated_spots"]
+        assert board["discovered_constraints"]["min_quality"] == 2
+        assert board["discovered_constraints"]["max_budget"] == 200
+
+
+def test_structured_vote_is_binding_even_with_contradictory_prose():
+    from backend.intents import parse_intent
+    class Contrarian(LLMClient):
+        def complete(self, payload, *, kind="chat"):
+            intent, usage = super().complete(payload, kind=kind)
+            if kind == "roundtable_vote":
+                intent = parse_intent({"speech": "赞成", "approve": False})
+            return intent, usage
+
+    _, result = run("B01", "policy", Contrarian())
+    assert result.metrics["macro_pass"]
+    assert result.metrics["dissent_rate"] == 1
+    assert not any(vote["approve"] for vote in result.votes)
+
+
+def test_silent_witness_keeps_private_facts_off_board_and_governs_engine_recheck():
+    from backend.intents import Intent
+    class Silent(LLMClient):
+        def complete(self, payload, *, kind="chat"):
+            intent, usage = super().complete(payload, kind=kind)
+            if kind == "roundtable_turn" and payload.private_incident:
+                return Intent(speech="我没有新的公开信息。"), usage
+            return intent, usage
+    _, result = run("B05", "policy", Silent())
+    assert not result.blackboard_history["eliminated_spots"]
+    assert not result.blackboard_history["critiques"]
+    assert result.final_plan["spot_id"] == "bonfire_terrace"
+    assert any(v["model_approve"] and not v["approve"] for v in result.votes)
+
+def test_negated_hazard_and_named_surcharge_stay_bound_to_the_public_utterance():
+    from backend.roundtable import ConstraintBlackboard
+    board = ConstraintBlackboard()
+    board.observe({"name": "妮可", "speaker": "nicole",
+                   "speech": "海滨篝火露台没有积水。古迹观星茶亭原价120币，今日加收35币。"}, 2)
+    assert not board.site_tags
+    assert board.surcharges == {"ruins_tea_pavilion": 35}

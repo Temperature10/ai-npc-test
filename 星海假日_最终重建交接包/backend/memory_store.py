@@ -57,6 +57,11 @@ class MemoryItem:
     last_mentioned_turn: int = -9999
     topic_tags: list[str] = field(default_factory=list)
 
+    # Stable provenance across retellings. Older saves omit these optional fields.
+    event_id: str = ""
+    event_day: int = 0
+    event_location: str = ""
+
     def retention(self, current_tick: int) -> float:
         elapsed = max(0, current_tick - self.last_reinforced_tick)
         return math.exp(-elapsed / (EBBINGHAUS_TAU0 * max(0.2, self.strength)))
@@ -273,6 +278,7 @@ class MemoryStore:
         strength: float | None = None,
         topic_tags: list[str] | None = None,
         mem_id: str | None = None,
+        event_id: str = "", event_day: int = 0, event_location: str = "",
     ) -> MemoryItem:
         self._counter += 1
         if strength is None:
@@ -291,6 +297,7 @@ class MemoryStore:
             strength=strength,
             last_reinforced_tick=tick,
             topic_tags=list(topic_tags or []),
+            event_id=event_id, event_day=event_day, event_location=event_location,
         )
         self.items.append(item)
         return item
@@ -316,14 +323,14 @@ class MemoryStore:
             if not epistemic_filter:
                 allowed.append(item)
                 continue
-            if item.seen_by and self.agent_id not in item.seen_by:
-                blocked.append({"id": item.mem_id, "reason": "not_in_seen_by", "text": item.text})
+            if self.agent_id not in item.seen_by:
+                blocked.append({"id": item.mem_id, "reason": "not_in_seen_by", "text": "记忆内容已隐藏"})
                 continue
             if item.world_tag not in (PUBLIC, self.world_tag):
-                blocked.append({"id": item.mem_id, "reason": "cross_world_tag", "text": item.text})
+                blocked.append({"id": item.mem_id, "reason": "cross_world_tag", "text": "记忆内容已隐藏"})
                 continue
             if item.private_with_player and listener != item.confidant:
-                blocked.append({"id": item.mem_id, "reason": "private_with_player", "text": item.text})
+                blocked.append({"id": item.mem_id, "reason": "private_with_player", "text": "记忆内容已隐藏"})
                 continue
             allowed.append(item)
         return allowed, blocked
@@ -341,15 +348,17 @@ class MemoryStore:
     ) -> RetrievalResult:
         candidates, blocked = self.visible(listener, epistemic_filter=epistemic_filter,
                                            include_lore=include_lore)
-        scored = self.retriever.score_candidates(query, candidates, current_tick, self.turn)  # type: ignore[union-attr]
-        detailed = (
-            self.retriever.detailed_scores(query, candidates, current_tick, self.turn)  # type: ignore[attr-defined]
-            if isinstance(self.retriever, TownRetriever)
-            else [ScoredMemory(item, score, 0.0, 0.0, item.retention(current_tick), 1.0) for score, item in scored]
-        )
+        if isinstance(self.retriever, TownRetriever):
+            detailed = self.retriever.detailed_scores(query, candidates, current_tick, self.turn)
+        else:
+            scored = self.retriever.score_candidates(query, candidates, current_tick, self.turn)
+            detailed = [ScoredMemory(item, score, 0.0, 0.0, item.retention(current_tick), 1.0)
+                        for score, item in scored]
         chosen = detailed[:top_k]
         if reinforce:
             for entry in chosen:
+                if entry.item.last_mentioned_turn == self.turn:
+                    continue
                 entry.item.strength = min(8.0, entry.item.strength + 0.5)
                 entry.item.last_reinforced_tick = current_tick
                 entry.item.last_mentioned_turn = self.turn
@@ -383,7 +392,8 @@ class MemoryStore:
         }
 
     def load_dict(self, payload: dict) -> None:
-        self.items = [MemoryItem.from_dict(entry) for entry in payload.get("items", [])]
+        self.items = [MemoryItem.from_dict({"seen_by": [self.agent_id], **entry})
+                      for entry in payload.get("items", [])]
         self.window = list(payload.get("window", []))
         self.scratchpad = PlayerScratchpad.from_dict(payload.get("scratchpad", {}))
         self.turn = payload.get("turn", 0)

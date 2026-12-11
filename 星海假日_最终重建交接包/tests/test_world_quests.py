@@ -43,9 +43,21 @@ def test_mainline_settles_at_exactly_690_coins(world):
 
     assert sum(1 for vote in result["votes"] if vote["approve"]) == 4
     assert world.player.coins == 690
-    assert {"imaginary_watch", "detector_device"} <= set(world.player.inventory)
+    assert sorted(world.player.inventory) == ["detector_device", "imaginary_watch"]
+    assert world.agents["herta"].inventory.count("iced_americano") == 1
     assert len(world.quests.summary()["mainline_completed"]) == 4
     assert world.player.side_quest_coins_earned == 0
+
+
+def test_roundtable_retry_reuses_receipt_and_rejects_changed_roster(world):
+    first = world.run_roundtable(request_id="table-1")
+    assert "blackboard_history" in first
+    calls = len(world.client.ledger.calls)
+    assert world.run_roundtable(request_id="table-1") == first
+    other = ["zhongli", "herta", "hutao", "nicole"]
+    assert world.run_roundtable(participants=other, request_id="table-1")["status_code"] == 409
+    assert world.run_roundtable(participants=other + ["aventurine"])["status_code"] == 422
+    assert len(world.client.ledger.calls) == calls == 15
 
 
 def open_chapter_three(world: WorldEngine) -> None:
@@ -82,6 +94,7 @@ def test_side_quests_pay_into_a_separate_ledger(world):
     world.quests.accept("S1_facility_guide")
     reply = world.chat("pompom", "想买点配茶的小点心，该往哪走？", enforce_range=False)
     assert reply["target"] == "shop"
+    assert world.quests.checkin("shop")["error"] == "not_at_landmark"
     walk_to(world, "shop")
     result = world.quests.checkin()
     assert result["ok"] and result["reward_coins"] == 40
@@ -124,6 +137,7 @@ def test_gossip_carries_the_dispatch_and_marks_it_as_hearsay(world):
     world.quests.accept("S2_event_dispatch")
     staged = world.force_encounter("herta", "hutao")
     assert staged["ok"]
+    world.step(staged["bubble_from"] - world.tick)
     texts = [item.text for item in world.memories["hutao"].items if item.source_type == "HEARSAY"]
     assert any("喷泉" in text for text in texts), texts
     reply = world.chat("hutao", "下午那场奇物公开演示还在工坊办吗？", enforce_range=False)
@@ -169,3 +183,146 @@ def test_shop_purchase_moves_real_money_and_real_items(world):
     assert world.player.coins == before - 50
     assert "tea_snack" in world.player.inventory
     assert world.buy("nonexistent_item")["error"] == "no_such_item"
+
+def test_encounter_delivery_is_physical_and_survives_reload(world):
+    world.quests.accept("S2_event_dispatch")
+    staged = world.force_encounter("hutao", "herta")
+    assert staged["speaker"] == "herta"  # dispatch beats the first resident's public lore
+    assert not world.gossip_told
+    assert not any(m.source_type == "HEARSAY" for m in world.memories["hutao"].items)
+    world.step()
+    heard = world.memories["hutao"].items[-1]
+    assert heard.source_type == "HEARSAY" and heard.seen_by == ["hutao"]
+    assert world.agents["herta"].bubble_text in heard.text
+    assert world.starbook[0]["location"] == "fountain"
+    assert len(world.gossip_told) == 1 and not world.agents["hutao"].bubble_text
+    assert not world.force_encounter("nicole", "aventurine")["ok"]
+    world.step(world.encounter.reply_from - world.tick)
+    assert world.agents["hutao"].bubble_text
+    world.step(world.encounter.finish_at - world.tick)
+
+    restored = WorldEngine(enable_encounters=False)
+    restored.load_dict(world.to_dict())
+    assert restored.gossip_told == world.gossip_told
+    assert restored.agents["herta"].pair_cooldowns == world.agents["herta"].pair_cooldowns
+    assert restored._topic_for(restored.agents["hutao"], restored.agents["herta"])[0] < 2
+    assert restored.force_encounter("hutao", "aventurine")["ok"]
+    restored.step()
+    further = restored.memories["aventurine"].items[-1]
+    assert further.event_id == heard.event_id and further.source_type == "HEARSAY"
+    assert further.prompt_text().startswith("[道听途说，未经亲眼证实]")
+    assert restored._topic_for(restored.agents["herta"], restored.agents["aventurine"])[0] < 2
+
+
+def test_player_preempts_before_delivery_without_learning_or_posting(world):
+    world.quests.accept("S2_event_dispatch")
+    assert world.force_encounter("herta", "hutao")["ok"]
+    posts = list(world.starbook)
+    world.chat("hutao", "你好", enforce_range=False)
+    world.step(5)
+    assert not world.gossip_told and world.starbook == posts
+    assert not any(m.source_type == "HEARSAY" for m in world.memories["hutao"].items)
+    assert not world.agents["herta"].bubble_text
+
+
+def test_gossip_rejects_private_stale_foreign_or_unseen_news(world):
+    store = world.memories["hutao"]
+    listener = world.agents["herta"]
+    speaker = world.agents["hutao"]
+    for fields in ({"seen_by": ["nicole"]}, {"private_with_player": True}, {"world_tag": "HSR"},
+                   {"event_day": world.day - 1}, {"seen_by": ["hutao", "herta"]}):
+        params = {"event_id": "sensitive", "event_day": world.day, **fields}
+        store.add("活动临时改到喷泉", "WITNESS", 0, "Day 1", **params)
+    rank, item = world._topic_for(speaker, listener)
+    assert rank < 2
+    assert item is None or item.source_type == "LORE"
+
+
+def test_no_public_news_from_lore_or_small_talk(world):
+    assert world.force_encounter("herta", "hutao")["ok"]
+    posts = list(world.starbook)
+    world.step()
+    assert world.starbook == posts
+
+
+def test_save_at_delivery_boundary_and_stale_background_future(world):
+    from concurrent.futures import Future
+    from unittest.mock import Mock
+
+    world.quests.accept("S2_event_dispatch")
+    future = Future()
+    world.encounter_executor = Mock()
+    world.encounter_executor.submit.return_value = future
+    assert world.force_encounter("herta", "hutao")["ok"]
+    world.step(2)
+    assert not world.gossip_told
+    paused = world.to_dict()
+    world.chat("hutao", "你好", enforce_range=False)
+    future.set_result("这条消息来晚了。")
+    world.step()
+    assert not world.gossip_told
+    assert not any(m.source_type == "HEARSAY" for m in world.memories["hutao"].items)
+
+    revived = WorldEngine(enable_encounters=False)
+    revived.load_dict(paused)
+    revived.step()
+    assert len(revived.gossip_told) == 1
+    after = revived.to_dict()
+    revived.load_dict(after)
+    revived.step()
+    assert len([m for m in revived.memories["hutao"].items if m.source_type == "HEARSAY"]) == 1
+    assert revived.agents["herta"].bubble_text
+
+
+def test_hidden_dispatch_stays_off_public_events_until_disclosed(world):
+    world.quests.accept("S2_event_dispatch")
+    snapshot = world.snapshot()
+    assert not snapshot["live_dispatches"]
+    assert all("16:30" not in e["text"] for e in snapshot["events"])
+    assert not any("16:30" in post["text"] for post in snapshot["starbook_feed"])
+    assert world.force_encounter("herta", "hutao")["ok"]
+    world.step()
+    assert "16:30" in world.snapshot()["starbook_feed"][0]["text"]
+
+
+def test_watch_handoff_invalidates_gossip_already_waiting_for_delivery(world):
+    world.quests.accept("Q1_find_watch")
+    world.chat("zhongli", "刚刚带东西离开的人去了哪里？", enforce_range=False)
+    world.end_chat("zhongli")
+    world.step(65)
+    assert world.force_encounter("zhongli", "hutao")["ok"]
+    assert world.encounter.topic.event_id == "watch-picked-up"
+    world.chat("nicole", "你捡到的那枚虚数怀表能还给我吗？", enforce_range=False)
+    assert "imaginary_watch" in world.player.inventory
+    world.step()
+    assert not world.encounter
+    assert not any(m.event_id == "watch-picked-up" for m in world.memories["hutao"].items)
+
+
+def test_debug_encounter_cannot_move_the_shopkeeper(world):
+    pos = world.agents["bangboo"].pos
+    assert not world.force_encounter("herta", "bangboo")["ok"]
+    assert world.agents["bangboo"].pos == pos
+
+
+def test_opening_chat_preempts_without_a_model_call_and_releases_only_its_target(world):
+    world.quests.accept("S2_event_dispatch")
+    world.force_encounter("herta", "hutao")
+    calls = len(world.client.ledger.calls)
+    a = world.agents["hutao"]
+    world.teleport_player(*a.pos)
+    first = world.begin_chat(a.id)
+    assert first["ok"] and not world.encounter
+    assert world.begin_chat(a.id) == first
+    start = a.pos
+    world.step(32)
+    assert a.pos == start and a.state == "TALKING" and not world.gossip_told
+    assert world.begin_chat("nicole").get("error") == "too_far"
+    assert world.dialogue_target == a.id
+    b = world.agents["herta"]
+    assert world.begin_chat(b.id)["ok"] and not a.talking_to_player
+    world.end_chat(a.id)
+    assert world.dialogue_target == b.id and b.talking_to_player
+    world.end_chat(b.id)
+    assert world.dialogue_target is None and not b.talking_to_player
+    assert len(world.client.ledger.calls) == calls

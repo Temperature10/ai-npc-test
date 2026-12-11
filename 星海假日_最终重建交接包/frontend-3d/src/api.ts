@@ -1,4 +1,4 @@
-import type { ChatReply, MapPayload, RoundtableResult, RuntimeInfo, WorldTick } from "./types";
+import type { ChatReply, MapPayload, RoundtableResult, RuntimeInfo, TravelMenu, WorldTick } from "./types";
 
 const base = "";
 
@@ -26,7 +26,7 @@ export const api = {
   state: () => get<WorldTick>("/api/state"),
   runtime: () => get<RuntimeInfo>("/api/runtime"),
   briefing: () => get<Record<string, unknown>>("/api/briefing"),
-  menu: () => get<Record<string, unknown>>("/api/menu"),
+  menu: () => get<TravelMenu>("/api/menu"),
   moveHold: (dx: number, dz: number, sprint: boolean) =>
     post<{ held: boolean }>("/api/player/move", { dx, dz, sprint, hold: true }),
   navigate: (target: { landmark_id?: string; agent_id?: string; x?: number; z?: number }) =>
@@ -37,6 +37,8 @@ export const api = {
     offered_item_id?: string | null;
     offer_mode?: string;
   }) => post<ChatReply>("/api/chat", payload),
+  beginChat: (agentId: string) =>
+    post<{ ok: boolean; agent_id: string; session_epoch: number }>("/api/chat/begin", { target_agent_id: agentId }),
   endChat: (agentId: string) =>
     post<{ ok: boolean }>("/api/chat/end", { target_agent_id: agentId, player_message: "" }),
   acceptQuest: (questId: string) => post<Record<string, unknown>>("/api/quest/accept", { quest_id: questId }),

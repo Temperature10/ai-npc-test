@@ -1,21 +1,19 @@
 """Four-way travel-planning roundtable with three moderator policies (course track C18).
 
-Hidden information is modelled honestly:
-  * each participant knows only their own constraints plus any incident they personally witnessed;
-  * the moderator may only use the public transcript (speaking shares and repetition), never the
-    benchmark's witness list;
-  * the final plan is enumerated from constraints that were actually *voiced*, so an unspoken
-    hazard really does survive into the plan and gets caught by the engine's hard-constraint recheck.
+Private evidence can raise an individual participant's bid to speak. Only disclosed facts enter
+the shared board; the engine checks the complete state independently at the final vote.
 """
 from __future__ import annotations
 
+import json
 import math
+import re
+from collections import Counter
 from dataclasses import dataclass, field
 
 from .conditions import Condition
-from .intents import Intent
 from .llm_client import LLMClient
-from .memory_store import MemoryStore, tokenize
+from .memory_store import MemoryStore
 from .prompts import RoundtablePayload
 from . import world_data
 
@@ -24,15 +22,6 @@ MODERATOR_TEMPLATES = [
     "各位，先把目的地、预算和活动三件事分开说清楚帕。",
     "时间过半了，请还没表态的旅客补充一下自己的条件帕。",
 ]
-POLICY_PROBES = {
-    "silent": "{name}，你还没怎么开口。今天你经过这些场地时看到什么状况？有顾虑现在说帕。",
-    "repeat": "大家别重复同一句话了。{name}，请说点新的信息：今天场地有没有变化帕？",
-    "collect": "开口之前先想想：今天有谁亲眼看到场地出了状况？现在说出来还来得及帕。",
-    "hedge": "{name}，你刚才说还有顾虑。具体是哪个场地、出了什么事？说清楚大家才好改方案帕。",
-}
-HEDGE_MARKERS = ("顾虑", "再想想", "不好说", "犹豫", "容我", "保留意见", "我看未必")
-
-
 @dataclass
 class Participant:
     agent_id: str
@@ -52,6 +41,7 @@ class RoundtableResult:
     final_plan: dict
     votes: list[dict]
     metrics: dict
+    blackboard_history: dict | None = None
 
 
 def _menu():
@@ -121,10 +111,12 @@ def menu_text() -> str:
 
 
 def _similarity(a: str, b: str) -> float:
-    ta, tb = set(tokenize(a)), set(tokenize(b))
-    if not ta or not tb:
-        return 0.0
-    return len(ta & tb) / math.sqrt(len(ta) * len(tb))
+    def bigrams(text: str) -> Counter:
+        letters = "".join(c for c in text.lower() if c.isalnum())
+        return Counter(zip(letters, letters[1:]))
+    x, y = bigrams(a), bigrams(b)
+    norm = math.sqrt(sum(n*n for n in x.values()) * sum(n*n for n in y.values()))
+    return sum(n * y[k] for k, n in x.items()) / norm if norm else 0.0
 
 
 def _entropy(counts: list[int]) -> float:
@@ -135,33 +127,9 @@ def _entropy(counts: list[int]) -> float:
     return -sum(p * math.log(p) for p in probs) / math.log(len(counts))
 
 
-def _voiced_hazards(transcript: list[dict]) -> tuple[dict[str, list[str]], dict[str, int], dict[str, set[str]]]:
-    """Extract only what was genuinely hidden: today's venue hazards, as spoken out loud.
-
-    Static constraints are public character traits and are read from the cards directly, so this
-    parser never has to cope with however a model chooses to paraphrase "my budget is 200".
-    """
-    disclosed_tags: dict[str, set[str]] = {}
-    surcharges: dict[str, int] = {}
-    personal_tags: dict[str, set[str]] = {}
-    for entry in transcript:
-        text = entry["speech"]
-        speaker = entry["speaker"]
-        for spot in _menu()["spots"]:
-            if spot["id"] not in text and spot["label"] not in text:
-                continue
-            if any(word in text for word in ("返潮", "积水", "湿滑", "潮湿", "漏雨", "打湿")):
-                disclosed_tags.setdefault(spot["id"], set()).add("humid")
-            if any(word in text for word in ("加收", "涨到", "清理费", "加费", "附加费")):
-                surcharge = next((int(n) for n in _numbers(text) if 5 <= int(n) <= 120), 0)
-                if surcharge:
-                    surcharges[spot["id"]] = surcharge
-        # A personal restriction binds the person who said it, not the whole table.
-        if "烟熏" in text or ("篝火" in text and "去不了" in text):
-            personal_tags.setdefault(speaker, set()).add("smoky")
-        if "台阶" in text and any(word in text for word in ("爬不", "去不了", "旧伤")):
-            personal_tags.setdefault(speaker, set()).add("hilltop_steps")
-    return {k: sorted(v) for k, v in disclosed_tags.items()}, surcharges, personal_tags
+def _affirmed(text: str, terms: tuple[str, ...]) -> bool:
+    return any(not re.search(r"(?:没有|并无|不再|不会|并不|毫无|无须|无需|不)[的了\s]*$", text[:match.start()])
+               for term in terms for match in re.finditer(re.escape(term), text))
 
 
 def _aliases(entry: dict, kind: str) -> list[str]:
@@ -173,13 +141,14 @@ def _aliases(entry: dict, kind: str) -> list[str]:
 
 
 def _proposals_in(transcript: list[dict]) -> list[tuple[str, str, str]]:
-    """Read the room: track the latest mention of each menu component and snapshot the
-    combination after every turn, oldest first."""
+    """Only treat an explicitly proposed, complete menu combination as a proposal."""
     menu = _menu()
-    spot = budget = activity = None
     snapshots: list[tuple[str, str, str]] = []
     for entry in transcript:
         text = entry["speech"]
+        if entry["speaker"] != "agenda" and not any(w in text for w in ("我提议", "我的方案", "我建议选", "我推荐", "我投")):
+            continue
+        spot = budget = activity = None
         for option in menu["spots"]:
             if any(alias in text for alias in _aliases(option, "spot")):
                 spot = option["id"]
@@ -194,64 +163,102 @@ def _proposals_in(transcript: list[dict]) -> list[tuple[str, str, str]]:
     return snapshots
 
 
-def _legacy_voiced_constraint_filter(transcript: list[dict], participants: list[Participant]) -> tuple[dict, set[str]]:
-    """Rebuild the public constraint picture from what was actually said in the room."""
-    forbidden_tags: set[str] = set()
-    max_cost: float | None = None
+PLAN_KEYS = ("spot_id", "budget_tier", "activity_id")
+
+
+def _plan_ids(plan: tuple[str, str, str]) -> dict:
+    return dict(zip(PLAN_KEYS, plan))
+
+
+@dataclass
+class ConstraintBlackboard:
+    max_budget: int | None = None
     min_quality: int | None = None
-    required_any: list[list[str]] = []
-    surcharges: dict[str, int] = {}
-    hazard_spots: set[str] = set()
-    disclosed_tags: dict[str, set[str]] = {}
-    menu = _menu()
+    required_groups: list[list[str]] = field(default_factory=list)
+    forbid_tags: set[str] = field(default_factory=set)
+    site_tags: dict[str, set[str]] = field(default_factory=dict)
+    surcharges: dict[str, int] = field(default_factory=dict)
+    eliminated_spots: dict[str, str] = field(default_factory=dict)
+    draft_plan: dict | None = None
+    critiques: list[dict] = field(default_factory=list)
 
-    for entry in transcript:
+    def snapshot(self) -> dict:
+        return {
+            "draft_plan": self.draft_plan and dict(self.draft_plan),
+            "eliminated_spots": dict(self.eliminated_spots),
+            "discovered_constraints": {
+                "max_budget": self.max_budget, "min_quality": self.min_quality,
+                "must_tags": sorted({tag for group in self.required_groups for tag in group}),
+                "required_any": [list(group) for group in self.required_groups],
+                "forbid_tags": sorted(self.forbid_tags),
+            },
+            "critiques": list(self.critiques),
+        }
+
+    def observe(self, entry: dict, turn: int) -> None:
+        """Update public facts from the utterance, never from the speaker's character card."""
         text = entry["speech"]
-        for spot in menu["spots"]:
-            if spot["id"] in text or spot["label"] in text:
-                if any(word in text for word in ("潮", "积水", "湿滑", "返潮", "漏雨")):
-                    disclosed_tags.setdefault(spot["id"], set()).add("humid")
-                    hazard_spots.add(spot["id"])
-                if any(word in text for word in ("加收", "涨到", "清理费", "加费")):
-                    digits = [int(s) for s in _numbers(text)]
-                    surcharge = next((d for d in digits if 5 <= d <= 120), 0)
-                    if surcharge:
-                        surcharges[spot["id"]] = surcharge
-                        hazard_spots.add(spot["id"])
-        if "烟熏" in text or "篝火" in text and "去不了" in text:
-            forbidden_tags.add("smoky")
-        if "台阶" in text and ("爬不" in text or "去不了" in text):
-            forbidden_tags.add("hilltop_steps")
-        for tag in ("humid", "humid_rainforest", "muddy", "rushed", "smoky", "hilltop_steps"):
-            if f"「{tag}」" in text or f"标签 {tag}" in text:
-                forbidden_tags.add(tag)
-        for number in _numbers(text):
-            if "不得超过" in text or "上限" in text or "封顶" in text:
-                value = int(number)
-                if 50 <= value <= 400:
-                    max_cost = value if max_cost is None else min(max_cost, value)
-        if "至少" in text and "档" in text:
-            for number in _numbers(text):
-                value = int(number)
-                if 1 <= value <= 3:
-                    min_quality = value if min_quality is None else max(min_quality, value)
-        if "必须有" in text:
-            tail = text.split("必须有", 1)[1]
-            tags = [t for t in ("ruins", "tea", "photo", "night_tour") if t in tail]
-            if tags:
-                required_any.append(tags)
-    return (
-        {"forbid_tags": sorted(forbidden_tags), "max_cost": max_cost, "min_quality": min_quality,
-         "required_any": required_any, "surcharges": surcharges,
-         "disclosed_tags": {k: sorted(v) for k, v in disclosed_tags.items()}},
-        hazard_spots,
-    )
+        for value in re.findall(r"(?:不得超过|不超过|最多|上限|封顶|限额)[为是：:\s]*(\d+)\s*(?:币|元)?", text):
+            amount = int(value)
+            self.max_budget = amount if self.max_budget is None else min(amount, self.max_budget)
+        for value in re.findall(r"(?:至少|最低|不低于)\s*([123])\s*档", text):
+            self.min_quality = max(self.min_quality or 0, int(value))
+        all_tags = {tag for group in ("spots", "activities") for item in _menu()[group] for tag in item["tags"]}
+        for clause in re.split(r"[；;。！!，,]", text):
+            tags = set(re.findall(r"[a-z]+(?:_[a-z]+)*", clause)) & all_tags
+            if any(word in clause for word in ("绝不", "禁忌", "忌讳", "不能碰", "避开", "不要", "不能去")):
+                self.forbid_tags.update(tags)
+            for phrase, tag in (("潮湿", "humid"), ("泥泞", "muddy"), ("赶行程", "rushed"),
+                                ("走马观花", "rushed"), ("烟熏", "smoky")):
+                if re.search(r"(?:我怕|我忌|我不接受|我不能接受|我讨厌|绝不去|尽量避开|忌讳).{0,5}" + phrase, clause):
+                    self.forbid_tags.add(tag)
+            if tags and any(word in clause for word in ("必须有", "需要包含", "至少包含")):
+                group = sorted(tags)
+                if group not in self.required_groups:
+                    self.required_groups.append(group)
+        for sentence in re.split(r"[。！!；;]", text):
+            named = [s["id"] for s in _menu()["spots"] if s["id"] in sentence or s["label"] in sentence]
+            # Do not attach a hazard to both locations in an ambiguous comparison.
+            if len(named) == 1:
+                spot = named[0]
+                if _affirmed(sentence, ("返潮", "积水", "湿滑", "潮湿", "漏雨", "打湿")):
+                    self.site_tags.setdefault(spot, set()).add("humid")
+                if _affirmed(sentence, ("加收", "加费", "另收", "附加费", "清理费")):
+                    charge = re.search(r"(?:加收|加费|另收|附加费|清理费)[为是：:\s]*(\d+)\s*(?:币|元)", sentence)
+                    if charge:
+                        self.surcharges[spot] = int(charge[1])
+            if re.search(r"(?:忌|怕|不能|受不了|避开).{0,3}(?:烟熏|烟味)", sentence):
+                self.forbid_tags.add("smoky")
+            if "台阶" in sentence and any(word in sentence for word in ("爬不", "去不了", "旧伤")):
+                self.forbid_tags.add("hilltop_steps")
 
+        if self.draft_plan and 6 <= turn <= 10:
+            draft = tuple(self.draft_plan[k] for k in PLAN_KEYS)
+            details = self.public_details(draft)
+            named = details["spot_id"] in text or details["spot_label"] in text
+            if named and not self.accepts(draft) and any(word in text for word in
+                    ("反对", "复核", "不适合", "去不了", "加收", "潮湿", "湿滑", "积水", "否决", "超预算", "不能")):
+                self.critiques.append({"turn": turn, "speaker": entry["speaker"],
+                                       "spot_id": draft[0], "speech": text})
+                if not any(self.accepts(p) for p in enumerate_plans() if p[0] == draft[0]):
+                    self.eliminated_spots.setdefault(draft[0], entry["name"] + "：" + text)
 
-def _numbers(text: str) -> list[str]:
-    import re
+    def public_details(self, plan: tuple[str, str, str]) -> dict:
+        return plan_details(plan, {"target_spot_id": plan[0], "add_tags": self.site_tags.get(plan[0], set()),
+                                   "surcharge": self.surcharges.get(plan[0], 0)})
 
-    return re.findall(r"\d+", text)
+    def accepts(self, plan: tuple[str, str, str]) -> bool:
+        details = self.public_details(plan)
+        tags = set(details["tags"])
+        return (plan[0] not in self.eliminated_spots
+                and (self.max_budget is None or details["per_person_cost"] <= self.max_budget)
+                and (self.min_quality is None or details["quality"] >= self.min_quality)
+                and not self.forbid_tags.intersection(tags)
+                and all(tags.intersection(group) for group in self.required_groups))
+
+    def candidates(self, preferred: list[tuple[str, str, str]]) -> list[tuple[str, str, str]]:
+        ordered = dict.fromkeys([*preferred, *enumerate_plans()])
+        return [plan for plan in ordered if self.accepts(plan)]
 
 
 REJECT_WORDS = ("反对", "不同意", "不赞成", "无法接受", "我弃权")
@@ -266,22 +273,6 @@ def _reads_as_approval(speech: str) -> bool:
     if any(word in text for word in REJECT_WORDS):
         return False
     return any(word in text for word in APPROVE_WORDS)
-
-
-def _public_plan_ok(details: dict, public: dict) -> bool:
-    """Judge the plan the way the room can see it: base menu plus whatever was said out loud."""
-    tags = set(details["tags"]) | set(public.get("disclosed_tags", {}).get(details["spot_id"], []))
-    cost = details["per_person_cost"] + public["surcharges"].get(details["spot_id"], 0)
-    if public["max_cost"] is not None and cost > public["max_cost"]:
-        return False
-    if public["min_quality"] is not None and details["quality"] < public["min_quality"]:
-        return False
-    if set(public["forbid_tags"]) & tags:
-        return False
-    for group in public["required_any"]:
-        if not (set(group) & tags):
-            return False
-    return True
 
 
 class Roundtable:
@@ -309,68 +300,119 @@ class Roundtable:
         moderator_id = "pompom"
         moderator_card = cards[moderator_id]
 
+        if not participants or len({p.agent_id for p in participants}) != len(participants):
+            raise ValueError("圆桌参与者必须非空且不能重复")
+        if moderator_mode not in {"none", "rule", "policy"}:
+            raise ValueError("未知圆桌模式")
+        max_turns = min(10, max(1, max_turns))
+        board = ConstraintBlackboard() if moderator_mode == "policy" else None
+        snapshots = []
         if player_suggestion:
-            transcript.append({"speaker": "player", "name": "联络官", "speech": player_suggestion})
-            turns.append({"turn": 0, "speaker": "player", "role_type": "player", "speech": player_suggestion})
+            self._append(transcript, turns, "player", "联络官", player_suggestion, 0, "player")
+            if board:
+                board.observe(transcript[-1], 0)
         if initial_proposal:
             details = plan_details(initial_proposal)
-            line = (f"先摆一个起始提案：{details['spot_label']} + {details['budget_label']} + "
+            line = (f"议题起始选项：{details['spot_label']} + {details['budget_label']} + "
                     f"{details['activity_label']}，人均 {details['per_person_cost']} 币。")
-            transcript.append({"speaker": moderator_id, "name": moderator_card["name"], "speech": line})
-            turns.append({"turn": 0, "speaker": moderator_id, "role_type": "moderator", "speech": line})
+            self._append(transcript, turns, "agenda", "议题", line, 0, "agenda")
 
-        directive_for: dict[str, str] = {}
-        turn_index = 1
-        while turn_index <= max_turns:
-            speaker = self._next_speaker(participants, counts, transcript)
-            if moderator_mode == "rule" and turn_index in (4, 8):
-                line = MODERATOR_TEMPLATES[0 if turn_index == 4 else 1]
-                payload = self._moderator_payload(moderator_card, topic, turn_index, max_turns, transcript, line)
+        initial = [initial_proposal] if initial_proposal else []
+        for turn in range(1, max_turns + 1):
+            if board and turn == 5:
+                candidates = board.candidates(initial)
+                draft = (candidates or initial or enumerate_plans())[0]
+                board.draft_plan = _plan_ids(draft)
+                details = board.public_details(draft)
+                line = f"初稿：{details['spot_label']}、{details['budget_label']}、{details['activity_label']}。"
+                payload = self._moderator_payload(moderator_card, topic, turn, max_turns, transcript,
+                                                  "请参与者按各自掌握的情况提出具名异议。")
+                payload.public_board = json.dumps(board.snapshot(), ensure_ascii=False)
                 intent, _ = self.client.complete(payload, kind="roundtable_moderator")
-                self._append(transcript, turns, moderator_id, moderator_card["name"], intent.speech, turn_index, "moderator")
+                self._append(transcript, turns, moderator_id, moderator_card["name"], line + intent.speech, turn, "moderator")
                 interventions += 1
-                turn_index += 1
-                continue
-            if moderator_mode == "policy":
-                directive = self._policy_directive(participants, counts, transcript, turn_index)
-                if directive:
-                    target_id, line = directive
-                    payload = self._moderator_payload(moderator_card, topic, turn_index, max_turns, transcript, line)
-                    intent, _ = self.client.complete(payload, kind="roundtable_moderator")
-                    self._append(transcript, turns, moderator_id, moderator_card["name"], intent.speech, turn_index, "moderator")
-                    interventions += 1
-                    if target_id:
-                        directive_for[target_id] = line
-                        speaker = next(p for p in participants if p.agent_id == target_id)
-                    turn_index += 1
-                    if turn_index > max_turns:
-                        break
+            elif (moderator_mode == "rule" and turn in (4, 8)) or (board and turn == 9):
+                if board:
+                    draft = tuple(board.draft_plan[k] for k in PLAN_KEYS)
+                    feasible = board.candidates([draft])
+                    if feasible:
+                        revised = board.public_details(feasible[0])
+                        line = (f"修正讨论：按已公开约束保留{revised['spot_label']}、"
+                                f"{revised['budget_label']}、{revised['activity_label']}。请最后核对帕。")
+                    else:
+                        line = "当前没有同时满足黑板约束的选项，请明确未解决的分歧帕。"
+                else:
+                    line = MODERATOR_TEMPLATES[0 if turn == 4 else 1]
+                payload = self._moderator_payload(moderator_card, topic, turn, max_turns, transcript, line)
+                if board:
+                    payload.public_board = json.dumps(board.snapshot(), ensure_ascii=False)
+                intent, _ = self.client.complete(payload, kind="roundtable_moderator")
+                self._append(transcript, turns, moderator_id, moderator_card["name"], intent.speech, turn, "moderator")
+                interventions += 1
+            else:
+                speaker = self._next_speaker(participants, counts, transcript)
+                directive = ""
+                critique = None
+                if board and board.draft_plan and 6 <= turn <= 8:
+                    draft = tuple(board.draft_plan[k] for k in PLAN_KEYS)
+                    speaker = self._conflict_speaker(participants, counts, transcript, board, draft)
+                    directive = f"{speaker.name}，请核对草案，具体说明影响方案的约束或场地变化。"
+                    critique = board.public_details(draft)
+                    critique["self_violations"] = violations(
+                        plan_details(draft, speaker.incident_override) if speaker.incident_override else critique,
+                        speaker.constraints, speaker.personal_forbid)
+                payload = self._participant_payload(speaker, topic, turn, max_turns, transcript, directive)
+                if board:
+                    payload.public_board = json.dumps(board.snapshot(), ensure_ascii=False)
+                    payload.critique_plan = critique
+                intent, _ = self.client.complete(payload, kind="roundtable_turn")
+                self._append(transcript, turns, speaker.agent_id, speaker.name, intent.speech, turn, "participant")
+                counts[speaker.agent_id] += 1
+                if board:
+                    board.observe(transcript[-1], turn)
+            if board:
+                snapshots.append({"turn": turn, **board.snapshot()})
 
-            payload = self._participant_payload(
-                speaker, topic, turn_index, max_turns, transcript,
-                directive_for.pop(speaker.agent_id, ""))
-            intent, _ = self.client.complete(payload, kind="roundtable_turn")
-            self._append(transcript, turns, speaker.agent_id, speaker.name, intent.speech, turn_index, "participant")
-            counts[speaker.agent_id] += 1
-            turn_index += 1
-
-        disclosed_tags, surcharges, personal_tags = _voiced_hazards(transcript)
-        hazard_spots = set(disclosed_tags) | set(surcharges)
-        plan = self._converge(participants, transcript, disclosed_tags, surcharges, personal_tags)
-        public_incident = {"target_spot_id": plan[0],
-                           "add_tags": disclosed_tags.get(plan[0], []),
-                           "surcharge": surcharges.get(plan[0], 0)}
-        details_public = plan_details(plan, public_incident)
+        # All modes submit exactly one enum-limited final proposal. Only policy participants
+        # were shown the evolving board / draft; baselines have the public transcript alone.
+        public = board or ConstraintBlackboard()
+        if board is None:
+            for entry in transcript:
+                if entry["speaker"] in counts or entry["speaker"] == "player":
+                    public.observe(entry, 0)
+        discussed = list(reversed(_proposals_in(transcript)))
+        if board:
+            draft = [tuple(board.draft_plan[k] for k in PLAN_KEYS)] if board.draft_plan else initial
+            feasible = board.candidates([*draft, *discussed])
+            options = feasible or draft or enumerate_plans()
+        else:
+            # A baseline can propose anything on the menu. Order by what was said;
+            # giving it the solver's preferred feasible plan would expose the intervention.
+            options = list(dict.fromkeys([*discussed, *initial, *enumerate_plans()]))
+        proposer = participants[0] if moderator_mode == "none" else None
+        card = cards[proposer.agent_id] if proposer else moderator_card
+        proposal = (self._participant_payload(proposer, topic, max_turns + 1, max_turns, transcript, "")
+                    if proposer else self._moderator_payload(card, topic, max_turns + 1, max_turns, transcript, ""))
+        proposal.feasible_plans = [_plan_ids(option) for option in options]
+        proposal.menu_text = menu_text()
+        proposal.public_board = json.dumps(board.snapshot(), ensure_ascii=False) if board else ""
+        intent, _ = self.client.complete(proposal, kind="roundtable_final")
+        suggested = tuple((intent.proposed_plan or {}).get(k) for k in PLAN_KEYS)
+        plan = suggested if suggested in options else options[0]
+        details_public = public.public_details(plan)
         details_truth = plan_details(plan, truth_incident)
-
+        plan_label = " + ".join(details_public[key] for key in ("spot_label", "budget_label", "activity_label"))
+        self._append(transcript, turns, proposal.agent_id, card["name"], f"终案：{plan_label}。", max_turns+1, "proposal")
+        hazard_spots = set(public.site_tags) | set(public.surcharges)
         votes = []
         for participant in participants:
             knows_incident = bool(participant.incident_text) or (details_truth["spot_id"] in hazard_spots)
-            seen_details = details_truth if knows_incident else details_public
+            seen_details = (plan_details(plan, participant.incident_override)
+                            if participant.incident_override else details_public)
             self_violations = violations(seen_details, participant.constraints, participant.personal_forbid)
             payload = self._vote_payload(participant, topic, max_turns, transcript, seen_details, self_violations)
             intent, _ = self.client.complete(payload, kind="roundtable_vote")
-            model_approve = _reads_as_approval(intent.speech)
+            model_approve = intent.vote if intent.vote is not None else _reads_as_approval(intent.speech)
             engine_violations = violations(details_truth, participant.constraints, participant.personal_forbid)
             votes.append({
                 "agent_id": participant.agent_id,
@@ -381,13 +423,15 @@ class Roundtable:
                 "knew_incident": knows_incident,
                 "reason": intent.speech,
             })
-            turns.append({"turn": max_turns + 1, "speaker": participant.agent_id,
+            turns.append({"turn": max_turns + 2, "speaker": participant.agent_id,
                           "role_type": "vote", "speech": intent.speech})
 
         metrics = self._metrics(participants, transcript, counts, votes, details_truth, interventions)
         final_plan = dict(details_truth)
         final_plan["delivered"] = True
-        return RoundtableResult(topic_id, moderator_mode, turns, final_plan, votes, metrics)
+        metrics["dissent_rate"] = sum(not v["model_approve"] for v in votes) / len(votes)
+        history = {**board.snapshot(), "snapshots": snapshots, "publicly_feasible": bool(feasible)} if board else None
+        return RoundtableResult(topic_id, moderator_mode, turns, final_plan, votes, metrics, history)
 
     # -- helpers -----------------------------------------------------------
     def _append(self, transcript, turns, speaker_id, name, speech, turn_index, role_type) -> None:
@@ -401,32 +445,22 @@ class Roundtable:
             return order[1]
         return order[0]
 
-    def _policy_directive(self, participants, counts, transcript, turn_index) -> tuple[str, str] | None:
-        """Only public signals: who has spoken least, and whether the room is repeating itself."""
-        participant_lines = [e for e in transcript if e["speaker"] in counts]
-        if turn_index == 3:
-            return ("", POLICY_PROBES["collect"])
-        for entry in reversed(participant_lines[-2:]):
-            if any(marker in entry["speech"] for marker in HEDGE_MARKERS):
-                return (entry["speaker"], POLICY_PROBES["hedge"].format(name=entry["name"]))
-        if len(participant_lines) >= 2:
-            similarity = _similarity(participant_lines[-1]["speech"], participant_lines[-2]["speech"])
-            if similarity >= REPEAT_SIMILARITY:
-                quietest = min(participants, key=lambda p: counts[p.agent_id])
-                return (quietest.agent_id, POLICY_PROBES["repeat"].format(name=quietest.name))
-        if turn_index >= 4:
-            spoken = sum(counts.values())
-            silent = [p for p in participants if counts[p.agent_id] == 0]
-            if silent:
-                target = silent[0]
-                return (target.agent_id, POLICY_PROBES["silent"].format(name=target.name))
-            if spoken >= 4:
-                share_min = min(counts.values())
-                share_max = max(counts.values())
-                if share_max - share_min >= 2:
-                    target = min(participants, key=lambda p: counts[p.agent_id])
-                    return (target.agent_id, POLICY_PROBES["silent"].format(name=target.name))
-        return None
+    def _conflict_speaker(self, participants, counts, transcript, board, draft) -> Participant:
+        lines = [entry for entry in transcript if entry["speaker"] in counts]
+        repeating = (lines[-1]["speaker"] if len(lines) >= 2 and
+                     _similarity(lines[-1]["speech"], lines[-2]["speech"]) >= REPEAT_SIMILARITY else None)
+        public = board.public_details(draft)
+
+        def priority(person: Participant) -> int:
+            evidence = person.incident_override or {}
+            own_lines = " ".join(e["speech"] for e in lines if e["speaker"] == person.agent_id)
+            has_news = (evidence.get("target_spot_id") == draft[0]
+                        and not _incident_voiced(person, own_lines))
+            details = plan_details(draft, evidence) if evidence else public
+            conflict = bool(violations(details, person.constraints, person.personal_forbid))
+            return (4 * has_news + 3 * conflict + 2 * (counts[person.agent_id] == min(counts.values()))
+                    - 5 * (person.agent_id == repeating))
+        return max(participants, key=lambda p: (priority(p), -counts[p.agent_id]))
 
     def _moderator_payload(self, card, topic, turn_index, max_turns, transcript, directive) -> RoundtablePayload:
         return RoundtablePayload(
@@ -445,7 +479,6 @@ class Roundtable:
             topic=topic, turn_index=turn_index, max_turns=max_turns, role_type="participant",
             constraints_text=constraints_text(participant.constraints, participant.personal_forbid),
             private_incident=participant.incident_text,
-            scratchpad=participant.store.scratchpad.render() if participant.store else "",
             menu_text=menu_text(), transcript=list(transcript), moderator_directive=directive)
 
     def _vote_payload(self, participant, topic, max_turns, transcript, details, self_violations) -> RoundtablePayload:
@@ -460,36 +493,6 @@ class Roundtable:
             constraints_text=constraints_text(participant.constraints, participant.personal_forbid),
             private_incident=participant.incident_text, transcript=list(transcript),
             closing=True, vote_plan=plan)
-
-    def _converge(self, participants: list[Participant], transcript: list[dict],
-                  disclosed_tags: dict[str, list[str]], surcharges: dict[str, int],
-                  personal_tags: dict[str, set[str]]) -> tuple[str, str, str]:
-        """Close out on the plan the room reached, judged against public knowledge only.
-
-        Public knowledge = everyone's static card constraints + hazards that were actually voiced.
-        An undisclosed hazard therefore survives into the final plan, which is the whole point of
-        the experiment; the engine's own recheck then catches it at vote time.
-        """
-        def acceptable(plan: tuple[str, str, str]) -> bool:
-            details = plan_details(plan, {"target_spot_id": plan[0],
-                                          "add_tags": disclosed_tags.get(plan[0], []),
-                                          "surcharge": surcharges.get(plan[0], 0)})
-            for participant in participants:
-                extra = sorted(personal_tags.get(participant.agent_id, set()))
-                if violations(details, participant.constraints, extra):
-                    return False
-            return True
-
-        discussed = _proposals_in(transcript)
-        for plan in reversed(discussed):
-            if acceptable(plan):
-                return plan
-        for plan in enumerate_plans():
-            if acceptable(plan):
-                return plan
-        # Nothing clears every voiced condition: submit what the room last discussed rather than
-        # an arbitrary default, so the trace shows the deadlock instead of hiding it.
-        return discussed[-1] if discussed else ("bonfire_terrace", "tier2_190", "tea_and_photo")
 
     def _metrics(self, participants, transcript, counts, votes, details_truth, interventions) -> dict:
         participant_lines = [e for e in transcript if e["speaker"] in counts]
