@@ -414,12 +414,15 @@ def _spoken_turns(payload: RoundtablePayload) -> int:
 def generate_roundtable_intent(payload: RoundtablePayload) -> Intent:
     style = _pick_style(payload, payload.turn_index)
     style = f"{style} " if style else ""
+    if payload.feasible_plans is not None:
+        plan = payload.feasible_plans[0]
+        return Intent(speech="按大家说出的条件提交终案。", proposed_plan=plan)
     if payload.closing and payload.vote_plan:
         plan = payload.vote_plan
         violated = plan.get("self_violations") or []
         if violated:
-            return Intent(speech=f"反对。{style}这个安排和我的条件冲突：{'；'.join(violated)}。", emotion="disdain")
-        return Intent(speech=f"赞成。{style}{plan['spot_label']}这个安排我没有意见。", emotion="happy")
+            return Intent(vote=False, speech=f"反对。{style}这个安排和我的条件冲突：{'；'.join(violated)}。", emotion="disdain")
+        return Intent(vote=True, speech=f"赞成。{style}{plan['spot_label']}这个安排我没有意见。", emotion="happy")
 
     if payload.role_type == "moderator":
         return Intent(speech=f"{style}{payload.moderator_directive}", emotion="neutral")
@@ -430,6 +433,9 @@ def generate_roundtable_intent(payload: RoundtablePayload) -> Intent:
         directed or (payload.agent_id in TALKATIVE and said >= 1) or said >= 3
     )
     own_terms = f"我的条件摆在这儿：{payload.constraints_text or '随大家的意思'}。"
+    if payload.critique_plan and (may_disclose or payload.critique_plan.get("self_violations")):
+        detail = payload.private_incident or "；".join(payload.critique_plan["self_violations"])
+        return Intent(speech=f"{payload.critique_plan['spot_label']}这版草案需要复核。{detail}", emotion="thinking")
     if may_disclose:
         prefix = own_terms + " 另外，" if said == 0 else ""
         return Intent(speech=f"{style}{prefix}有件事得说清楚：{payload.private_incident}", emotion="thinking")

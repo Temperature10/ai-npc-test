@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -24,8 +25,11 @@ from . import world_data
 DIST_DIR = ROOT / "frontend-3d" / "dist"
 
 
-class ChatRequest(BaseModel):
+class ChatTarget(BaseModel):
     target_agent_id: str
+
+
+class ChatRequest(ChatTarget):
     player_message: str
     offered_item_id: str | None = None
     offer_mode: str = "show"
@@ -79,6 +83,8 @@ def create_app(slot: str | None = None, seed: int = 42, autosave_every: int = 15
 
     @asynccontextmanager
     async def lifespan(instance: FastAPI):
+        if not config.is_mock:
+            world.encounter_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="npc-encounter")
         instance.state.task = asyncio.create_task(_tick_loop(instance, autosave_every))
         try:
             yield
@@ -86,6 +92,9 @@ def create_app(slot: str | None = None, seed: int = 42, autosave_every: int = 15
             instance.state.task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await instance.state.task
+            if world.encounter_executor:
+                await asyncio.to_thread(world.encounter_executor.shutdown, wait=True, cancel_futures=True)
+                world.encounter_executor = None
             if store.persistent:
                 store.save(world.to_dict())
             store.close()
@@ -179,6 +188,16 @@ def create_app(slot: str | None = None, seed: int = 42, autosave_every: int = 15
         world.time_speed = max(0.0, min(20.0, payload.speed))
         return {"speed": world.time_speed}
 
+    @app.post("/api/chat/begin")
+    async def post_chat_begin(payload: ChatTarget) -> dict:
+        async with app.state.lock:
+            result = world.begin_chat(payload.target_agent_id)
+        if result.get("error") == "too_far":
+            raise HTTPException(status_code=409, detail=result)
+        if "error" in result:
+            raise HTTPException(status_code=404, detail=result)
+        return result
+
     @app.post("/api/chat")
     async def post_chat(payload: ChatRequest) -> dict:
         async with app.state.lock:
@@ -192,7 +211,7 @@ def create_app(slot: str | None = None, seed: int = 42, autosave_every: int = 15
         return result
 
     @app.post("/api/chat/end")
-    async def post_chat_end(payload: ChatRequest | None = None) -> dict:
+    async def post_chat_end(payload: ChatTarget | None = None) -> dict:
         async with app.state.lock:
             return world.end_chat(payload.target_agent_id if payload else None)
 
@@ -220,11 +239,14 @@ def create_app(slot: str | None = None, seed: int = 42, autosave_every: int = 15
     @app.post("/api/roundtable/run")
     async def post_roundtable(payload: RoundtableRequest) -> dict:
         async with app.state.lock:
-            return await asyncio.get_running_loop().run_in_executor(
+            result = await asyncio.get_running_loop().run_in_executor(
                 None,
                 lambda: world.run_roundtable(payload.topic_id, moderator_mode=payload.moderator_mode,
                                              participants=payload.participants, request_id=payload.request_id),
             )
+        if result.get("error"):
+            raise HTTPException(status_code=result["status_code"], detail=result)
+        return result
 
     @app.post("/api/roundtable/end")
     async def post_roundtable_end() -> dict:

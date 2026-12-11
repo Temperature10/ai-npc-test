@@ -153,6 +153,19 @@ def score_a_c1(episode: dict) -> dict:
 def score_b(episode: dict) -> dict:
     metrics = episode["metrics"]
     votes = episode["votes"]
+    board = episode.get("blackboard_history") or {}
+    draft = board.get("draft_plan")
+    repaired = None
+    if draft and "feasible_plans" in episode:
+        keys = ("spot_id", "budget_tier", "activity_id")
+        feasible = {tuple(plan) for plan in episode["feasible_plans"]}
+        if tuple(draft[key] for key in keys) not in feasible:
+            final = tuple(episode["final_plan"][key] for key in keys)
+            named_objection = any(
+                entry.get("spot_id") == draft["spot_id"] and entry.get("speaker") in episode["participants"]
+                for entry in board.get("critiques", [])
+            )
+            repaired = int(named_objection and final in feasible)
     return {
         "scenario_id": episode["scenario_id"],
         "subset": episode.get("subset"),
@@ -172,6 +185,9 @@ def score_b(episode: dict) -> dict:
         "speaker_entropy": metrics.get("participation_entropy", 0.0),
         "adjacent_repeat_rate": metrics.get("adjacent_repeat_rate", 0.0),
         "moderator_interventions": metrics.get("moderator_interventions", 0),
+        "model_calls": episode.get("model_calls"),
+        "dissent": sum(not vote["model_approve"] for vote in votes) / len(votes) if votes else None,
+        "critique_repaired": repaired,
         "model_approve_count": sum(1 for v in votes if v["model_approve"]),
         "engine_approve_count": sum(1 for v in votes if v["approve"]),
         "estimated_usd": episode.get("estimated_usd", 0.0),

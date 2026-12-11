@@ -87,3 +87,43 @@ def test_keyword_free_spatial_question_still_produces_point_at():
     assert reply["action"] == "point_at", reply
     assert reply["target"] == "shop"
     assert reply["inspector_debug"]["blocked_action"] is None
+
+
+def test_paid_turns_reserve_budget_without_blocking_player_preemption(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    import pytest
+    from backend.budget import BudgetExceeded
+    from backend.config import LLMConfig
+    from backend.llm_client import LLMClient, estimate_tokens
+    from backend.prompts import PromptPayload
+
+    client = LLMClient(LLMConfig(provider="offline-test-double", input_usd_per_million=1,
+                                 output_usd_per_million=1, max_tokens=320))
+    prompt = PromptPayload("herta", "大黑塔", "简洁")
+    tokens = sum(estimate_tokens(m["content"]) for m in prompt.render_messages())
+    projection = client.ledger.estimate(tokens, client.config.max_tokens)
+    entered, release = Event(), Event()
+
+    def fake_http(_):
+        if not entered.is_set():
+            entered.set()
+            assert release.wait(4)
+        return '{"speech":"你好","action":"none"}', {"prompt_tokens": 6, "completion_tokens": 2}
+
+    monkeypatch.setattr(client, "_call_remote", fake_http)
+    client.ledger.max_usd = projection * 1.5
+    with ThreadPoolExecutor(2) as pool:
+        pending = pool.submit(client.complete, prompt, kind="encounter")
+        try:
+            assert entered.wait(2)
+            with pytest.raises(BudgetExceeded):
+                pool.submit(client.complete, prompt).result(timeout=2)
+            client.ledger.max_usd = projection * 2.1
+            assert pool.submit(client.complete, prompt).result(timeout=2)[0].speech == "你好"
+        finally:
+            release.set()
+        assert pending.result(timeout=2)[0].speech == "你好"
+    assert client.ledger.external_calls == 2
+    assert client._reserved_usd == 0

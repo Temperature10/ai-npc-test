@@ -116,3 +116,36 @@ def test_cross_day_followup_only_fires_on_a_later_day():
     assert store.cross_day_followup(5) == "我能不能按时喝到合适的茶"
     store.clear_followup()
     assert store.cross_day_followup(5) == ""
+
+
+def test_reinforcement_counts_distinct_dialogue_turns():
+    store = make_store()
+    item = store.add("收到一枚虚数怀表", "WITNESS", 0, "Day 1", strength=2)
+    store.retrieve("怀表", 10)
+    store.retrieve("怀表", 12)
+    assert item.strength == 2.5 and item.last_reinforced_tick == 10
+    store.remember_exchange("怀表？", "收到了。")
+    store.retrieve("怀表", 14)
+    assert item.strength == 3 and item.last_reinforced_tick == 14
+
+
+def test_empty_witness_list_is_not_an_all_access_grant():
+    store = make_store()
+    memo = store.add("未授予任何角色的记忆", "WITNESS", 0, "Day 1", seen_by=[])
+    assert store.retrieve("记忆", 1).memories == []
+    assert store.visible("player")[1][0]["id"] == memo.mem_id
+    legacy = store.to_dict()
+    del legacy["items"][0]["seen_by"]
+    store.load_dict(legacy)
+    assert store.items[0].seen_by == [store.agent_id]
+
+
+def test_blocked_memories_explain_the_rejection_without_exposing_the_secret():
+    store = make_store()
+    store.add("内部经费批号904", "WITNESS", 0, "Day 1", seen_by=["zhongli"])
+    store.add("异界档案905", "LORE", 0, "Day 1", world_tag="Teyvat")
+    store.add("保密约定906", "PLAYER_CHAT", 0, "Day 1", private_with_player=True)
+    result = store.retrieve("经费档案约定", 5, listener="hutao", include_lore=True)
+    assert not result.memories
+    assert {b["reason"] for b in result.blocked} == {"not_in_seen_by", "cross_world_tag", "private_with_player"}
+    assert all(code not in str(result.blocked) for code in ("904", "905", "906"))

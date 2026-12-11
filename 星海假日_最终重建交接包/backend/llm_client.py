@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import time
+from threading import Lock
 
 from .budget import BudgetLedger
 from .config import LLMConfig, load_llm_config
@@ -27,6 +28,8 @@ class LLMClient:
         )
         self.condition = ""
         self._client = None
+        self._accounting_lock = Lock()
+        self._reserved_usd = 0.0
         self.last_error = ""
 
     @property
@@ -39,6 +42,7 @@ class LLMClient:
         messages = payload.render_messages()
         prompt_tokens = sum(estimate_tokens(m["content"]) for m in messages)
         degraded = False
+        reserved = 0.0
 
         if self.config.is_mock:
             intent = (
@@ -48,31 +52,40 @@ class LLMClient:
             completion_tokens = estimate_tokens(json.dumps(intent.to_dict(), ensure_ascii=False))
             external = False
         else:
-            projected = self.ledger.estimate(prompt_tokens, self.config.max_tokens)
-            self.ledger.check_before(projected)
+            token_cap = self.config.max_tokens
+            if self.config.is_reasoning_model:
+                token_cap = self.config.request_body(messages)["max_completion_tokens"]
+            reserved = self.ledger.estimate(prompt_tokens, token_cap)
+            with self._accounting_lock:
+                self.ledger.check_before(self._reserved_usd + reserved)
+                self._reserved_usd += reserved
             try:
-                content, usage = self._call_remote(messages)
-                intent = parse_intent(content)
-                prompt_tokens = usage.get("prompt_tokens", prompt_tokens)
-                completion_tokens = usage.get("completion_tokens", estimate_tokens(content))
+                try:
+                    content, usage = self._call_remote(messages)
+                    intent = parse_intent(content)
+                    prompt_tokens = usage.get("prompt_tokens", prompt_tokens)
+                    completion_tokens = usage.get("completion_tokens", estimate_tokens(content))
+                except Exception as exc:  # graceful degradation, never crash the world (L08)
+                    self.last_error = f"{type(exc).__name__}: {exc}"
+                    intent = self._fallback_intent(payload)
+                    completion_tokens = estimate_tokens(intent.speech)
+                    degraded = True
                 external = True
-            except Exception as exc:  # graceful degradation, never crash the world (L08)
-                self.last_error = f"{type(exc).__name__}: {exc}"
-                intent = self._fallback_intent(payload)
-                completion_tokens = estimate_tokens(intent.speech)
-                external = True
-                degraded = True
+            except BaseException:
+                with self._accounting_lock:
+                    self._reserved_usd -= reserved
+                raise
 
         latency_ms = (time.perf_counter() - started) * 1000
-        record = self.ledger.record(
-            kind=kind,
-            agent_id=payload.agent_id,
-            prompt_tokens=prompt_tokens,
-            completion_tokens=completion_tokens,
-            latency_ms=latency_ms,
-            external=external,
-            condition=self.condition,
-        )
+        # Only the budget check and settlement are serialized. Player chat can send its
+        # own request while the preempted street conversation is still in flight.
+        with self._accounting_lock:
+            self._reserved_usd -= reserved
+            record = self.ledger.record(
+                kind=kind, agent_id=payload.agent_id, prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens, latency_ms=latency_ms, external=external,
+                condition=self.condition,
+            )
         usage_info = {
             "prompt_tokens": record.prompt_tokens,
             "completion_tokens": record.completion_tokens,
@@ -86,14 +99,15 @@ class LLMClient:
 
     # -- remote ------------------------------------------------------------
     def _ensure_client(self):
-        if self._client is None:
-            import httpx
+        with self._accounting_lock:
+            if self._client is None:
+                import httpx
 
-            self._client = httpx.Client(
-                base_url=self.config.base_url,
-                timeout=self.config.timeout_seconds,
-                headers={"Authorization": f"Bearer {self.config.api_key}", "Content-Type": "application/json"},
-            )
+                self._client = httpx.Client(
+                    base_url=self.config.base_url,
+                    timeout=self.config.timeout_seconds,
+                    headers={"Authorization": f"Bearer {self.config.api_key}", "Content-Type": "application/json"},
+                )
         return self._client
 
     def _call_remote(self, messages: list[dict]) -> tuple[str, dict]:

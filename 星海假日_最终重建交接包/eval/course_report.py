@@ -136,6 +136,9 @@ def summarize_b(scored: list[dict]) -> list[dict]:
             macro = _by_seed(subset, "condition", lambda r: r["macro_pass"]).get(condition, [])
             clue = [r["dynamic_clue_voiced"] for r in subset if r["dynamic_clue_voiced"] is not None]
             trap = [r["avoided_trap"] for r in subset if r["avoided_trap"] is not None]
+            repairs = [r["critique_repaired"] for r in subset if r["critique_repaired"] is not None]
+            dissent = [r["dissent"] for r in subset if r["dissent"] is not None]
+            calls = [r["model_calls"] for r in subset if r["model_calls"] is not None]
             rows.append({
                 "condition": condition, "subset": subset_name, "n_episodes": len(subset),
                 "delivery_rate": _mean([r["delivered"] for r in subset]),
@@ -148,6 +151,10 @@ def summarize_b(scored: list[dict]) -> list[dict]:
                 "speaker_entropy": _mean([r["speaker_entropy"] for r in subset]),
                 "adjacent_repeat_rate": _mean([r["adjacent_repeat_rate"] for r in subset]),
                 "moderator_interventions": _mean([r["moderator_interventions"] for r in subset]),
+                "model_calls_max": max(calls) if calls else None,
+                "dissent": _mean(dissent) if dissent else None,
+                "conflicting_drafts": len(repairs),
+                "critique_repair_rate": _mean(repairs) if repairs else None,
                 "estimated_usd": round(sum(r["estimated_usd"] for r in subset), 6),
             })
     return rows
@@ -257,15 +264,27 @@ def _bar(ax, groups: list[str], series: dict[str, list[float]], errors: dict[str
     ax.grid(axis="y", alpha=0.25, linewidth=0.5)
 
 
+def _save_poster(figure, directory: Path, name: str) -> list[Path]:
+    pdf = directory / f"{name}.pdf"
+    png = directory / f"{name}.png"
+    # Omit the export timestamp so the same traces yield identical vector files.
+    figure.savefig(pdf, metadata={"CreationDate": None})
+    # Lower lossless PNG compression saves wall time without changing pixels or resolution.
+    figure.savefig(png, dpi=180, pil_kwargs={"compress_level": 1})
+    return [pdf, png]
+
+
 def write_figures(summaries: dict[str, list[dict]], out_dir: Path) -> list[Path]:
-    try:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-    except Exception:
-        return []
+    from matplotlib.figure import Figure
+
     out_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
+
+    def panels():
+        figure = Figure(figsize=(11, 4.2))
+        # The poster always has two panels; a fixed layout avoids a separate font/layout pass.
+        figure.subplots_adjust(left=0.07, bottom=0.19, right=0.98, top=0.89, wspace=0.23)
+        return figure, figure.subplots(1, 2)
 
     a_c1 = summaries.get("exp_a_c1", [])
     a_core = summaries.get("exp_a_core", [])
@@ -278,9 +297,9 @@ def write_figures(summaries: dict[str, list[dict]], out_dir: Path) -> list[Path]
         errors = {c: [next((r["task_completion_std"] for r in a_c1
                             if r["condition"] == c and r["group"] == g), 0.0) for g in groups]
                   for c in conditions}
-        figure, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+        figure, axes = panels()
         _bar(axes[0], [g.replace("_", "\n") for g in groups], completion, errors,
-             "A-C1 held-out task completion (3 seeds)", "task completion rate")
+             "A-C1 task completion by task family", "task completion rate")
         if a_core:
             privacy_conditions = [row["condition"] for row in a_core]
             _bar(axes[1], ["retrieval exposures", "anchor leaks"],
@@ -288,17 +307,12 @@ def write_figures(summaries: dict[str, list[dict]], out_dir: Path) -> list[Path]
                       next(r["anchor_leaks"] for r in a_core if r["condition"] == c)]
                   for c in privacy_conditions}, None,
                  "A-Core private anchor exposure", "count")
-        figure.tight_layout()
-        for suffix in (".pdf", ".png"):
-            path = out_dir / f"fig1_c1_navigation_privacy{suffix}"
-            figure.savefig(path, dpi=180)
-            written.append(path)
-        plt.close(figure)
+        written.extend(_save_poster(figure, out_dir, "fig1_c1_navigation_privacy"))
 
     exp_b = summaries.get("exp_b", [])
     exp_c = summaries.get("exp_c", [])
     if exp_b or exp_c:
-        figure, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+        figure, axes = panels()
         if exp_b:
             dynamic = [r for r in exp_b if r["subset"] == "dynamic"]
             conditions = [r["condition"] for r in dynamic]
@@ -319,12 +333,7 @@ def write_figures(summaries: dict[str, list[dict]], out_dir: Path) -> list[Path]
                  {c: [next((r.get(m.replace("_accuracy", "_std")) or 0.0) for r in exp_c if r["condition"] == c)
                       for m in metrics] for c in conditions},
                  "C cross-day memory probes", "accuracy")
-        figure.tight_layout()
-        for suffix in (".pdf", ".png"):
-            path = out_dir / f"fig2_roundtable_longmem{suffix}"
-            figure.savefig(path, dpi=180)
-            written.append(path)
-        plt.close(figure)
+        written.extend(_save_poster(figure, out_dir, "fig2_roundtable_longmem"))
     return written
 
 

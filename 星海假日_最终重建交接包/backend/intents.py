@@ -20,8 +20,13 @@ class Intent:
     scratchpad_patch: dict = field(default_factory=dict)
     starbook_text: str = ""
 
+    vote: bool | None = None
+    proposed_plan: dict | None = None
+
     def to_dict(self) -> dict:
         return {
+            **({"approve": self.vote} if self.vote is not None else {}),
+            **({"final_plan": self.proposed_plan} if self.proposed_plan else {}),
             "speech": self.speech,
             "emotion": self.emotion,
             "action": self.action,
@@ -56,6 +61,8 @@ def parse_intent(raw: str | dict) -> Intent:
         if isinstance(patch_raw, dict) else {}
     return Intent(
         speech=str(payload.get("speech", "")).strip(),
+        vote=payload["approve"] if isinstance(payload.get("approve"), bool) else None,
+        proposed_plan=payload["final_plan"] if isinstance(payload.get("final_plan"), dict) else None,
         emotion=emotion if emotion in EMOTIONS else "neutral",
         action=action if action in ACTIONS else "none",
         target=str(payload.get("target", "") or "").strip(),

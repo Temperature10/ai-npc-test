@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 import random
+from concurrent.futures import Executor, Future
 from dataclasses import dataclass, field
 
 from .agent_brain import AgentBrain, ChatContext, ChatResult
@@ -19,7 +20,6 @@ from .config import (
     FOLLOW_LEASE_TICKS,
     INTERACT_RANGE,
     ITEM_LABELS,
-    MAX_CONCURRENT_NPC_CHATS,
     MINUTES_PER_TICK,
     NPC_SPEED,
     REST_ENERGY_THRESHOLD,
@@ -32,7 +32,8 @@ from .config import (
 )
 from .geometry import distance, heading_to, load_map
 from .llm_client import LLMClient
-from .memory_store import MemoryStore
+from .budget import BudgetExceeded
+from .memory_store import PUBLIC, MemoryItem, MemoryStore
 from .navigation import path_world
 from .prompts import PromptPayload
 from .quests import QuestDirector
@@ -84,6 +85,18 @@ class Agent:
 
 
 @dataclass
+class Encounter:
+    speaker: Agent
+    listener: Agent
+    topic: MemoryItem | None
+    epochs: tuple[int, int]
+    bubble_from: int
+    line: str = ""
+    reply_from: int = 0
+    finish_at: int = 0
+
+
+@dataclass
 class Player:
     x: float
     z: float
@@ -132,7 +145,10 @@ class WorldEngine:
         self.starbook: list[dict] = []
         self.live_dispatches: list[dict] = []
         self.unlocked_clues: list[str] = []
-        self.encounter_active = 0
+        self.encounter: Encounter | None = None
+        self.encounter_executor: Executor | None = None
+        self.encounter_generation: Future | None = None
+        self.gossip_told: set[tuple[str, str, str]] = set()
         self.encounter_log: list[dict] = []
         self.request_receipts: dict[str, dict] = {}
         self.roundtable_result = None
@@ -180,21 +196,19 @@ class WorldEngine:
             for text in persona.get("day0_seeds", []):
                 store.add(text, "SEED", 0, stamp, seen_by=[agent_id])
             for index, text in enumerate(persona.get("lore_memories", [])):
-                public = True
-                for entry in persona.get("lore_index", {}).values():
-                    if entry.get("source") and text[:6] in text and entry.get("public") is False:
-                        public = public
                 store.add(text, "LORE", 0, stamp, world_tag=card["world_tag"], seen_by=[agent_id],
                           strength=2.0, topic_tags=[f"lore{index}"])
         # Q1 ground truth: Nicole picked the watch up in front of Zhongli this morning.
         watch_line_witness = (
             f"今天上午我在{self.map.landmark_label('workshop')}附近，"
             f"亲眼看见妮可拾起一枚虚数怀表，随后往{self.map.landmark_label('shop')}方向去了。")
-        self.memories["zhongli"].add(watch_line_witness, "WITNESS", 0, stamp, seen_by=["zhongli"], strength=2.5)
+        self.memories["zhongli"].add(watch_line_witness, "WITNESS", 0, stamp, seen_by=["zhongli"], strength=2.5,
+                                    event_id="watch-picked-up", event_day=self.day, event_location="workshop")
         self.memories["nicole"].add(
             f"今天上午我在{self.map.landmark_label('workshop')}门口捡到一枚虚数怀表，"
             f"先收在{self.map.landmark_label('shop')}的柜台里等失主。",
-            "WITNESS", 0, stamp, seen_by=["nicole"], strength=2.5)
+            "WITNESS", 0, stamp, seen_by=["nicole"], strength=2.5,
+            event_id="watch-picked-up", event_day=self.day, event_location="workshop")
         self.memories["herta"].add(
             f"我的虚数测绘怀表今早遗失在{self.map.landmark_label('workshop')}门口。",
             "SEED", 0, stamp, seen_by=["herta"], strength=2.0)
@@ -202,10 +216,19 @@ class WorldEngine:
         self.memories["zhongli"].add(
             f"{self.map.landmark_label('fountain')}的石砖取自古海蚀层，青灰星砂的纹路能看出当年水势。",
             "WITNESS", 0, stamp, seen_by=["zhongli"], strength=2.0, topic_tags=["geology"])
+        self._seed_town_incidents()
         self.starbook.append({
             "id": "sb_open", "author": "pompom", "author_name": "帕姆", "time": self.clock_label(),
             "location": "agency", "location_label": self.map.landmark_label("agency"),
             "text": "海风正好，今日的委托已经挂上公告栏啦！"})
+
+    def _seed_town_incidents(self) -> None:
+        for incident in world_data.town_incidents():
+            for actor in incident["witness_agents"]:
+                self.memories[actor].add(
+                    incident["memory_text"], "WITNESS", self.tick, self.game_time_label(),
+                    seen_by=[actor], event_id=incident["incident_id"], event_day=self.day,
+                    event_location=incident["menu_override"]["target_spot_id"])
 
     # ------------------------------------------------------------------ time
     @property
@@ -241,6 +264,7 @@ class WorldEngine:
                 self.minute -= 1440
                 self.day += 1
                 self._on_new_day()
+        self._advance_encounter()
         for agent in self.agents.values():
             self._update_agent(agent)
         self._update_player()
@@ -251,6 +275,7 @@ class WorldEngine:
         self.quests.on_tick()
 
     def _on_new_day(self) -> None:
+        self._seed_town_incidents()
         self.log_event(f"Day {self.day} 的海风吹起来了。")
         for store in self.memories.values():
             store.scratchpad.pending_followup = bool(store.scratchpad.open_loop)
@@ -272,6 +297,9 @@ class WorldEngine:
             agent.state = "TALKING"
             agent.anim = "talk"
             agent.path = []
+            return
+        if self.encounter and agent.id in (self.encounter.speaker.id, self.encounter.listener.id):
+            agent.anim = "talk" if agent.bubble_text else "idle"
             return
         if agent.following and self.tick < agent.follow_until:
             self._walk_towards(agent, self.player.pos, stop_at=2.0)
@@ -423,11 +451,11 @@ class WorldEngine:
 
     # -------------------------------------------------------------- encounters
     def _maybe_encounter(self) -> None:
-        if self.encounter_active >= MAX_CONCURRENT_NPC_CHATS:
+        if self.encounter or self.encounter_generation:
             return
         candidates = [
             a for a in self.agents.values()
-            if a.id != "bangboo" and not a.talking_to_player and a.state in {"IDLE", "WALKING"} and not a.bubble_queue
+            if a.id != "bangboo" and not a.talking_to_player and a.state in {"IDLE", "WALKING"} and not a.bubble_text and not a.bubble_queue
         ]
         self.rng.shuffle(candidates)
         for i, first in enumerate(candidates):
@@ -439,104 +467,159 @@ class WorldEngine:
                 self._run_encounter(first, second)
                 return
 
-    NEWS_CUES = ("改", "移至", "推迟", "返潮", "加收", "拾起", "捡到", "遗失", "临时")
+    def _active_news(self, item: MemoryItem) -> bool:
+        if not item.event_id or item.event_day != self.day:
+            return False
+        return item.event_id != "watch-picked-up" or "imaginary_watch" in self.agents["nicole"].inventory
 
-    def _topic_for(self, speaker: Agent, listener: Agent | None = None) -> tuple[str, str] | None:
-        """L19: live town news the speaker saw first-hand outranks backstory.
-
-        Backstory may only be shared with someone from the same world (or if it is public), so
-        gossip can never become a cross-franchise spoiler channel."""
+    def _topic_for(self, speaker: Agent, listener: Agent) -> tuple[int, MemoryItem | None]:
+        """Rank gaps in both directions before selecting a speaker."""
         store = self.memories[speaker.id]
-        listener_tag = listener.world_tag if listener else "PUBLIC"
-        heard = {item.text for item in self.memories[listener.id].items} if listener else set()
+        heard = self.memories[listener.id].items
+        known = {item.event_id for item in heard
+                 if listener.id in item.seen_by and item.event_id and item.event_day == self.day}
+        lore = None
+        persona = world_data.characters()[speaker.id]["persona_core"]
         for item in reversed(store.items):
-            if item.source_type not in {"WITNESS", "DISPATCH", "SEED"}:
+            if (speaker.id not in item.seen_by or listener.id in item.seen_by or item.private_with_player
+                    or item.world_tag not in (PUBLIC, speaker.world_tag)
+                    or (item.mem_id, speaker.id, listener.id) in self.gossip_told):
                 continue
-            if not any(cue in item.text for cue in self.NEWS_CUES):
+            if item.source_type == "LORE":
+                index = item.topic_tags[0].removeprefix("lore") if item.topic_tags else ""
+                if persona.get("lore_index", {}).get(index, {}).get("public") is True:
+                    lore = item
                 continue
-            if any(item.text in text for text in heard):
+            if item.world_tag not in (PUBLIC, listener.world_tag):
                 continue
-            return item.text, item.source_type
-        for item in store.items:
-            if item.source_type != "LORE" or item.world_tag not in ("PUBLIC", listener_tag):
-                continue
-            if any(item.text in text for text in heard):
-                continue
-            return item.text, item.source_type
-        return None
+            if (item.source_type in {"WITNESS", "DISPATCH", "HEARSAY"}
+                    and self._active_news(item) and item.event_id not in known):
+                return 2, item
+        return (1, lore) if lore else (0, None)
 
-    def _run_encounter(self, first: Agent, second: Agent) -> None:
-        topic = self._topic_for(first, second)
-        speaker, listener = first, second
-        if not topic:
-            topic = self._topic_for(second, first)
-            speaker, listener = second, first
-        if not topic:
+    def _run_encounter(self, first: Agent, second: Agent, *, stage: bool = False) -> bool:
+        if (self.encounter or self.encounter_generation or first is second
+                or any(a.id == "bangboo" or a.talking_to_player or a.bubble_text
+                       or a.state not in {"IDLE", "WALKING"} for a in (first, second))):
+            return False
+        if distance(first.pos, second.pos) > ENCOUNTER_RANGE:
+            if not stage:
+                return False
+            second.x, second.z = first.x + 1.6, first.z + 0.6
+            second.path = []
+        options = [(self._topic_for(a, b), a, b) for a, b in ((first, second), (second, first))]
+        (_, topic), speaker, listener = max(options, key=lambda opt: opt[0][0])
+        encounter = Encounter(speaker, listener, topic, (speaker.session_epoch, listener.session_epoch),
+                              self.tick + 1)
+        self.encounter = encounter
+        cooldown = self.tick + ENCOUNTER_PAIR_COOLDOWN_TICKS
+        speaker.pair_cooldowns[listener.id] = listener.pair_cooldowns[speaker.id] = cooldown
+        payload = self._encounter_prompt(encounter)
+        if self.encounter_executor:
+            self.encounter_generation = self.encounter_executor.submit(self._encounter_line, payload, topic)
+        else:
+            encounter.line = self._encounter_line(payload, topic)
+        return True
+
+    def _advance_encounter(self) -> None:
+        encounter = self.encounter
+        if self.encounter_generation:
+            if not self.encounter_generation.done():
+                return
+            future, self.encounter_generation = self.encounter_generation, None
+            if encounter:
+                encounter.line = future.result()
+        if not encounter:
             return
-        self.encounter_active += 1
-        stamp = self.game_time_label()
-        epoch = speaker.session_epoch
-        line_a = self._encounter_line(speaker, listener, topic[0])
-        line_b = "原来如此，我记下了。"
-        for agent, line in ((speaker, line_a), (listener, line_b)):
-            ticks = max(BUBBLE_MIN_TICKS, min(BUBBLE_MAX_TICKS, int(len(line) * 1.6)))
-            agent.bubble_queue.append((line, ticks))
-        cooldown_tick = self.tick + ENCOUNTER_PAIR_COOLDOWN_TICKS
-        speaker.pair_cooldowns[listener.id] = cooldown_tick
-        listener.pair_cooldowns[speaker.id] = cooldown_tick
-        if speaker.session_epoch == epoch and not listener.talking_to_player:
-            self.memories[listener.id].add(
-                f"{speaker.name}说过：「{line_a}」", "HEARSAY", self.tick, stamp,
-                seen_by=[listener.id], world_tag=topic[1] == "LORE" and speaker.world_tag or "PUBLIC",
-                strength=1.2)
-            self.encounter_log.append({"tick": self.tick, "speaker": speaker.id, "listener": listener.id,
-                                       "text": line_a})
-            self._post_starbook(speaker.id, line_a)
-        self.encounter_active -= 1
+        a, b, item = encounter.speaker, encounter.listener, encounter.topic
+        if (encounter.epochs != (a.session_epoch, b.session_epoch)
+                or distance(a.pos, b.pos) > ENCOUNTER_RANGE
+                or item and item.event_id and not self._active_news(item)):
+            self._cancel_encounter()
+            return
+        if self.tick < encounter.bubble_from:
+            return
+        if not encounter.reply_from:
+            a.bubble_text = encounter.line
+            a.bubble_until = self.tick + max(BUBBLE_MIN_TICKS, min(BUBBLE_MAX_TICKS, int(len(encounter.line) * 1.6)))
+            encounter.reply_from = a.bubble_until
+            encounter.finish_at = encounter.reply_from + BUBBLE_MIN_TICKS
+            self.memories[b.id].add(
+                f"{a.name}说过：「{encounter.line}」", "HEARSAY", self.tick, self.game_time_label(),
+                seen_by=[b.id], strength=1.2, world_tag=item.world_tag if item and item.event_id else PUBLIC,
+                event_id=item.event_id if item else "",
+                event_day=item.event_day if item else 0, event_location=item.event_location if item else "")
+            if item:
+                self.gossip_told.add((item.mem_id, a.id, b.id))
+                if item.event_location and item.event_id and item.world_tag == PUBLIC:
+                    self._post_starbook(a.id, encounter.line, item.event_location)
+            self.encounter_log.append({"tick": self.tick, "speaker": a.id, "listener": b.id, "text": encounter.line})
+        elif self.tick == encounter.reply_from:
+            b.bubble_text, b.bubble_until = "原来如此，我记下了。", encounter.finish_at
+        elif self.tick >= encounter.finish_at:
+            self.encounter = None
 
-    def _encounter_line(self, speaker: Agent, listener: Agent, topic_text: str) -> str:
-        """Street-corner gossip is a System-2 turn, so it goes through the model and the ledger."""
+    def _cancel_encounter(self) -> None:
+        if self.encounter:
+            for a in (self.encounter.speaker, self.encounter.listener):
+                a.bubble_text, a.bubble_until = "", 0
+            self.encounter = None
+
+    def _encounter_prompt(self, encounter: Encounter) -> PromptPayload:
+        speaker, listener, item = encounter.speaker, encounter.listener, encounter.topic
         card = world_data.characters()[speaker.id]
-        here = self.map.landmark_at(speaker.x, speaker.z, radius=6.0) or \
-            self.map.nearest_landmark(speaker.x, speaker.z)
-        payload = PromptPayload(
+        here = self.map.nearest_landmark(speaker.x, speaker.z)
+        return PromptPayload(
             agent_id=speaker.id, agent_name=speaker.name,
             persona_style=card["persona_core"]["speaking_style"],
             style_exemplars=card["persona_core"]["style_exemplars"][:4],
             world_tag=card["world_tag"], game_time=self.game_time_label(),
             location_label=self.map.landmark_label(here),
-            player_message=f"你在路上遇到了{listener.name}，把你今天亲眼见到的要紧事说给对方听。",
+            player_message=f"路上遇到{listener.name}。用一句话转述给出的消息，保留地点和信源；没有消息就寒暄。",
             listener=listener.id,
-            memories=[{"text": topic_text, "source_type": "WITNESS", "score": 1.0}],
+            memories=[{"text": item.prompt_text(), "source_type": item.source_type, "score": 1.0}] if item else [],
             allowed_actions=["none"], kind="encounter")
-        intent, _ = self.client.complete(payload, kind="encounter")
-        return intent.speech or topic_text
+
+    def _encounter_line(self, payload: PromptPayload, item: MemoryItem | None) -> str:
+        try:
+            intent, _ = self.client.complete(payload, kind="encounter")
+            line = intent.speech
+        except BudgetExceeded:
+            line = ""
+        # A transmitted event id must correspond to a fact actually spoken in the bubble.
+        if item and item.event_id and item.text not in line:
+            return item.text
+        return line or (item.text if item else "今天的海风真舒服。")
 
     def force_encounter(self, first_id: str, second_id: str) -> dict:
         """Stage a street-corner encounter on demand (demo + tests) through the normal path."""
         first, second = self.agents.get(first_id), self.agents.get(second_id)
         if not first or not second:
             return {"ok": False, "error": "unknown_agent"}
-        if distance(first.pos, second.pos) > ENCOUNTER_RANGE:
-            second.x, second.z = first.x + 1.6, first.z + 0.6
-            second.path = []
-        first.pair_cooldowns.pop(second.id, None)
-        second.pair_cooldowns.pop(first.id, None)
-        before = len(self.encounter_log)
-        self._run_encounter(first, second)
-        return {"ok": len(self.encounter_log) > before, "speaker": first_id, "listener": second_id,
-                "log": self.encounter_log[-1] if self.encounter_log else None}
+        if self.encounter or self.encounter_generation:
+            return {"ok": False, "error": "encounter_busy"}
+        if not self._run_encounter(first, second, stage=True):
+            return {"ok": False, "error": "participants_unavailable"}
+        staged = self.encounter
+        return {"ok": True, "speaker": staged.speaker.id, "listener": staged.listener.id,
+                "bubble_from": staged.bubble_from, "log": None}
 
-    def _post_starbook(self, author_id: str, text: str) -> None:
-        landmark_id = self.map.landmark_at(self.agents[author_id].x, self.agents[author_id].z, radius=8.0) \
-            or self.map.nearest_landmark(self.agents[author_id].x, self.agents[author_id].z)
+    def _post_starbook(self, author_id: str, text: str, landmark_id: str | None = None) -> None:
+        if not landmark_id:
+            author = self.agents[author_id]
+            landmark_id = self.map.landmark_at(author.x, author.z, radius=8.0) or self.map.nearest_landmark(*author.pos)
+        location_label = self.map.landmark_label(landmark_id)
+        if not self.map.landmark(landmark_id):
+            spot = next((s for s in world_data.travel_menu()["spots"] if s["id"] == landmark_id), None)
+            if spot:
+                location_label = f"{spot['label']} ({landmark_id})"
         self.starbook.insert(0, {
             "id": f"sb_{self.tick}_{author_id}",
             "author": author_id,
             "author_name": self.agents[author_id].name,
             "time": self.clock_label(),
             "location": landmark_id,
-            "location_label": self.map.landmark_label(landmark_id),
+            "location_label": location_label,
             "text": text,
         })
         del self.starbook[24:]
@@ -558,11 +641,21 @@ class WorldEngine:
         }
         text = (f"{event.get('title', '活动')}临时改期：{dispatch['reason']}，"
                 f"现在改在{self.map.landmark_label(dispatch['new_landmark'])}，时间 {dispatch['new_time']}。")
+        record["gossip_key"] = f"dispatch:{record['event_id']}:{self.tick}:{len(self.live_dispatches)}"
         for agent_id in dispatch.get("initial_witnesses", []):
             if agent_id in self.memories:
-                self.memories[agent_id].add(text, "DISPATCH", self.tick, stamp, seen_by=[agent_id], strength=2.5)
+                self.memories[agent_id].add(text, "DISPATCH", self.tick, stamp, seen_by=[agent_id], strength=2.5,
+                                            event_id=record["gossip_key"],
+                                            event_day=self.day, event_location=dispatch["new_landmark"])
+        for previous in self.live_dispatches:
+            if previous["event_id"] == record["event_id"]:
+                old_key = previous.get("gossip_key")
+                for store in self.memories.values():
+                    for item in store.items:
+                        if item.event_id == old_key:
+                            item.event_day = 0
         self.live_dispatches.append(record)
-        self.log_event(text)
+        self.log_event(f"{record['title']}的日程有变，可以向在场居民打听。")
         return record
 
     def log_event(self, text: str) -> None:
@@ -572,6 +665,27 @@ class WorldEngine:
     # ------------------------------------------------------------------- chat
     def nearby_agents(self, origin: tuple[float, float], radius: float = INTERACT_RANGE) -> list[Agent]:
         return [a for a in self.agents.values() if distance(a.pos, origin) <= radius]
+
+    def begin_chat(self, agent_id: str, *, enforce_range: bool = True) -> dict:
+        agent = self.agents.get(agent_id)
+        if agent is None:
+            return {"error": f"unknown agent {agent_id}"}
+        if enforce_range and distance(agent.pos, self.player.pos) > INTERACT_RANGE + 1.5:
+            return {"error": "too_far", "speech": "（距离太远了，走近些再说话。）"}
+
+        if self.dialogue_target != agent_id or not agent.talking_to_player:
+            self.end_chat()
+            if self.encounter and agent_id in (self.encounter.speaker.id, self.encounter.listener.id):
+                self._cancel_encounter()
+            agent.session_epoch += 1
+            agent.talking_to_player = True
+            self.dialogue_target = agent_id
+            agent.bubble_queue.clear()
+            if agent_id != "bangboo":
+                agent.path.clear()
+                agent.state, agent.anim = "TALKING", "talk"
+        agent.schedule_frozen_until = self.tick + 600
+        return {"ok": True, "agent_id": agent_id, "session_epoch": agent.session_epoch}
 
     def chat(
         self,
@@ -583,20 +697,12 @@ class WorldEngine:
         enforce_range: bool = True,
         listener: str = "player",
     ) -> dict:
-        agent = self.agents.get(agent_id)
-        if agent is None:
-            return {"error": f"unknown agent {agent_id}"}
         if agent_id == "bangboo":
             return self._shop_chat(message)
-        if enforce_range and distance(agent.pos, self.player.pos) > INTERACT_RANGE + 1.5:
-            return {"error": "too_far", "speech": "（距离太远了，走近些再说话。）"}
-
-        agent.session_epoch += 1
-        agent.talking_to_player = True
-        agent.schedule_frozen_until = self.tick + 600
-        self.paused_by_chat = False
-        self.dialogue_target = agent_id
-        agent.bubble_queue.clear()
+        opened = self.begin_chat(agent_id, enforce_range=enforce_range)
+        if not opened.get("ok"):
+            return opened
+        agent = self.agents[agent_id]
 
         signature = message.strip()[:12]
         if signature and signature == agent.last_request_signature:
@@ -608,7 +714,16 @@ class WorldEngine:
         gift_item = offered_item_id if offer_mode == "gift" else None
         ctx = self._chat_context(agent, message, offered_item_id, listener)
         result: ChatResult = self.brain.respond(ctx, self.memories[agent_id])
+        exchange = (agent_id == "herta" and result.intent.action == "hand_over_item"
+                    and result.intent.target == "detector_device" and "detector_device" in agent.inventory
+                    and offered_item_id in {need["item_id"] for need in
+                                            world_data.characters()[agent_id]["utility_config"]["secondary_needs"]}
+                    and offered_item_id in self.player.inventory and not gift_item)
         self._apply_intent(agent, result)
+        if exchange:
+            self.player.inventory.remove(offered_item_id)
+            agent.inventory.append(offered_item_id)
+            self.log_event(f"联络官用{ITEM_LABELS.get(offered_item_id, offered_item_id)}换到了探测仪。")
 
         stamp = self.game_time_label()
         store = self.memories[agent_id]
@@ -704,10 +819,13 @@ class WorldEngine:
 
     def end_chat(self, agent_id: str | None = None) -> dict:
         target = agent_id or self.dialogue_target
-        if target and target in self.agents:
-            self.agents[target].talking_to_player = False
-            self.agents[target].schedule_frozen_until = 0
-        self.dialogue_target = None
+        if target and target == self.dialogue_target:
+            agent = self.agents[target]
+            agent.talking_to_player = False
+            agent.schedule_frozen_until = 0
+            if agent.state == "TALKING":
+                agent.state, agent.anim = "IDLE", "idle"
+            self.dialogue_target = None
         return {"ok": True}
 
     def _shop_chat(self, message: str) -> dict:
@@ -782,10 +900,15 @@ class WorldEngine:
     # ------------------------------------------------------------- roundtable
     def run_roundtable(self, topic_id: str = "weekend_trip_01", *, moderator_mode: str = "policy",
                        participants: list[str] | None = None, request_id: str | None = None) -> dict:
-        receipt = self._receipt(request_id, {"topic_id": topic_id, "mode": moderator_mode})
+        participant_ids = ["zhongli", "herta", "aventurine", "nicole"] if participants is None else participants
+        params = {"topic_id": topic_id, "mode": moderator_mode, "participants": list(participant_ids)}
+        receipt = self._receipt(request_id, params)
         if receipt is not None:
             return receipt
-        participant_ids = participants or ["zhongli", "herta", "aventurine", "nicole"]
+        eligible = set(world_data.characters()) - {"pompom", "bangboo"}
+        if (len(participant_ids) != 4 or len(set(participant_ids)) != 4
+                or not set(participant_ids) <= eligible or moderator_mode not in {"none", "rule", "policy"}):
+            return {"ok": False, "error": "invalid_roundtable_configuration", "status_code": 422}
         incident = None
         truth_incident = None
         if topic_id == "weekend_trip_dynamic":
@@ -796,9 +919,15 @@ class WorldEngine:
             card = world_data.characters()[agent_id]
             incident_text = ""
             override = None
-            if incident and agent_id in incident["witness_agents"]:
-                incident_text = incident["memory_text"]
-                override = incident["menu_override"]
+            if incident:
+                knowledge = next((item for item in reversed(self.memories[agent_id].items)
+                                  if item.event_id == incident["incident_id"] and item.event_day == self.day
+                                  and item.source_type in {"WITNESS", "HEARSAY"}
+                                  and item.world_tag in (PUBLIC, card["world_tag"])
+                                  and agent_id in item.seen_by and not item.private_with_player), None)
+                if knowledge:
+                    incident_text = knowledge.prompt_text()
+                    override = incident["menu_override"]
             table_participants.append(Participant(
                 agent_id=agent_id, name=card["name"],
                 constraints=card["utility_config"].get("travel_constraints", {}),
@@ -815,12 +944,13 @@ class WorldEngine:
         payload = {
             "topic_id": result.topic_id,
             "moderator_mode": result.moderator_mode,
+            "blackboard_history": result.blackboard_history,
             "turns": result.turns,
             "final_plan": result.final_plan,
             "votes": result.votes,
             "metrics": result.metrics,
         }
-        return self._store_receipt(request_id, payload)
+        return self.remember_request(request_id, params, payload)
 
     # -------------------------------------------------------------- receipts
     def _receipt(self, request_id: str | None, params: dict) -> dict | None:
@@ -863,6 +993,7 @@ class WorldEngine:
                 "reputation": self.player.reputation,
                 "side_quest_coins_earned": self.player.side_quest_coins_earned,
                 "moving": self.player.moving, "navigation_target": self.player.navigation_target,
+                "sprinting": self.player.sprinting and any(self.player.move_input) and self.player.moving,
             },
             "agents": [
                 {
@@ -887,6 +1018,28 @@ class WorldEngine:
         }
 
     # ------------------------------------------------------------------ state
+    def _saved_encounter(self) -> dict | None:
+        e = self.encounter
+        if not e:
+            return None
+        return {
+            "speaker": e.speaker.id, "listener": e.listener.id, "topic": e.topic.mem_id if e.topic else None,
+            "line": e.line, "bubble_from": e.bubble_from, "reply_from": e.reply_from, "finish_at": e.finish_at,
+        }
+
+    def _restore_encounter(self, state: dict) -> None:
+        speaker, listener = self.agents[state["speaker"]], self.agents[state["listener"]]
+        topic = next((m for m in self.memories[speaker.id].items if m.mem_id == state["topic"]), None)
+        # If the process stopped before its background call returned, relay the source itself.
+        # Replaying a saved turn must not bill the player for a second generation.
+        line = state["line"] or (topic.text if topic else "今天的海风真舒服。")
+        self.encounter = Encounter(speaker, listener, topic, (speaker.session_epoch, listener.session_epoch),
+                                   state["bubble_from"], line, state["reply_from"], state["finish_at"])
+        if state["reply_from"] > self.tick:
+            speaker.bubble_text, speaker.bubble_until = line, state["reply_from"]
+        elif state["finish_at"] > self.tick:
+            listener.bubble_text, listener.bubble_until = "原来如此，我记下了。", state["finish_at"]
+
     def to_dict(self) -> dict:
         return {
             "tick": self.tick, "minute": self.minute, "day": self.day, "seed": self.seed,
@@ -901,10 +1054,11 @@ class WorldEngine:
                 a.id: {
                     "x": a.x, "z": a.z, "rot_y": a.rot_y, "energy": a.energy, "affinity": a.affinity,
                     "inventory": a.inventory, "state": a.state, "target_landmark": a.target_landmark,
-                    "gifts_received": a.gifts_received,
+                    "gifts_received": a.gifts_received, "pair_cooldowns": a.pair_cooldowns,
                 }
                 for a in self.agents.values()
             },
+            "gossip_told": sorted(self.gossip_told), "encounter": self._saved_encounter(),
             "memories": {agent_id: store.to_dict() for agent_id, store in self.memories.items()},
             "quests": self.quests.to_dict(),
             "events": self.events,
@@ -937,13 +1091,41 @@ class WorldEngine:
             agent.state = state.get("state", "IDLE")
             agent.target_landmark = state.get("target_landmark")
             agent.gifts_received = dict(state.get("gifts_received", {}))
+            agent.pair_cooldowns = dict(state.get("pair_cooldowns", {}))
             agent.path = []
+        self._cancel_encounter()
+        # A future created for the previous world must never populate the restored bubble.
+        self.encounter_generation = None
+        self.gossip_told = {tuple(edge) for edge in payload.get("gossip_told", [])}
         for agent_id, store_payload in payload["memories"].items():
             self.memories[agent_id].load_dict(store_payload)
+        if payload.get("encounter"):
+            self._restore_encounter(payload["encounter"])
         self.quests.load_dict(payload["quests"])
         self.events = payload.get("events", [])
         self.starbook = payload.get("starbook", [])
         self.live_dispatches = payload.get("live_dispatches", [])
+        if "gossip_told" not in payload:
+            self._upgrade_gossip_sources()
         self.unlocked_clues = payload.get("unlocked_clues", [])
         self.request_receipts = payload.get("request_receipts", {})
         self.client.ledger.load_dict(payload.get("budget", {}))
+
+
+    def _upgrade_gossip_sources(self) -> None:
+        """Recover provenance for factual sources from saves made before social diffusion."""
+        self._seed_town_incidents()
+        for actor in ("zhongli", "nicole"):
+            for item in self.memories[actor].items:
+                if item.source_type == "WITNESS" and item.created_tick == 0 and "虚数怀表" in item.text:
+                    item.event_id, item.event_day, item.event_location = "watch-picked-up", 1, "workshop"
+        latest = {d["event_id"]: d for d in self.live_dispatches}
+        for record in latest.values():
+            key = f"dispatch:{record['event_id']}:{record['tick']}"
+            record["gossip_key"] = key
+            for store in self.memories.values():
+                for item in store.items:
+                    if (item.source_type == "DISPATCH" and item.created_tick == record["tick"]
+                            and self.map.landmark_label(record["new_landmark"]) in item.text
+                            and item.game_time.startswith(f"Day {self.day} ")):
+                        item.event_id, item.event_day, item.event_location = key, self.day, record["new_landmark"]

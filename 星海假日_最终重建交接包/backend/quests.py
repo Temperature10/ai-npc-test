@@ -149,12 +149,12 @@ class QuestDirector:
     def checkin(self, landmark_id: str | None = None, request_id: str | None = None) -> dict:
         world = self.world
         position = world.player.pos
-        here = landmark_id or world.map.landmark_at(position[0], position[1], radius=4.0)
-        params = {"landmark": here}
+        here = world.map.landmark_at(*position, radius=4.0)
+        params = {"landmark": landmark_id or here}
         cached = world.lookup_request(request_id, params)
         if cached is not None:
             return cached
-        if not here:
+        if not here or (landmark_id is not None and landmark_id != here):
             return {"ok": False, "error": "not_at_landmark"}
         for quest_id, state in self.side.items():
             if not state.accepted or state.completed:

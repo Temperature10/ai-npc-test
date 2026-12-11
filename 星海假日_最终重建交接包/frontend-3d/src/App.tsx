@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { api, connectWorld } from "./api";
+import { useGameControls, type CameraMode } from "./useGameControls";
 import { Scene } from "./scene/Scene";
 import { DialoguePanel } from "./ui/DialoguePanel";
 import { InspectorPanel } from "./ui/InspectorPanel";
@@ -10,7 +11,6 @@ import type { ChatReply, InspectorDebug, MapPayload, RoundtableResult, RuntimeIn
 
 const INTERACT_RANGE = 2.6;
 const LANDMARK_RANGE = 4.2;
-type CameraMode = "follow" | "sandbox" | "theatre";
 
 function distance(a: { x: number; z: number }, b: { x: number; z: number }) {
   return Math.hypot(a.x - b.x, a.z - b.z);
@@ -21,20 +21,20 @@ export default function App() {
   const [map, setMap] = useState<MapPayload | null>(null);
   const [runtime, setRuntime] = useState<RuntimeInfo | null>(null);
   const [talkingTo, setTalkingTo] = useState<string | null>(null);
+  const [openingChat, setOpeningChat] = useState(false);
   const [reply, setReply] = useState<ChatReply | null>(null);
   const [inspector, setInspector] = useState<InspectorDebug | null>(null);
   const [pending, setPending] = useState(false);
   const [toast, setToast] = useState("");
   const [cameraMode, setCameraMode] = useState<CameraMode>("follow");
+  const [shopOpen, setShopOpen] = useState(false);
+  const [buying, setBuying] = useState(false);
   const [roundtableOpen, setRoundtableOpen] = useState(false);
   const [roundtable, setRoundtable] = useState<RoundtableResult | null>(null);
   const [roundtableRunning, setRoundtableRunning] = useState(false);
   const [moderatorMode, setModeratorMode] = useState("policy");
-  const keys = useRef<Record<string, boolean>>({});
-  const lastVector = useRef<string>("");
-  const talkingRef = useRef<string | null>(null);
-
-  talkingRef.current = talkingTo;
+  const { surface, view, capture } = useGameControls(cameraMode, openingChat || Boolean(talkingTo) || roundtableOpen || shopOpen);
+  const chat = useRef<{ id: string; started: boolean; cancelled: boolean } | null>(null);
 
   const flash = useCallback((message: string) => {
     setToast(message);
@@ -47,27 +47,6 @@ export default function App() {
     api.state().then(setTick).catch(() => undefined);
     return connectWorld(setTick);
   }, []);
-
-  // Latched movement: only post when the key combination actually changes.
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      if (talkingRef.current || roundtableOpen) {
-        if (lastVector.current !== "0,0") {
-          lastVector.current = "0,0";
-          void api.moveHold(0, 0, false);
-        }
-        return;
-      }
-      const dx = (keys.current.d ? 1 : 0) - (keys.current.a ? 1 : 0);
-      const dz = (keys.current.s ? 1 : 0) - (keys.current.w ? 1 : 0);
-      const sprint = Boolean(keys.current.shift);
-      const signature = `${dx},${dz},${sprint}`;
-      if (signature === lastVector.current) return;
-      lastVector.current = signature;
-      void api.moveHold(dx, dz, sprint).catch(() => undefined);
-    }, 60);
-    return () => window.clearInterval(interval);
-  }, [roundtableOpen]);
 
   const nearestAgent = useMemo(() => {
     if (!tick) return null;
@@ -87,51 +66,91 @@ export default function App() {
     return candidates.length ? candidates[0].landmark : null;
   }, [tick, map]);
 
-  const openChat = useCallback(
-    async (agentId: string) => {
-      setTalkingTo(agentId);
-      setReply(null);
-      setInspector(null);
-    },
-    [],
-  );
+  const openChat = useCallback(async (id: string) => {
+    if (chat.current) return;
+    const session = { id, started: false, cancelled: false };
+    chat.current = session;
+    setOpeningChat(true);
+    setReply(null);
+    setInspector(null);
+    try {
+      await api.beginChat(id);
+      session.started = true;
+      if (session.cancelled) await api.endChat(id);
+      else setTalkingTo(id);
+    } catch {
+      if (!session.cancelled) flash("暂时无法开始对话，请靠近后再试。");
+    } finally {
+      if (!session.started || session.cancelled) chat.current = null;
+      setOpeningChat(false);
+    }
+  }, [flash]);
 
   const closeChat = useCallback(async () => {
-    const target = talkingRef.current;
+    const session = chat.current;
+    if (!session || session.cancelled) return;
+    session.cancelled = true;
     setTalkingTo(null);
     setReply(null);
-    if (target) await api.endChat(target).catch(() => undefined);
+    setPending(false);
+    if (session.started) {
+      try { await api.endChat(session.id); }
+      finally { chat.current = null; }
+    }
+  }, []);
+
+  useEffect(() => {
+    const endOnExit = () => {
+      const session = chat.current;
+      if (session) {
+        navigator.sendBeacon("/api/chat/end", new Blob(
+          [JSON.stringify({ target_agent_id: session.id })], { type: "application/json" }));
+      }
+    };
+    window.addEventListener("pagehide", endOnExit);
+    return () => window.removeEventListener("pagehide", endOnExit);
   }, []);
 
   const send = useCallback(
     async (message: string, offeredItemId: string | null, offerMode: "show" | "gift") => {
-      if (!talkingRef.current) return;
+      const session = chat.current;
+      if (!session?.started || session.cancelled) return;
       setPending(true);
       try {
         const result = await api.chat({
-          target_agent_id: talkingRef.current,
+          target_agent_id: session.id,
           player_message: message,
           offered_item_id: offeredItemId,
           offer_mode: offerMode,
         });
+        if (session.cancelled) return;
         setReply(result);
         setInspector(result.inspector_debug);
       } catch (error) {
         flash(String(error).slice(0, 120));
       } finally {
-        setPending(false);
+        if (!session.cancelled) setPending(false);
       }
     },
     [flash],
   );
 
-  const interactLandmark = useCallback(async () => {
-    if (!nearestLandmark) return;
-    if (nearestLandmark.id === "shop") {
-      const result = (await api.buy("tea_snack")) as { ok?: boolean; error?: string };
-      flash(result.ok ? "买到了清茶佐餐茶点（-50 币）" : `购买失败：${result.error}`);
-      return;
+  const buyItem = async (id: string) => {
+    if (buying || !runtime) return;
+    setBuying(true);
+    try {
+      const result = (await api.buy(id)) as { ok: boolean; error?: string };
+      flash(result.ok ? `已购入${runtime.shop[id].label}（-${runtime.shop[id].price} 币）` : `购买失败：${result.error}`);
+      if (result.ok) setShopOpen(false);
+    } catch (error) {
+      flash(String(error));
+    } finally {
+      setBuying(false);
     }
+  };
+
+  const checkin = useCallback(async () => {
+    if (!nearestLandmark) return;
     const result = (await api.checkin(nearestLandmark.id)) as {
       ok?: boolean;
       error?: string;
@@ -143,6 +162,7 @@ export default function App() {
 
   const runRoundtable = useCallback(
     async (topic: string) => {
+      setRoundtable(null);
       setRoundtableRunning(true);
       setCameraMode("theatre");
       try {
@@ -159,11 +179,20 @@ export default function App() {
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
-      if (["w", "a", "s", "d"].includes(key)) keys.current[key] = true;
-      if (key === "shift") keys.current.shift = true;
-      if (event.target instanceof HTMLInputElement) return;
-      if (key === "e" && nearestAgent && !talkingRef.current) void openChat(nearestAgent.id);
-      if (key === "f") void interactLandmark();
+      if (key === "escape") {
+        if (chat.current) void closeChat().catch(error => flash(String(error)));
+        setShopOpen(false);
+        if (roundtableOpen) setRoundtableOpen(false);
+        setCameraMode("follow");
+        return;
+      }
+      if (chat.current || roundtableOpen || shopOpen || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable=true]")) return;
+      if (key === "e" && nearestAgent) void openChat(nearestAgent.id);
+      if (key === "f" && nearestLandmark) {
+        if (nearestLandmark.id === "shop") setShopOpen(true);
+        else void checkin().catch(error => flash(String(error)));
+      }
       if (key === "g") {
         setRoundtableOpen(true);
         setCameraMode("theatre");
@@ -172,24 +201,10 @@ export default function App() {
         event.preventDefault();
         setCameraMode((mode) => (mode === "follow" ? "sandbox" : "follow"));
       }
-      if (key === "escape") {
-        if (talkingRef.current) void closeChat();
-        setRoundtableOpen(false);
-        setCameraMode("follow");
-      }
-    };
-    const up = (event: KeyboardEvent) => {
-      const key = event.key.toLowerCase();
-      if (["w", "a", "s", "d"].includes(key)) keys.current[key] = false;
-      if (key === "shift") keys.current.shift = false;
     };
     window.addEventListener("keydown", down);
-    window.addEventListener("keyup", up);
-    return () => {
-      window.removeEventListener("keydown", down);
-      window.removeEventListener("keyup", up);
-    };
-  }, [nearestAgent, openChat, closeChat, interactLandmark]);
+    return () => window.removeEventListener("keydown", down);
+  }, [nearestAgent, openChat, closeChat, nearestLandmark, checkin, flash, roundtableOpen, shopOpen]);
 
   const agent = tick?.agents.find((entry) => entry.id === talkingTo) ?? null;
   const names = useMemo(() => {
@@ -200,7 +215,9 @@ export default function App() {
 
   return (
     <div className="stage">
-      <Scene tick={tick} map={map} cameraMode={cameraMode} />
+      <div ref={surface} className="game-surface" aria-label="小镇游戏画面">
+        <Scene tick={tick} map={map} cameraMode={cameraMode} view={view} />
+      </div>
       {!tick && <div className="loading">正在连接星海假日小镇……</div>}
       <div className="hud">
         <div className="panel topbar" data-testid="topbar">
@@ -237,24 +254,29 @@ export default function App() {
             reply={reply}
             pending={pending}
             onSend={send}
-            onClose={() => void closeChat()}
+            onClose={() => void closeChat().catch(error => flash(String(error)))}
           />
         )}
 
-        {!agent && (
+        {!agent && !roundtableOpen && !shopOpen && (
           <div className="panel hint-bar">
             <span>
               <kbd>W A S D</kbd> 移动
             </span>
-            <span>
-              <kbd>Shift</kbd> 冲刺
-            </span>
+            {cameraMode === "follow" && <span>
+              <kbd>{capture === "free" ? "点击画面" : "移动鼠标"}</kbd> {capture === "free" ? "启用转向" : "转向"}
+            </span>}
+            <span><kbd>按住右键</kbd> 快跑</span>
+            {capture !== "free" && <span><kbd>Esc</kbd> 释放鼠标</span>}
             <span>
               <kbd>E</kbd> {nearestAgent ? `与${nearestAgent.name}对话` : "对话"}
             </span>
-            <span>
-              <kbd>F</kbd> {nearestLandmark ? `${nearestLandmark.name}·签到/购买` : "地标交互"}
-            </span>
+            {nearestLandmark ? <button className="hint-action" onClick={() => {
+              if (nearestLandmark.id === "shop") setShopOpen(true);
+              else void checkin().catch(error => flash(String(error)));
+            }}>
+              <kbd>F</kbd> {nearestLandmark.name} · {nearestLandmark.id === "shop" ? "打开摊位" : "签到"}
+            </button> : <span><kbd>F</kbd> 地标交互</span>}
             <span>
               <kbd>G</kbd> 茶座圆桌
             </span>
@@ -272,6 +294,23 @@ export default function App() {
         {toast && <div className="toast">{toast}</div>}
       </div>
 
+      {shopOpen && (
+        <div className="modal-backdrop" onClick={() => setShopOpen(false)}>
+          <section role="dialog" aria-label="狡兔奇物摊" className="panel modal shop-menu" onClick={e => e.stopPropagation()}>
+            <h3>狡兔奇物摊</h3>
+            {Object.entries(runtime?.shop ?? {}).map(([id, item]) =>
+              <button className="action" key={id} disabled={buying} onClick={() => void buyItem(id)}>
+                {item.label} · {item.price} 币
+              </button>
+            )}
+            <button className="action ghost" onClick={() => {
+              setShopOpen(false);
+              void checkin().catch(error => flash(String(error)));
+            }}>在摊位签到</button>
+            <button className="action ghost" onClick={() => setShopOpen(false)}>关闭</button>
+          </section>
+        </div>
+      )}
       {roundtableOpen && (
         <RoundtablePanel
           result={roundtable}

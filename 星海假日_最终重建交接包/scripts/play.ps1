@@ -25,9 +25,16 @@ $dist = Join-Path $root "frontend-3d\dist\index.html"
 if ($Rebuild -or -not (Test-Path $dist)) {
     Write-Host "[build] 正在打包 3D 前端 ..." -ForegroundColor Cyan
     Push-Location (Join-Path $root "frontend-3d")
-    if (-not (Test-Path "node_modules")) { npm.cmd install --no-audit --no-fund }
-    npm.cmd run build
-    Pop-Location
+    try {
+        if (-not (Test-Path "node_modules")) {
+            npm.cmd ci --no-audit --no-fund
+            if ($LASTEXITCODE -ne 0) { throw "Frontend dependency installation failed." }
+        }
+        npm.cmd run build
+        if ($LASTEXITCODE -ne 0) { throw "Frontend build failed." }
+    } finally {
+        Pop-Location
+    }
 }
 
 function Test-PortFree([int]$candidate) {
@@ -62,7 +69,7 @@ if ($Slot) {
 } else {
     Write-Host "  存档     : 临时局（刷新网页不丢，关服即焚）"
 }
-Write-Host "  操作     : WASD 移动 / Shift 冲刺 / E 对话 / F 地标 / G 圆桌 / Tab 视角 / Esc 关闭"
+Write-Host "  操作     : 点击场景后移动鼠标环顾 / WASD 移动 / 按住右键快跑 / E 对话 / F 地标 / G 圆桌 / Tab 视角 / Esc 释放鼠标"
 Write-Host "  ---------------------------------------------"
 Write-Host "  Ctrl+C 结束" -ForegroundColor DarkGray
 Write-Host ""

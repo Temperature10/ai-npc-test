@@ -7,6 +7,7 @@ never the code path, so the baselines stay honest.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 
 from .intents import ACTIONS
@@ -167,6 +168,9 @@ class RoundtablePayload:
     moderator_directive: str = ""
     closing: bool = False
     vote_plan: dict | None = None
+    public_board: str = ""
+    feasible_plans: list[dict] | None = None
+    critique_plan: dict | None = None
     kind: str = "roundtable_turn"
 
     def render_system(self) -> str:
@@ -192,14 +196,24 @@ class RoundtablePayload:
             blocks.append("【可选方案枚举池】\n" + self.menu_text)
         if self.moderator_directive:
             blocks.append("【主持人刚刚点名你】" + self.moderator_directive)
+        if self.public_board:
+            blocks.append("【帕姆的公共约束黑板】" + self.public_board)
+        if self.critique_plan:
+            blocks.append("【草案复核】请指名初稿的地点与具体冲突。若无异议，简述原因。")
         if self.closing and self.vote_plan:
             blocks.append(
                 f"【收口表决】最终提案是：{self.vote_plan['spot_label']} + {self.vote_plan['budget_label']} + "
                 f"{self.vote_plan['activity_label']}（人均 {self.vote_plan['per_person_cost']} 币，"
                 f"标签：{'、'.join(self.vote_plan['tags'])}）。请对照你的硬性条件表态赞成或反对，并说明理由。"
-                '输出 JSON 时把 action 设为 "none"，并在 speech 里以「赞成」或「反对」开头。'
             )
-        blocks.append(JSON_CONTRACT)
+        if self.feasible_plans is not None:
+            blocks.append("根据公开讨论、菜单和已表达的约束，从下列候选中选一个可执行的终案。"
+                          + json.dumps(self.feasible_plans, ensure_ascii=False))
+            blocks.append('只输出 JSON：{"speech":"提案理由","final_plan":{"spot_id":"…","budget_tier":"…","activity_id":"…"}}')
+        elif self.closing:
+            blocks.append('只输出 JSON：{"speech":"赞成或反对的理由","approve":true或false}')
+        else:
+            blocks.append(JSON_CONTRACT)
         return "\n\n".join(blocks)
 
     def render_messages(self) -> list[dict]:

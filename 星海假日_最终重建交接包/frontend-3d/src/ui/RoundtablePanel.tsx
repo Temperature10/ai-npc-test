@@ -1,3 +1,4 @@
+import { ConstraintBoard } from "./ConstraintBoard";
 import type { RoundtableResult } from "../types";
 
 export function RoundtablePanel({ result, running, mode, onRun, onModeChange, onClose, names }: {
@@ -21,7 +22,7 @@ export function RoundtablePanel({ result, running, mode, onRun, onModeChange, on
               className={`offer-chip ${mode === option ? "selected" : ""}`}
               onClick={() => onModeChange(option)}
             >
-              {option === "none" ? "不插话" : option === "rule" ? "固定轮次" : "熵+复读点名"}
+              {option === "none" ? "不插话" : option === "rule" ? "固定轮次" : "黑板协商"}
             </span>
           ))}
           <button className="action" disabled={running} onClick={() => onRun("weekend_trip_01")}>
@@ -39,12 +40,15 @@ export function RoundtablePanel({ result, running, mode, onRun, onModeChange, on
 
         {result && (
           <>
-            <div style={{ marginBottom: 12 }}>
-              {result.turns.map((turn, index) => (
-                <div key={index} className={`turn-row ${turn.role_type === "moderator" ? "moderator" : ""}`}>
-                  <b>[{turn.turn}] {names[turn.speaker] ?? turn.speaker}</b>：{turn.speech}
-                </div>
-              ))}
+            <div className={result.blackboard_history ? "roundtable-with-board" : ""}>
+              {result.blackboard_history && <ConstraintBoard board={result.blackboard_history} finalPlan={result.final_plan} />}
+              <div style={{ marginBottom: 12 }}>
+                {result.turns.map((turn, index) => (
+                  <div key={index} className={`turn-row ${turn.role_type === "moderator" ? "moderator" : ""}`}>
+                    <b>[{turn.turn}] {names[turn.speaker] ?? turn.speaker}</b>：{turn.speech}
+                  </div>
+                ))}
+              </div>
             </div>
             <div className="panel" style={{ padding: 12 }}>
               <div style={{ fontSize: 13, marginBottom: 8 }}>
