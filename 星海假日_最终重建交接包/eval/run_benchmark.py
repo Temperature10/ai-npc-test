@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend.budget import BudgetLedger  # noqa: E402
+from backend.budget import BudgetExceeded, BudgetLedger  # noqa: E402
 from backend.config import load_llm_config  # noqa: E402
 from backend.llm_client import LLMClient  # noqa: E402
 from eval.course_report import build_report  # noqa: E402
@@ -98,40 +98,48 @@ def main(argv: list[str] | None = None) -> int:
     started = time.perf_counter()
     counts: dict[str, int] = {}
     splits = ("heldout", "dev") if args.include_dev else ("heldout",)
+    stream = _Streamer(writer, counts, shared_ledger, started)
 
     try:
         if "a_core" in experiments:
-            episodes = exp_a_core.run(A_CONDITIONS + (["Ours-noRAG", "Ours-noFilter"] if args.ablations else []),
-                                      seeds, limit=2 if args.smoke else None, client_factory=client_factory)
-            _emit(writer, counts, episodes)
+            exp_a_core.run(A_CONDITIONS + (["Ours-noRAG", "Ours-noFilter"] if args.ablations else []),
+                           seeds, limit=2 if args.smoke else None, client_factory=client_factory,
+                           on_episode=stream)
+            _done("exp_a_core", counts, shared_ledger)
         if "a_c1" in experiments:
-            episodes = exp_a_c1.run(A_CONDITIONS + (["Ours-noRAG", "Ours-noFilter"] if args.ablations else []),
-                                    seeds, splits=splits + (("stress",) if not args.smoke else ()),
-                                    only=SMOKE_A_C1_CASES if args.smoke else None,
-                                    client_factory=client_factory)
-            _emit(writer, counts, episodes)
+            exp_a_c1.run(A_CONDITIONS + (["Ours-noRAG", "Ours-noFilter"] if args.ablations else []),
+                         seeds, splits=splits + (("stress",) if not args.smoke else ()),
+                         only=SMOKE_A_C1_CASES if args.smoke else None,
+                         client_factory=client_factory, on_episode=stream)
+            _done("exp_a_c1", counts, shared_ledger)
         if "b" in experiments:
             # A smoke subset must contain a dynamic-incident case, otherwise the disclosure
             # criterion is never exercised.
-            episodes = exp_b.run(B_MODES, seeds, only=SMOKE_B_CASES if args.smoke else None,
-                                 client_factory=client_factory)
-            _emit(writer, counts, episodes)
+            exp_b.run(B_MODES, seeds, only=SMOKE_B_CASES if args.smoke else None,
+                      client_factory=client_factory, on_episode=stream)
+            _done("exp_b", counts, shared_ledger)
         if "c" in experiments:
-            episodes = exp_c.run(C_CONDITIONS, seeds, limit=1 if args.smoke else None,
-                                 warmup_limit=12 if args.smoke else None, client_factory=client_factory)
-            _emit(writer, counts, episodes)
+            exp_c.run(C_CONDITIONS, seeds, limit=1 if args.smoke else None,
+                      warmup_limit=12 if args.smoke else None, client_factory=client_factory,
+                      on_episode=stream)
+            _done("exp_c", counts, shared_ledger)
         if "d" in experiments:
-            episodes = exp_d.run(D_CONDITIONS, seeds, splits=splits, limit=4 if args.smoke else None,
-                                 client_factory=client_factory)
-            _emit(writer, counts, episodes)
+            exp_d.run(D_CONDITIONS, seeds, splits=splits, limit=4 if args.smoke else None,
+                      client_factory=client_factory, on_episode=stream)
+            _done("exp_d", counts, shared_ledger)
         if "e" in experiments:
             online = not config.is_mock
-            episodes = exp_e.run(E_CONDITIONS, seeds[:1] if args.smoke else seeds,
-                                 planned_ticks=300 if online else None,
-                                 duration_seconds=args.online_window_seconds if online else None,
-                                 client_factory=client_factory)
-            _emit(writer, counts, episodes)
+            exp_e.run(E_CONDITIONS, seeds[:1] if args.smoke else seeds,
+                      planned_ticks=300 if online else None,
+                      duration_seconds=args.online_window_seconds if online else None,
+                      client_factory=client_factory, on_episode=stream)
+            _done("exp_e", counts, shared_ledger)
         status = "complete"
+    except BudgetExceeded as exc:
+        # Hitting the ceiling is a planned stop, not a crash: keep the partial traces and still
+        # build the tables, so a long run never ends with nothing to look at.
+        status = f"budget_stopped: {exc}"
+        print(f"[run] 预算熔断，已停止并保留部分轨迹：{exc}")
     except Exception as exc:  # keep partial traces and say so in the manifest
         status = f"failed: {type(exc).__name__}: {exc}"
         raise
@@ -149,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
 
     report = build_report(read_episodes(traces_dir / "episodes.jsonl"), out_dir)
     elapsed = time.perf_counter() - started
-    print(f"[run] {writer.count} episodes {counts}")
+    print(f"[run] {writer.count} episodes {counts} status={status}")
     print(f"[run] provider={config.provider} external_calls={shared_ledger.external_calls} "
           f"spend=${shared_ledger.total_usd:.4f} elapsed={elapsed:.1f}s")
     print(f"[run] traces: {traces_dir}")
@@ -159,11 +167,36 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _emit(writer: TraceWriter, counts: dict[str, int], episodes: list[dict]) -> None:
-    for episode in episodes:
-        writer.write(episode)
-        counts[episode["exp_id"]] = counts.get(episode["exp_id"], 0) + 1
-    print(f"  [{episodes[0]['exp_id'] if episodes else '?'}] {len(episodes)} episodes")
+class _Streamer:
+    """Write each episode the moment it finishes.
+
+    A multi-hour run should show progress and survive an interruption with everything completed
+    so far already on disk.
+    """
+
+    def __init__(self, writer: TraceWriter, counts: dict[str, int], ledger: BudgetLedger,
+                 started: float, every: int = 10) -> None:
+        self.writer = writer
+        self.counts = counts
+        self.ledger = ledger
+        self.started = started
+        self.every = every
+
+    def __call__(self, episode: dict) -> None:
+        self.writer.write(episode)
+        self.writer._handle.flush()
+        exp_id = episode["exp_id"]
+        self.counts[exp_id] = self.counts.get(exp_id, 0) + 1
+        total = self.writer.count
+        if total % self.every == 0:
+            elapsed = time.perf_counter() - self.started
+            print(f"  [{exp_id}] {self.counts[exp_id]} 局 · 累计 {total} 局 · "
+                  f"{self.ledger.external_calls} 次调用 · ${self.ledger.total_usd:.4f} · "
+                  f"{elapsed / 60:.1f} 分钟", flush=True)
+
+
+def _done(exp_id: str, counts: dict[str, int], ledger: BudgetLedger) -> None:
+    print(f"  == {exp_id} 完成：{counts.get(exp_id, 0)} 局，累计 ${ledger.total_usd:.4f}", flush=True)
 
 
 if __name__ == "__main__":

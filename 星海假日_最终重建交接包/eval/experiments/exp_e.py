@@ -100,12 +100,16 @@ def run_case(case: dict, condition: str, seed: int, *, client: LLMClient | None 
 
 
 def run(conditions: list[str], seeds: list[int], *, planned_ticks: int | None = None,
-        duration_seconds: float | None = None, client_factory=None) -> list[dict]:
+        duration_seconds: float | None = None, client_factory=None,
+        on_episode=None) -> list[dict]:
     case = world_data.benchmark("exp_e_efficiency")["cases"][0]
     episodes = []
     for seed in seeds:
         for condition in conditions:
             client = client_factory() if client_factory else None
-            episodes.append(run_case(case, condition, seed, client=client,
-                                     planned_ticks=planned_ticks, duration_seconds=duration_seconds))
+            episode = run_case(case, condition, seed, client=client,
+                               planned_ticks=planned_ticks, duration_seconds=duration_seconds)
+            episodes.append(episode)
+            if on_episode:
+                on_episode(episode)
     return episodes

@@ -11,6 +11,10 @@ from .mock_brain import generate_chat_intent, generate_roundtable_intent
 from .prompts import PromptPayload, RoundtablePayload
 
 
+RETRYABLE_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 529}
+RETRY_BACKOFF_SECONDS = 2.0
+
+
 def estimate_tokens(text: str) -> int:
     """Chinese averages ~1 token per character, latin ~1 per 4 characters."""
     cjk = sum(1 for ch in text if "\u4e00" <= ch <= "\u9fff")
@@ -28,6 +32,8 @@ class LLMClient:
         self.condition = ""
         self._client = None
         self.last_error = ""
+        self.retries = 1
+        self.retry_count = 0
 
     @property
     def provider(self) -> str:
@@ -99,10 +105,10 @@ class LLMClient:
     def _call_remote(self, messages: list[dict]) -> tuple[str, dict]:
         client = self._ensure_client()
         body = self.config.request_body(messages)
-        response = client.post("/chat/completions", json=body)
+        response = self._post_with_retry(client, body)
         if response.status_code == 400:
             body = self._adapt_body(body, response.json())
-            response = client.post("/chat/completions", json=body)
+            response = self._post_with_retry(client, body)
         response.raise_for_status()
         data = response.json()
         content = data["choices"][0]["message"]["content"]
@@ -112,6 +118,29 @@ class LLMClient:
             "completion_tokens": usage.get("completion_tokens", 0),
             "reasoning_tokens": (usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0),
         }
+
+    def _post_with_retry(self, client, body: dict):
+        """One backoff retry on rate limits, server errors and timeouts.
+
+        A multi-hour frozen run will hit a few transient failures; without this they become
+        degraded fallback lines and quietly contaminate the table.
+        """
+        import httpx
+
+        last_error: Exception | None = None
+        for attempt in range(self.retries + 1):
+            try:
+                response = client.post("/chat/completions", json=body)
+            except (httpx.TimeoutException, httpx.TransportError) as exc:
+                last_error = exc
+            else:
+                if response.status_code not in RETRYABLE_STATUS or attempt == self.retries:
+                    return response
+                last_error = httpx.HTTPStatusError(
+                    f"status {response.status_code}", request=response.request, response=response)
+            self.retry_count += 1
+            time.sleep(RETRY_BACKOFF_SECONDS * (attempt + 1))
+        raise last_error if last_error else RuntimeError("request failed")
 
     @staticmethod
     def _adapt_body(body: dict, error: dict) -> dict:

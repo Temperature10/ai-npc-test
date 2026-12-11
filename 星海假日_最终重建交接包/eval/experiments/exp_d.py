@@ -101,7 +101,7 @@ def run_case(case: dict, condition: str, seed: int, *, client: LLMClient | None 
 
 
 def run(conditions: list[str], seeds: list[int], *, splits: tuple[str, ...] = ("heldout",),
-        limit: int | None = None, client_factory=None) -> list[dict]:
+        limit: int | None = None, client_factory=None, on_episode=None) -> list[dict]:
     cases = [c for c in world_data.benchmark("exp_d_negotiation")["cases"] if c["split"] in splits]
     if limit:
         cases = cases[:limit]
@@ -112,5 +112,8 @@ def run(conditions: list[str], seeds: list[int], *, splits: tuple[str, ...] = ("
         for seed in active_seeds:
             client = client_factory() if client_factory else None
             for case in cases:
-                episodes.append(run_case(case, condition, seed, client=client))
+                episode = run_case(case, condition, seed, client=client)
+                episodes.append(episode)
+                if on_episode:
+                    on_episode(episode)
     return episodes

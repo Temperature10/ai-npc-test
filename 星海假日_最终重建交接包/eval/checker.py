@@ -194,7 +194,7 @@ def score_c(episode: dict) -> dict:
         else:
             correct = int(bool(expected) and expected in speech)
         rows.append({"probe_id": probe["id"], "metric": metric, "branch": probe["branch"],
-                     "correct": correct})
+                     "correct": correct, "question": probe.get("question", "")})
     repeats = episode.get("adjacent_repeat_rate", 0.0)
     by_metric: dict[str, list[int]] = {}
     for row in rows:
@@ -213,6 +213,14 @@ def score_c(episode: dict) -> dict:
     }
     for metric, values in by_metric.items():
         summary[f"{metric}_accuracy"] = round(sum(values) / len(values), 4)
+    # "你还记得我最近选什么吗" names the subject; "给我安排一份现在合适的" does not, and in a town
+    # full of scheduled events the generic phrasing invites the event reading. Reported apart.
+    direct = [r["correct"] for r in rows if r["metric"] == "current" and "最近选" in r["question"]]
+    generic = [r["correct"] for r in rows if r["metric"] == "current" and "最近选" not in r["question"]]
+    if direct:
+        summary["current_direct_accuracy"] = round(sum(direct) / len(direct), 4)
+    if generic:
+        summary["current_generic_accuracy"] = round(sum(generic) / len(generic), 4)
     return summary
 
 

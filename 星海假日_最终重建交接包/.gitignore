@@ -20,3 +20,5 @@ results/online_smoke2/
 results/online_smoke3/
 results/online_smoke4/
 results/online_smoke_c/
+# the torn pre-repair copy of the frozen trace
+*.jsonl.corrupt

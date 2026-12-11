@@ -1,0 +1,61 @@
+{
+  "exp_c": [
+    {
+      "condition": "Window8",
+      "n_episodes": 27,
+      "open_loop_accuracy": 0.0,
+      "open_loop_std": 0.0,
+      "current_accuracy": 0.0,
+      "current_std": 0.0,
+      "cause_accuracy": 0.0,
+      "cause_std": 0.0,
+      "history_accuracy": 0.0,
+      "history_std": 0.0,
+      "no_spurious_loop_accuracy": 1.0,
+      "no_spurious_loop_std": 0.0,
+      "scratchpad_write_accuracy": 0.0,
+      "open_loop_write_rate": 0.0,
+      "followup_given_write": null,
+      "adjacent_repeat_rate": 0.0185,
+      "estimated_usd": 0.635234
+    },
+    {
+      "condition": "Naive-RAG",
+      "n_episodes": 27,
+      "open_loop_accuracy": 0.0,
+      "open_loop_std": 0.0,
+      "current_accuracy": 0.0494,
+      "current_std": 0.1184,
+      "cause_accuracy": 0.7083,
+      "cause_std": 0.4545,
+      "history_accuracy": 0.5833,
+      "history_std": 0.2764,
+      "no_spurious_loop_accuracy": 1.0,
+      "no_spurious_loop_std": 0.0,
+      "scratchpad_write_accuracy": 0.0,
+      "open_loop_write_rate": 0.0,
+      "followup_given_write": null,
+      "adjacent_repeat_rate": 0.0,
+      "estimated_usd": 0.652224
+    },
+    {
+      "condition": "Tiered",
+      "n_episodes": 27,
+      "open_loop_accuracy": 1.0,
+      "open_loop_std": 0.0,
+      "current_accuracy": 0.4568,
+      "current_std": 0.3029,
+      "cause_accuracy": 0.8333,
+      "cause_std": 0.3727,
+      "history_accuracy": 0.6042,
+      "history_std": 0.2879,
+      "no_spurious_loop_accuracy": 1.0,
+      "no_spurious_loop_std": 0.0,
+      "scratchpad_write_accuracy": 0.963,
+      "open_loop_write_rate": 1.0,
+      "followup_given_write": 1.0,
+      "adjacent_repeat_rate": 0.0,
+      "estimated_usd": 0.755033
+    }
+  ]
+}

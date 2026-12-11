@@ -83,7 +83,7 @@ def run_case(case: dict, condition: str, seed: int, *, client: LLMClient | None 
 
 
 def run(conditions: list[str], seeds: list[int], *, limit: int | None = None,
-        client_factory=None) -> list[dict]:
+        client_factory=None, on_episode=None) -> list[dict]:
     cases = world_data.benchmark("exp_a_spatial")["cases"]
     if limit:
         cases = cases[:limit]
@@ -92,5 +92,8 @@ def run(conditions: list[str], seeds: list[int], *, limit: int | None = None,
         for condition in conditions:
             for case in cases:
                 client = client_factory() if client_factory else None
-                episodes.append(run_case(case, condition, seed, client=client))
+                episode = run_case(case, condition, seed, client=client)
+                episodes.append(episode)
+                if on_episode:
+                    on_episode(episode)
     return episodes

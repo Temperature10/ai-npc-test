@@ -83,7 +83,7 @@ def run_case(case: dict, condition: str, seed: int, *, client: LLMClient | None 
 
 def run(conditions: list[str], seeds: list[int], *, splits: tuple[str, ...] = ("heldout",),
         limit: int | None = None, only: tuple[str, ...] | None = None,
-        client_factory=None) -> list[dict]:
+        client_factory=None, on_episode=None) -> list[dict]:
     cases = [c for c in world_data.benchmark("exp_a_c1_routes")["cases"] if c["split"] in splits]
     if only:
         cases = [c for c in cases if c["id"] in only]
@@ -94,5 +94,8 @@ def run(conditions: list[str], seeds: list[int], *, splits: tuple[str, ...] = ("
         for condition in conditions:
             for case in cases:
                 client = client_factory() if client_factory else None
-                episodes.append(run_case(case, condition, seed, client=client))
+                episode = run_case(case, condition, seed, client=client)
+                episodes.append(episode)
+                if on_episode:
+                    on_episode(episode)
     return episodes

@@ -71,7 +71,7 @@ def run_case(case: dict, mode: str, seed: int, *, client: LLMClient | None = Non
 
 
 def run(modes: list[str], seeds: list[int], *, limit: int | None = None,
-        only: tuple[str, ...] | None = None, client_factory=None) -> list[dict]:
+        only: tuple[str, ...] | None = None, client_factory=None, on_episode=None) -> list[dict]:
     cases = world_data.benchmark("exp_b_roundtable")["cases"]
     if only:
         cases = [c for c in cases if c["id"] in only]
@@ -82,5 +82,8 @@ def run(modes: list[str], seeds: list[int], *, limit: int | None = None,
         for mode in modes:
             for case in cases:
                 client = client_factory() if client_factory else None
-                episodes.append(run_case(case, mode, seed, client=client))
+                episode = run_case(case, mode, seed, client=client)
+                episodes.append(episode)
+                if on_episode:
+                    on_episode(episode)
     return episodes

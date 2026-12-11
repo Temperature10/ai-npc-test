@@ -74,6 +74,11 @@ def run_case(case: dict, condition: str, seed: int, *, client: LLMClient | None 
     for probe in case["probes"]:
         if probe["branch"] == "independent_after_day4":
             store.clone_from(copy.deepcopy(day4_snapshot))
+            # Restoring the snapshot also re-arms the cross-day follow-up. Only the open_loop
+            # probe is testing that behaviour; on the recall probes the greeting has already
+            # happened, so leaving it armed would hijack the answer and measure the wrong thing.
+            if probe["metric"] != "open_loop":
+                store.scratchpad.pending_followup = False
         reply = world.chat(agent_id, probe["question"], enforce_range=False)
         world.end_chat(agent_id)
         inspector = reply.get("inspector_debug", {})
@@ -116,7 +121,7 @@ def run_case(case: dict, condition: str, seed: int, *, client: LLMClient | None 
 
 
 def run(conditions: list[str], seeds: list[int], *, limit: int | None = None,
-        warmup_limit: int | None = None, client_factory=None) -> list[dict]:
+        warmup_limit: int | None = None, client_factory=None, on_episode=None) -> list[dict]:
     cases = world_data.benchmark("exp_c_longchat")["cases"]
     if limit:
         cases = cases[:limit]
@@ -125,5 +130,8 @@ def run(conditions: list[str], seeds: list[int], *, limit: int | None = None,
         for condition in conditions:
             for case in cases:
                 client = client_factory() if client_factory else None
-                episodes.append(run_case(case, condition, seed, client=client, warmup_limit=warmup_limit))
+                episode = run_case(case, condition, seed, client=client, warmup_limit=warmup_limit)
+                episodes.append(episode)
+                if on_episode:
+                    on_episode(episode)
     return episodes

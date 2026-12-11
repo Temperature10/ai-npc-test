@@ -156,7 +156,8 @@ def summarize_b(scored: list[dict]) -> list[dict]:
 def summarize_c(scored: list[dict]) -> list[dict]:
     rows = []
     conditions = sorted({r["condition"] for r in scored}, key=_order_key)
-    metrics = ["open_loop", "current", "cause", "history", "no_spurious_loop"]
+    metrics = ["open_loop", "current", "current_direct", "current_generic", "cause", "history",
+               "no_spurious_loop"]
     for condition in conditions:
         subset = [r for r in scored if r["condition"] == condition]
         row = {"condition": condition, "n_episodes": len(subset)}
@@ -169,10 +170,11 @@ def summarize_c(scored: list[dict]) -> list[dict]:
         row["scratchpad_write_accuracy"] = _mean(writes) if writes else None
         loops = [r["open_loop_written"] for r in subset if r.get("open_loop_written") is not None]
         row["open_loop_write_rate"] = _mean(loops) if loops else None
-        if loops and row.get("open_loop_accuracy") is not None:
-            captured = [r for r in subset if r.get("open_loop_written")]
-            row["followup_given_write"] = (
-                _mean([r["open_loop_accuracy"] for r in captured]) if captured else None)
+        # Follow-up rate among the cases where the promise was actually captured. The control
+        # case has no open_loop probe at all, so its rows simply lack the key.
+        captured = [r.get("open_loop_accuracy") for r in subset
+                    if r.get("open_loop_written") and r.get("open_loop_accuracy") is not None]
+        row["followup_given_write"] = _mean(captured) if captured else None
         row["adjacent_repeat_rate"] = _mean([r["adjacent_repeat_rate"] for r in subset])
         row["estimated_usd"] = round(sum(r["estimated_usd"] for r in subset), 6)
         rows.append(row)

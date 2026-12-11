@@ -16,23 +16,58 @@ SKIP_SUFFIXES = (".pyc",)
 
 @dataclass
 class TraceWriter:
+    """Append-only JSONL writer.
+
+    Each episode is encoded to bytes first and handed to a single binary write, so a line can
+    never be torn in half mid-character - a long run that gets interrupted still leaves every
+    completed episode parseable.
+    """
+
     path: Path
+    append: bool = False
 
     def __post_init__(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._handle = self.path.open("w", encoding="utf-8")
+        self._handle = self.path.open("ab" if self.append else "wb")
         self.count = 0
 
     def write(self, episode: dict) -> None:
-        self._handle.write(json.dumps(episode, ensure_ascii=False, sort_keys=True) + "\n")
+        payload = json.dumps(episode, ensure_ascii=False, sort_keys=True).encode("utf-8") + b"\n"
+        self._handle.write(payload)
+        self._handle.flush()
         self.count += 1
 
     def close(self) -> None:
         self._handle.close()
 
 
-def read_episodes(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+def read_episodes(path: Path, *, strict: bool = True) -> list[dict]:
+    """Read a JSONL trace. With strict=False, salvage whatever parses (used by the repair tool)."""
+    episodes: list[dict] = []
+    for raw in path.read_bytes().split(b"\n"):
+        if not raw.strip():
+            continue
+        try:
+            episodes.append(json.loads(raw.decode("utf-8")))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            if strict:
+                raise
+            salvaged = _salvage(raw)
+            if salvaged is not None:
+                episodes.append(salvaged)
+    return episodes
+
+
+def _salvage(raw: bytes) -> dict | None:
+    """A torn line holds a truncated record followed by an intact one; keep the intact one."""
+    text = raw.decode("utf-8", errors="ignore")
+    start = text.find('{"', 1)
+    while start != -1:
+        try:
+            return json.loads(text[start:])
+        except json.JSONDecodeError:
+            start = text.find('{"', start + 1)
+    return None
 
 
 def file_digest(path: Path) -> str:
