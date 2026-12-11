@@ -16,6 +16,7 @@ import socket
 import subprocess
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,6 +77,7 @@ class Harness:
     def __init__(self, page: Page, base: str) -> None:
         self.page = page
         self.base = base
+        self.local_api = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         self.errors: list[str] = []
         self.watch(page)
 
@@ -96,11 +98,11 @@ class Harness:
             self.errors.append(f"console.{message.type}: {message.text} at {message.location.get('url', '')}")
 
     def api(self, path: str, payload: dict | None = None) -> dict:
-        request = self.page.request
-        url = self.base + path
-        response = request.get(url) if payload is None else request.post(url, data=payload)
-        assert response.ok, (response.status, path)
-        return response.json()
+        # Drive setup through loopback independently of the browser's WebGL frame rate.
+        data = json.dumps(payload).encode() if payload is not None else None
+        request = urllib.request.Request(self.base + path, data=data, headers={"Content-Type": "application/json"})
+        with self.local_api.open(request, timeout=10) as response:
+            return json.load(response)
 
     def state(self) -> dict:
         return self.api("/api/state")
@@ -128,16 +130,21 @@ class Harness:
             dialog.get_by_role("button", name=label, exact=False).click()
         assert receipt.value.json()["ok"], receipt.value.json()
 
-    def walk_to_agent(self, agent_id: str) -> None:
-        for _ in range(18):
+    def walk_to_agent(self, agent_id: str, *, wait_for_prompt: bool = False) -> None:
+        deadline = time.monotonic() + 40
+        while time.monotonic() < deadline:
             state = self.state()
             agent = next(a for a in state["agents"] if a["id"] == agent_id)
             player = state["player"]
             if ((agent["x"] - player["x"]) ** 2 + (agent["z"] - player["z"]) ** 2) ** 0.5 <= 2.2:
-                return
+                # E selects the nearest resident. Another NPC may cross our path while we approach.
+                if not wait_for_prompt or self.page.get_by_text(f"与{agent['name']}对话", exact=False).is_visible():
+                    return
             self.api("/api/player/navigate", {"agent_id": agent_id})
-            self.page.wait_for_timeout(900)
-        raise AssertionError(f"could not reach {agent_id}")
+            time.sleep(0.35)
+        hint = self.page.locator(".hint-bar").all_text_contents()
+        raise AssertionError(f"could not reach {agent_id} at {(agent['x'], agent['z'])} "
+                             f"from {(player['x'], player['z'])}; interaction hint: {hint}")
 
     def _wait_until_still(self, steps: int) -> None:
         # One grid cell is 2 m. At 3.6 m/s a long route can exceed twelve seconds.
@@ -151,8 +158,7 @@ class Harness:
 
     def show_coffee_to_herta(self) -> dict:
         # Approach via the same nav endpoint, then use the actual chat and inventory controls.
-        self.walk_to_agent("herta")
-        self.page.get_by_text("与大黑塔对话", exact=False).wait_for()
+        self.walk_to_agent("herta", wait_for_prompt=True)
         self.page.keyboard.press("e")
         panel = self.page.locator(".dialogue")
         panel.locator(".offer-chip").filter(has_text="冰美式").click()
@@ -328,8 +334,7 @@ def check_controls_and_board(harness: Harness, base: str) -> None:
     board.get_by_text("提交表决的终案").wait_for()
 
     page.get_by_role("button", name="关闭", exact=True).click()
-    harness.walk_to_agent("herta")
-    page.get_by_text("与大黑塔对话", exact=False).wait_for()
+    harness.walk_to_agent("herta", wait_for_prompt=True)
     with page.expect_response(lambda r: r.url.endswith("/api/chat/begin")) as opened:
         page.keyboard.press("e")
     assert opened.value.ok
@@ -406,9 +411,11 @@ def main(argv: list[str] | None = None) -> int:
     port = args.port or free_port()
     base = f"http://127.0.0.1:{port}"
     with Server(port), sync_playwright() as playwright:
+        # Use the desktop GPU on Windows; forcing SwiftShader can starve the 5 Hz test server.
+        renderer = ["--enable-gpu", "--use-gl=angle", "--use-angle=d3d11"] if sys.platform == "win32" else ["--use-gl=swiftshader"]
         browser = playwright.chromium.launch(
             headless=not args.headed, channel=args.browser_channel,
-            args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
+            args=[*renderer, "--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
         context = browser.new_context(viewport={"width": 1440, "height": 900})
         page = context.new_page()
         harness = Harness(page, base)
