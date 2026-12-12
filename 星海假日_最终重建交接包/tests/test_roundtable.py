@@ -1,6 +1,11 @@
 """L20 and the C18 question: does one participant's private knowledge change the group's choice?"""
+import json
+
+import pytest
+
 from backend import world_data
 from backend.conditions import get_condition
+from backend.intents import Intent
 from backend.llm_client import LLMClient
 from backend.roundtable import Participant, Roundtable, plan_details, violations
 
@@ -56,6 +61,10 @@ def test_static_case_converges_to_a_plan_everyone_can_accept():
     assert result.metrics["macro_pass"] is True
     assert all(vote["approve"] for vote in result.votes)
     assert len(result.votes) == len(case["participants"])
+    assert result.metrics["proposal_valid"] and not result.metrics["proposal_fallback"]
+    assert result.metrics["fallback_reason"] is None
+    assert result.metrics["raw_proposal"] == {
+        key: result.final_plan[key] for key in ("spot_id", "budget_tier", "activity_id")}
 
 
 def test_baseline_final_proposer_never_uses_blackboard_pruning(monkeypatch):
@@ -155,7 +164,6 @@ def test_structured_vote_is_binding_even_with_contradictory_prose():
 
 
 def test_silent_witness_keeps_private_facts_off_board_and_governs_engine_recheck():
-    from backend.intents import Intent
     class Silent(LLMClient):
         def complete(self, payload, *, kind="chat"):
             intent, usage = super().complete(payload, kind=kind)
@@ -175,3 +183,92 @@ def test_negated_hazard_and_named_surcharge_stay_bound_to_the_public_utterance()
                    "speech": "海滨篝火露台没有积水。古迹观星茶亭原价120币，今日加收35币。"}, 2)
     assert not board.site_tags
     assert board.surcharges == {"ruins_tea_pavilion": 35}
+
+
+def test_changing_private_knowledge_cannot_change_public_scheduling_or_candidates():
+    """Keep the public messages identical while changing who privately objects."""
+    class QuietRoom(LLMClient):
+        def __init__(self):
+            super().__init__()
+            self.moderation = []
+
+        def complete(self, payload, *, kind="chat"):
+            intent, usage = super().complete(payload, kind=kind)
+            if kind == "roundtable_turn":
+                return Intent(speech=f"{payload.agent_name}暂时没有补充。"), usage
+            if kind in ("roundtable_moderator", "roundtable_final"):
+                self.moderation.append(payload.render_messages())
+            return intent, usage
+
+    def meet(holder):
+        _, participants, incident = build("B05")
+        for user in participants:
+            user.incident_text = "仅本人知道的消息" if user.agent_id == holder else ""
+            user.incident_override = incident if user.agent_id == holder else None
+            user.constraints = {"max_cost": 1} if user.agent_id == holder else {}
+            user.personal_forbid = ["smoky"] if user.agent_id == holder else []
+        client = QuietRoom()
+        result = Roundtable(client, get_condition("Ours")).run(
+            topic_id="public-test", topic="周末出游", participants=participants,
+            moderator_mode="policy", initial_proposal=("bonfire_terrace", "tier2_190", "tea_and_photo"),
+            truth_incident=incident)
+        assert len(client.moderation) == 3
+        assert "仅本人知道的消息" not in json.dumps(client.moderation, ensure_ascii=False)
+        assert [vote["agent_id"] for vote in result.votes if vote["violated_constraint"]] == [holder]
+        return ([row for row in result.turns if row["role_type"] != "vote"], client.moderation,
+                result.blackboard_history, result.metrics["raw_proposal"])
+
+    assert meet("zhongli") == meet("nicole")
+
+
+def test_public_objection_changes_review_order_without_monopolising_the_floor():
+    class PublicConcern(LLMClient):
+        def complete(self, payload, *, kind="chat"):
+            intent, usage = super().complete(payload, kind=kind)
+            if kind == "roundtable_turn" and payload.agent_id == "nicole":
+                intent.speech = "海滨篝火露台这个选项让我有顾虑。"
+            return intent, usage
+
+    _, result = run("B01", "policy", PublicConcern())
+    speakers = [row["speaker"] for row in result.turns if 6 <= row["turn"] <= 8]
+    assert speakers[0] == "nicole" and len(set(speakers)) == 3
+    assert set(result.metrics["participant_turns"].values()) == {2}
+
+
+@pytest.mark.parametrize("mode", ["none", "rule", "policy"])
+@pytest.mark.parametrize(("raw", "reason"), [
+    (None, "missing_proposal"),
+    ({"spot_id": "imaginary", "budget_tier": "tier2_190", "activity_id": "tea_and_photo"}, "invalid_proposal"),
+])
+def test_fallback_preserves_model_submission_and_budget(mode, raw, reason):
+    class InvalidProposal(LLMClient):
+        def complete(self, payload, *, kind="chat"):
+            intent, usage = super().complete(payload, kind=kind)
+            if kind == "roundtable_final":
+                self.ballot = payload.feasible_plans
+                intent.proposed_plan = raw
+            return intent, usage
+
+    client = InvalidProposal()
+    _, result = run("B01", mode, client)
+    metrics = json.loads(json.dumps(result.metrics))
+    assert metrics["raw_proposal"] == raw and metrics["fallback_reason"] == reason
+    assert metrics["proposal_fallback"] and not metrics["proposal_valid"]
+    assert metrics["candidate_count"] == len(client.ballot)
+    assert all(result.final_plan[key] == value for key, value in client.ballot[0].items())
+    assert client.ledger.summary()["total_calls"] == 15
+
+
+def test_no_publicly_feasible_candidate_retains_ballots_but_cannot_settle():
+    _, participants, _ = build("B01")
+    client = LLMClient()
+    result = Roundtable(client, get_condition("Ours")).run(
+        topic_id="budget-test", topic="周末出游", participants=participants, moderator_mode="policy",
+        initial_proposal=("bonfire_terrace", "tier2_190", "tea_and_photo"), player_suggestion="预算上限 1 币。")
+    assert result.metrics["candidate_count"] == 0
+    assert result.metrics["fallback_reason"] == "no_publicly_feasible_plan"
+    assert not result.blackboard_history["publicly_feasible"]
+    assert not result.final_plan["delivered"] and not result.metrics["all_approve"]
+    assert len(result.votes) == 4 and all(vote["model_approve"] for vote in result.votes)
+    assert not any(vote["approve"] for vote in result.votes)
+    assert client.ledger.summary()["total_calls"] == 15

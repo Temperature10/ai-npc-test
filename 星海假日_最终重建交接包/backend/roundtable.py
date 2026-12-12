@@ -1,7 +1,7 @@
 """Four-way travel-planning roundtable with three moderator policies (course track C18).
 
-Private evidence can raise an individual participant's bid to speak. Only disclosed facts enter
-the shared board; the engine checks the complete state independently at the final vote.
+Moderation sees the public transcript and speaker counts. Private evidence only goes to
+its holder, and the engine checks the complete state independently at the final vote.
 """
 from __future__ import annotations
 
@@ -22,6 +22,12 @@ MODERATOR_TEMPLATES = [
     "各位，先把目的地、预算和活动三件事分开说清楚帕。",
     "时间过半了，请还没表态的旅客补充一下自己的条件帕。",
 ]
+PUBLIC_MODERATION = (
+    "帕姆只能依据公开发言和黑板主持。请大家主动说明对草案的异议、涉及的地点和消息来源，"
+    "转述的消息应注明待核实。每人都有复核机会，有公开顾虑的旅客优先。"
+)
+
+
 @dataclass
 class Participant:
     agent_id: str
@@ -170,6 +176,30 @@ def _plan_ids(plan: tuple[str, str, str]) -> dict:
     return dict(zip(PLAN_KEYS, plan))
 
 
+def _next_speaker(counts: dict[str, int], transcript: list[dict], draft: dict | None = None) -> str:
+    """Choose from public IDs only. Break ties by seating order outside draft review."""
+    if draft is None:
+        order = sorted(counts, key=counts.get)
+        if len(order) > 1 and transcript and transcript[-1]["speaker"] == order[0]:
+            return order[1]
+        return order[0]
+
+    lines = [entry for entry in transcript if entry["speaker"] in counts]
+    latest = {entry["speaker"]: entry["speech"] for entry in lines}
+    repeated = None
+    if len(lines) >= 2 and _similarity(lines[-1]["speech"], lines[-2]["speech"]) >= REPEAT_SIMILARITY:
+        repeated = lines[-1]["speaker"]
+
+    def priority(agent_id: str) -> tuple:
+        speech = latest.get(agent_id, "")
+        names_venue = draft["spot_id"] in speech or draft["spot_label"] in speech
+        objection = _affirmed(speech, ("反对", "顾虑", "担心", "有风险", "需要复核", "不同意"))
+        return (-counts[agent_id], agent_id != repeated, objection, names_venue)
+
+    # Insertion order is the public seating order and breaks otherwise identical bids.
+    return max(counts, key=priority)
+
+
 @dataclass
 class ConstraintBlackboard:
     max_budget: int | None = None
@@ -295,15 +325,18 @@ class Roundtable:
         cards = world_data.characters()
         transcript: list[dict] = []
         turns: list[dict] = []
-        counts = {p.agent_id: 0 for p in participants}
+        residents = {p.agent_id: p for p in participants}
+        counts = dict.fromkeys(residents, 0)
         interventions = 0
         moderator_id = "pompom"
         moderator_card = cards[moderator_id]
 
-        if not participants or len({p.agent_id for p in participants}) != len(participants):
+        if not participants or len(residents) != len(participants):
             raise ValueError("圆桌参与者必须非空且不能重复")
         if moderator_mode not in {"none", "rule", "policy"}:
             raise ValueError("未知圆桌模式")
+        if not all(_menu().get(section) for section in ("spots", "budgets", "activities")):
+            raise ValueError("圆桌菜单缺少可表决的地点、预算或活动")
         max_turns = min(10, max(1, max_turns))
         board = ConstraintBlackboard() if moderator_mode == "policy" else None
         snapshots = []
@@ -326,7 +359,7 @@ class Roundtable:
                 details = board.public_details(draft)
                 line = f"初稿：{details['spot_label']}、{details['budget_label']}、{details['activity_label']}。"
                 payload = self._moderator_payload(moderator_card, topic, turn, max_turns, transcript,
-                                                  "请参与者按各自掌握的情况提出具名异议。")
+                                                  PUBLIC_MODERATION)
                 payload.public_board = json.dumps(board.snapshot(), ensure_ascii=False)
                 intent, _ = self.client.complete(payload, kind="roundtable_moderator")
                 self._append(transcript, turns, moderator_id, moderator_card["name"], line + intent.speech, turn, "moderator")
@@ -350,17 +383,19 @@ class Roundtable:
                 self._append(transcript, turns, moderator_id, moderator_card["name"], intent.speech, turn, "moderator")
                 interventions += 1
             else:
-                speaker = self._next_speaker(participants, counts, transcript)
                 directive = ""
                 critique = None
                 if board and board.draft_plan and 6 <= turn <= 8:
                     draft = tuple(board.draft_plan[k] for k in PLAN_KEYS)
-                    speaker = self._conflict_speaker(participants, counts, transcript, board, draft)
-                    directive = f"{speaker.name}，请核对草案，具体说明影响方案的约束或场地变化。"
                     critique = board.public_details(draft)
+                    speaker = residents[_next_speaker(counts, transcript, critique)]
+                    directive = f"{speaker.name}，请核对草案，具体说明影响方案的约束或场地变化。"
+                    # Only the selected participant gets to evaluate the draft with private facts.
                     critique["self_violations"] = violations(
                         plan_details(draft, speaker.incident_override) if speaker.incident_override else critique,
                         speaker.constraints, speaker.personal_forbid)
+                else:
+                    speaker = residents[_next_speaker(counts, transcript)]
                 payload = self._participant_payload(speaker, topic, turn, max_turns, transcript, directive)
                 if board:
                     payload.public_board = json.dumps(board.snapshot(), ensure_ascii=False)
@@ -381,10 +416,11 @@ class Roundtable:
                 if entry["speaker"] in counts or entry["speaker"] == "player":
                     public.observe(entry, 0)
         discussed = list(reversed(_proposals_in(transcript)))
+        review_plan = initial
         if board:
-            draft = [tuple(board.draft_plan[k] for k in PLAN_KEYS)] if board.draft_plan else initial
-            feasible = board.candidates([*draft, *discussed])
-            options = feasible or draft or enumerate_plans()
+            if board.draft_plan:
+                review_plan = [tuple(board.draft_plan[k] for k in PLAN_KEYS)]
+            options = board.candidates([*review_plan, *discussed])
         else:
             # A baseline can propose anything on the menu. Order by what was said;
             # giving it the solver's preferred feasible plan would expose the intervention.
@@ -393,16 +429,30 @@ class Roundtable:
         card = cards[proposer.agent_id] if proposer else moderator_card
         proposal = (self._participant_payload(proposer, topic, max_turns + 1, max_turns, transcript, "")
                     if proposer else self._moderator_payload(card, topic, max_turns + 1, max_turns, transcript, ""))
-        proposal.feasible_plans = [_plan_ids(option) for option in options]
+        # Preserve the proposal and four vote slots even when the public demands conflict.
+        # The audit ballot is a legal menu combination, but it cannot settle the quest.
+        ballot = options or review_plan or enumerate_plans()[:1]
+        if not options:
+            proposal.moderator_directive = "公开约束无解。保留原案供表决记录，说明尚待协商。"
+        proposal.feasible_plans = [_plan_ids(option) for option in ballot]
         proposal.menu_text = menu_text()
         proposal.public_board = json.dumps(board.snapshot(), ensure_ascii=False) if board else ""
         intent, _ = self.client.complete(proposal, kind="roundtable_final")
-        suggested = tuple((intent.proposed_plan or {}).get(k) for k in PLAN_KEYS)
-        plan = suggested if suggested in options else options[0]
+        raw = intent.proposed_plan
+        suggested = tuple((raw or {}).get(k) for k in PLAN_KEYS)
+        fallback_reason = None
+        if not options:
+            fallback_reason = "no_publicly_feasible_plan"
+        elif raw is None:
+            fallback_reason = "missing_proposal"
+        elif suggested not in options:
+            fallback_reason = "invalid_proposal"
+        plan = ballot[0] if fallback_reason else suggested
         details_public = public.public_details(plan)
         details_truth = plan_details(plan, truth_incident)
         plan_label = " + ".join(details_public[key] for key in ("spot_label", "budget_label", "activity_label"))
-        self._append(transcript, turns, proposal.agent_id, card["name"], f"终案：{plan_label}。", max_turns+1, "proposal")
+        title = "终案" if options else "公开约束无解，暂存待议方案"
+        self._append(transcript, turns, proposal.agent_id, card["name"], f"{title}：{plan_label}。", max_turns+1, "proposal")
         hazard_spots = set(public.site_tags) | set(public.surcharges)
         votes = []
         for participant in participants:
@@ -418,7 +468,7 @@ class Roundtable:
                 "agent_id": participant.agent_id,
                 "name": participant.name,
                 "model_approve": model_approve,
-                "approve": model_approve and not engine_violations,
+                "approve": bool(options) and model_approve and not engine_violations,
                 "violated_constraint": "；".join(engine_violations),
                 "knew_incident": knows_incident,
                 "reason": intent.speech,
@@ -427,40 +477,23 @@ class Roundtable:
                           "role_type": "vote", "speech": intent.speech})
 
         metrics = self._metrics(participants, transcript, counts, votes, details_truth, interventions)
-        final_plan = dict(details_truth)
-        final_plan["delivered"] = True
+        metrics.update({
+            "raw_proposal": raw,
+            "candidate_count": len(options),
+            "proposal_valid": fallback_reason is None,
+            "proposal_fallback": fallback_reason is not None,
+            "fallback_reason": fallback_reason,
+            "delivered": bool(options) and metrics["delivered"],
+        })
+        final_plan = dict(details_truth, delivered=metrics["delivered"])
         metrics["dissent_rate"] = sum(not v["model_approve"] for v in votes) / len(votes)
-        history = {**board.snapshot(), "snapshots": snapshots, "publicly_feasible": bool(feasible)} if board else None
+        history = {**board.snapshot(), "snapshots": snapshots, "publicly_feasible": bool(options)} if board else None
         return RoundtableResult(topic_id, moderator_mode, turns, final_plan, votes, metrics, history)
 
     # -- helpers -----------------------------------------------------------
     def _append(self, transcript, turns, speaker_id, name, speech, turn_index, role_type) -> None:
         transcript.append({"speaker": speaker_id, "name": name, "speech": speech})
         turns.append({"turn": turn_index, "speaker": speaker_id, "role_type": role_type, "speech": speech})
-
-    def _next_speaker(self, participants, counts, transcript) -> Participant:
-        order = sorted(participants, key=lambda p: (counts[p.agent_id], participants.index(p)))
-        last = next((entry["speaker"] for entry in reversed(transcript)), None)
-        if len(order) > 1 and order[0].agent_id == last:
-            return order[1]
-        return order[0]
-
-    def _conflict_speaker(self, participants, counts, transcript, board, draft) -> Participant:
-        lines = [entry for entry in transcript if entry["speaker"] in counts]
-        repeating = (lines[-1]["speaker"] if len(lines) >= 2 and
-                     _similarity(lines[-1]["speech"], lines[-2]["speech"]) >= REPEAT_SIMILARITY else None)
-        public = board.public_details(draft)
-
-        def priority(person: Participant) -> int:
-            evidence = person.incident_override or {}
-            own_lines = " ".join(e["speech"] for e in lines if e["speaker"] == person.agent_id)
-            has_news = (evidence.get("target_spot_id") == draft[0]
-                        and not _incident_voiced(person, own_lines))
-            details = plan_details(draft, evidence) if evidence else public
-            conflict = bool(violations(details, person.constraints, person.personal_forbid))
-            return (4 * has_news + 3 * conflict + 2 * (counts[person.agent_id] == min(counts.values()))
-                    - 5 * (person.agent_id == repeating))
-        return max(participants, key=lambda p: (priority(p), -counts[p.agent_id]))
 
     def _moderator_payload(self, card, topic, turn_index, max_turns, transcript, directive) -> RoundtablePayload:
         return RoundtablePayload(

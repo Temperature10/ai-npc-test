@@ -62,6 +62,7 @@ export interface StarbookPost {
 }
 
 export interface WorldTick {
+  companion?: { agent_id: string; destination: string; remaining_ticks: number; waiting: boolean } | null;
   type: "world_tick";
   tick: number;
   seed: number;

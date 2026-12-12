@@ -43,7 +43,9 @@ export const api = {
     post<{ ok: boolean; agent_id: string; session_epoch: number }>("/api/chat/begin", { target_agent_id: agentId }),
   endChat: (agentId: string) =>
     post<{ ok: boolean }>("/api/chat/end", { target_agent_id: agentId, player_message: "" }),
-  acceptQuest: (questId: string) => post<Record<string, unknown>>("/api/quest/accept", { quest_id: questId }),
+  endCompanion: (agentId: string) =>
+    post<{ ok: boolean; error?: string }>("/api/companion/end", { target_agent_id: agentId }),
+  acceptQuest: (questId: string) => post<{ ok: boolean; already?: boolean; error?: string }>("/api/quest/accept", { quest_id: questId }),
   checkin: (landmarkId?: string) =>
     post<Record<string, unknown>>("/api/quest/checkin", { landmark_id: landmarkId ?? null }),
   buy: (itemId: string) => post<Record<string, unknown>>("/api/shop/buy", { item_id: itemId }),

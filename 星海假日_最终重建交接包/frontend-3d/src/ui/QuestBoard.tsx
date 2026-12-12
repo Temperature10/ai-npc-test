@@ -1,6 +1,19 @@
 import { useState } from "react";
 
 import type { QuestFrame } from "../types";
+import "./quest.css";
+
+const routes = { office: "万事屋", visit: "假日寻访", table: "海风圆桌" } as const;
+type Route = keyof typeof routes;
+
+function routeOf(quest: QuestFrame): Route {
+  if (quest.track === "side") return "visit";
+  return quest.quest_id === "Q4_weekend_trip" ? "table" : "office";
+}
+
+function nextStep(quest: QuestFrame) {
+  return quest.steps?.[quest.stage] ?? quest.description;
+}
 
 export function QuestBoard({ mainline, side, activeQuest, onAccept, sideCoins }: {
   mainline: QuestFrame[];
@@ -9,55 +22,97 @@ export function QuestBoard({ mainline, side, activeQuest, onAccept, sideCoins }:
   onAccept: (questId: string) => void;
   sideCoins: number;
 }) {
-  const [tab, setTab] = useState<"mainline" | "side">("mainline");
-  const quests = tab === "mainline" ? mainline : side;
+  const all = [...mainline, ...side];
+  const tracked = all.find((q) => q.quest_id === activeQuest && q.accepted && !q.completed);
+  const [tab, setTab] = useState<Route>(tracked ? routeOf(tracked) : "office");
+  const [folded, setFolded] = useState(false);
+  const quests = all.filter((q) => routeOf(q) === tab);
+  const canPractice = !mainline.find((q) => routeOf(q) === "table")?.accepted;
+  const guide = {
+    office: "按顺序完成三份委托，解锁海风圆桌。靠近居民按 E 对话。",
+    visit: `任选一项，问路后到场签到。寻访独立结算，已获得 ${sideCoins} 币。`,
+    table: canPractice
+      ? "完成万事屋三份委托后可接取。现在按 G 也能练习，练习不结算奖励。"
+      : "按 G 打开圆桌。选出符合限制的方案，争取四人一致赞成。",
+  };
 
   return (
-    <div className="panel quest-board">
-      <div className="tabs">
-        <div className={`tab ${tab === "mainline" ? "active" : ""}`} onClick={() => setTab("mainline")}>
-          主线委托 Q1–Q4
-        </div>
-        <div className={`tab ${tab === "side" ? "active" : ""}`} onClick={() => setTab("side")}>
-          假日寻访 S1–S3
-        </div>
-      </div>
-      {tab === "side" && (
-        <p style={{ fontSize: 11.5, color: "var(--muted)", margin: "0 0 8px" }}>
-          支线账目独立结算，已得 {sideCoins} 币。寻访期间不高亮终点，靠问路与 3D 指向标抵达后按 F 签到。
-        </p>
+    <aside className="panel quest-board" aria-label="委托手帐">
+      <button className="quest-toggle" aria-expanded={!folded} onClick={() => setFolded(!folded)}>
+        <strong>委托手帐</strong>
+        <span>已完成 {all.filter((q) => q.completed).length}/{all.length}</span>
+        {folded ? "展开" : "收起"}
+      </button>
+      {tracked && (folded || routeOf(tracked) !== tab) && (
+        <button className="quest-current" onClick={() => { setTab(routeOf(tracked)); setFolded(false); }}>
+          <strong>追踪 · {tracked.title}</strong>
+          {nextStep(tracked)}
+        </button>
       )}
-      {quests.map((quest) => (
-        <div key={quest.quest_id} data-quest-id={quest.quest_id} className={`quest-card ${quest.completed ? "done" : ""}`}>
-          <h4>
-            {quest.title}
-            {quest.quest_id === activeQuest && <span className="chip" style={{ marginLeft: 6 }}>进行中</span>}
-          </h4>
-          <p>{quest.description}</p>
-          {quest.steps && (
-            <ol className="steps">
-              {quest.steps.map((step, index) => (
-                <li key={step} style={{ color: index < quest.stage ? "var(--ok)" : undefined }}>
-                  {index < quest.stage ? "✓ " : ""}
-                  {step}
-                </li>
-              ))}
-            </ol>
-          )}
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 11.5, color: "var(--gold)" }}>+{quest.reward_coins} 币</span>
-            {quest.completed ? (
-              <span style={{ fontSize: 11.5, color: "var(--ok)" }}>已完成</span>
-            ) : quest.accepted ? (
-              <span style={{ fontSize: 11.5, color: "var(--muted)" }}>已接取</span>
-            ) : (
-              <button className="action" onClick={() => onAccept(quest.quest_id)}>
-                接取
-              </button>
-            )}
-          </div>
+      {!folded && <>
+        <div className="tabs" role="group" aria-label="玩法路线">
+          {(Object.keys(routes) as Route[]).map((id) => (
+            <button key={id} className={`tab ${tab === id ? "active" : ""}`}
+              aria-pressed={tab === id} onClick={() => setTab(id)}>
+              {routes[id]}
+            </button>
+          ))}
         </div>
-      ))}
-    </div>
+        <div className="quest-list" key={tab}>
+          <p className="quest-guide">{guide[tab]}</p>
+          {quests.map((quest) => {
+            const current = quest === tracked;
+            const lockedBy = quest.track === "mainline" && !quest.accepted
+              ? mainline.slice(0, mainline.indexOf(quest)).find((q) => !q.completed)
+              : undefined;
+            const status = quest.completed ? "done" : current ? "tracking" : lockedBy ? "locked" : "";
+            return (
+              <article key={quest.quest_id} data-quest-id={quest.quest_id} className={`quest-card ${status}`}>
+                <header>
+                  <h4><span>{quest.quest_id.split("_")[0]}</span> {quest.title.replace(/^【.+?】/, "")}</h4>
+                  <span>+{quest.reward_coins} 币</span>
+                </header>
+                {quest.completed ? <p className="quest-paid">✓ 已完成</p> :
+                  lockedBy ? <p>未解锁 · 先完成「{lockedBy.title}」</p> :
+                    <p className="quest-step">
+                      {quest.accepted && <b>
+                        {current ? "追踪中" : "已接取"}
+                        {quest.steps?.length ? ` ${quest.stage + 1}/${quest.steps.length}` : ""}
+                      </b>}
+                      {nextStep(quest)}
+                    </p>
+                }
+                {!quest.completed && !lockedBy && (
+                  <div className="quest-actions">
+                    {!current && (
+                      <button className={`action${quest.accepted ? " ghost" : ""}`}
+                        onClick={() => onAccept(quest.quest_id)}>
+                        {quest.accepted ? "继续追踪" : "接取"}
+                      </button>
+                    )}
+                    <details>
+                      <summary>查看委托</summary>
+                      <p>{quest.description}</p>
+                      <ol className="steps">
+                        {quest.steps?.map((step, index) => (
+                          <li key={index} aria-current={index === quest.stage ? "step" : undefined}>
+                            {index < quest.stage ? "✓ " : ""}{step}
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                  </div>
+                )}
+              </article>
+            );
+          })}
+          {tab === "office" && quests.every((q) => q.completed) && (
+            <button className="action" onClick={() => setTab("table")}>
+              前往海风圆桌 →
+            </button>
+          )}
+        </div>
+      </>}
+    </aside>
   );
 }

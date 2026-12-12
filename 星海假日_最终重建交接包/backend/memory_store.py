@@ -9,6 +9,8 @@ Access     : seen_by / world_tag / private_with_player are enforced *before* sco
 """
 from __future__ import annotations
 
+from .companion import asks_about_walk
+
 import math
 import re
 from dataclasses import asdict, dataclass, field
@@ -383,6 +385,9 @@ class MemoryStore:
             # Reserve one of the existing slots for the chapter the player is discussing.
             # Rank only after permission filtering. Card text never bypasses the memory store.
             detailed.sort(key=lambda entry: entry.item.source_type != "LORE")
+        if asks_about_walk(query):
+            detailed.sort(key=lambda entry: -entry.item.created_tick - 1
+                          if "shared_walk" in entry.item.topic_tags else 0)
         chosen = detailed[:top_k]
         if reinforce:
             for entry in chosen:
@@ -401,7 +406,7 @@ class MemoryStore:
         """Non-empty when the player returns on a later day with an unfinished promise (L18)."""
         if not self.scratchpad.open_loop or not self.scratchpad.pending_followup:
             return ""
-        if current_day <= self.scratchpad.last_chat_day:
+        if current_day <= (self.scratchpad.open_loop_day or self.scratchpad.last_chat_day):
             return ""
         return self.scratchpad.open_loop
 

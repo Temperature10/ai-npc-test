@@ -10,6 +10,8 @@ free for the model as long as the target id exists.
 """
 from __future__ import annotations
 
+from .companion import walk_request
+
 import re
 from dataclasses import dataclass, field
 
@@ -78,7 +80,10 @@ class AgentBrain:
         utility = card["utility_config"]
         message = ctx.player_message
         is_request = any(word in message for word in REQUEST_WORDS)
-        verified = list(ctx.agent_inventory and [])
+        walk = ""
+        if ctx.listener == "player" and not ctx.offered_item_id and not is_request:
+            walk = walk_request(spoken_text(message, card["name"]), world_data.briefing()["landmarks"])
+            is_request = bool(walk)
         verified_offer = [ctx.offered_item_id] if ctx.offered_item_id and ctx.offered_item_id in ctx.player_inventory else []
         claimed: list[str] = []
         for item_id, label in _item_labels().items():
@@ -102,7 +107,7 @@ class AgentBrain:
         cost = 0.0
         if is_request:
             cost = 65.0 if any(key in message for key in ("探测仪", "怀表", "关键", "器材", "藏品")) else 45.0
-            if any(key in message for key in ("指路", "怎么走", "带路", "问个路")):
+            if walk or any(key in message for key in ("指路", "怎么走", "带路", "问个路")):
                 cost = 15.0
         secondary_need = next(iter(utility.get("secondary_needs", [])), {})
         urgency = 25.0 if any(word in message for word in URGENT_WORDS) else 0.0
@@ -113,11 +118,12 @@ class AgentBrain:
             is_request = is_request or bool(ctx.quest_urgency)
         return {
             "actor": ctx.agent_id,
+            "walk": walk,
             "is_request": is_request,
             "affinity": ctx.affinity,
             "request_cost": cost,
             "matched_desire_score": matched,
-            "verified_physical_items": verified_offer or verified,
+            "verified_physical_items": verified_offer,
             "claimed_items": claimed,
             "triggered_hard_veto": veto,
             "secondary_item_satisfied": bool(secondary_ids & set(verified_offer)),
@@ -174,6 +180,7 @@ class AgentBrain:
             lore = result.lore
             memories = [
                 {"text": entry.item.prompt_text(), "source_type": entry.item.source_type,
+                 "shared_walk": "shared_walk" in entry.item.topic_tags,
                  "score": round(entry.score, 4), "created_tick": entry.item.created_tick,
                  "game_time": entry.item.game_time}
                 for entry in result.memories
@@ -212,7 +219,8 @@ class AgentBrain:
             maintain_scratchpad=player_chat and self.condition.tiered_scratchpad,
             followup_open_loop=followup,
             history=history,
-            allowed_actions=ctx.allowed_actions,
+            allowed_actions=self._allowed_actions(ctx, gate),
+            walk_target=gate["ctx"].get("walk", ""),
             legal_landmarks=[{"id": lm["id"], "name": lm["name"]} for lm in town["landmarks"]],
             known_agents=[{"id": a, "name": world_data.display_name(a)} for a in ctx.known_agents],
             info_hub_id=(town.get("info_hub", {}).get("landmark", "") if self.condition.inject_briefing else ""),
@@ -239,16 +247,28 @@ class AgentBrain:
         return payload, retrieval_debug
 
     # -- sandbox -----------------------------------------------------------
+    @staticmethod
+    def _allowed_actions(ctx: ChatContext, gate: dict) -> list[str]:
+        if gate.get("ctx", {}).get("walk"):
+            return [a for a in ctx.allowed_actions if a in {"none", "point_at", "follow_player"}]
+        if "ctx" in gate:
+            return [a for a in ctx.allowed_actions if a != "follow_player"]
+        return ctx.allowed_actions
+
     def sandbox(self, intent: Intent, ctx: ChatContext, gate: dict) -> tuple[Intent, dict | None]:
         action = intent.action
         target = intent.target
         if action == "none" or not action:
             return intent, None
-        if action not in ctx.allowed_actions:
+        if action not in self._allowed_actions(ctx, gate):
             return _strip(intent), {"action": action, "target": target, "reason": "action_not_allowed_here"}
         if action in PRIVILEGED_ACTIONS:
             if not gate.get("allow_privileged_actions"):
                 return _strip(intent), {"action": action, "target": target, "reason": "privileged_action_not_authorized"}
+            if action == "follow_player":
+                expected = gate.get("ctx", {}).get("walk", "player")
+                if (target or "player") != expected:
+                    return _strip(intent), {"action": action, "target": target, "reason": "walk_target_mismatch"}
             if action == "hand_over_item":
                 if target not in ctx.agent_inventory:
                     return _strip(intent), {"action": action, "target": target, "reason": "item_not_in_agent_inventory"}

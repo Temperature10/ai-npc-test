@@ -49,6 +49,11 @@ CONDITIONS: dict[str, Condition] = {
 }
 
 
+# The C1 matched pair differs only in access to current, visible state.
+CONDITIONS["C1_retrieval"] = CONDITIONS["B1_static"].with_(
+    name="C1_retrieval", enable_state_rag=True)
+
+
 def get_condition(name: str) -> Condition:
     if name not in CONDITIONS:
         raise KeyError(f"unknown condition {name!r}; available: {sorted(CONDITIONS)}")

@@ -17,7 +17,9 @@ const QUICK_LINES = [
   "这事该找谁打听？",
 ];
 
-export function DialoguePanel({ agent, player, reply, pending, error, provider, onSend, onClose }: {
+export function DialoguePanel({ agent, player, reply, pending, error, provider, pointedPlace, defaultPlace, onSend, onClose }: {
+  pointedPlace?: string;
+  defaultPlace?: string;
   agent: AgentFrame;
   player: PlayerFrame;
   reply: ChatReply | null;
@@ -31,6 +33,8 @@ export function DialoguePanel({ agent, player, reply, pending, error, provider, 
   const [offered, setOffered] = useState<string | null>(null);
   const [mode, setMode] = useState<"show" | "gift">("show");
   const input = useRef<HTMLInputElement>(null);
+  const destination = pointedPlace ?? defaultPlace;
+  const invite = !offered && agent.id !== "bangboo" && reply?.action !== "follow_player";
 
   useEffect(() => {
     input.current?.focus();
@@ -76,7 +80,9 @@ export function DialoguePanel({ agent, player, reply, pending, error, provider, 
         )}
         {!pending && reply?.action && reply.action !== "none" && (
           <div style={{ marginTop: 6, fontSize: 11.5, color: "var(--gold)" }}>
-            动作：{reply.action} → {reply.target || "（无目标）"}
+            {reply.action === "follow_player" ? "已约好同行 · 按 Esc 结束对话后出发" :
+              reply.action === "point_at" && pointedPlace ? `指向 · ${pointedPlace}` :
+              `动作：${reply.action} → ${reply.target || "（无目标）"}`}
           </div>
         )}
       </div>
@@ -102,8 +108,9 @@ export function DialoguePanel({ agent, player, reply, pending, error, provider, 
       )}
 
       <div className="quick-row">
-        {QUICK_LINES.map((line) => (
-          <span key={line} onClick={() => setText(line)}>
+        {[...(invite && destination ? [`带我去${destination}吧`] : []),
+          ...(invite ? ["陪我走走吧"] : []), ...QUICK_LINES].map((line) => (
+          <span key={line} onClick={() => { setText(line); input.current?.focus(); }}>
             {line}
           </span>
         ))}

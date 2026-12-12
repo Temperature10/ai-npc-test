@@ -10,14 +10,14 @@ from __future__ import annotations
 import math
 import random
 from concurrent.futures import Executor, Future
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 
 from .agent_brain import AgentBrain, ChatContext, ChatResult
+from .companion import Companion
 from .conditions import Condition, get_condition
 from .config import (
     ENCOUNTER_PAIR_COOLDOWN_TICKS,
     ENCOUNTER_RANGE,
-    FOLLOW_LEASE_TICKS,
     INTERACT_RANGE,
     ITEM_LABELS,
     MINUTES_PER_TICK,
@@ -72,8 +72,7 @@ class Agent:
     session_epoch: int = 0
     talking_to_player: bool = False
     schedule_frozen_until: int = 0
-    follow_until: int = 0
-    following: bool = False
+    move_goal: str = ""
     pair_cooldowns: dict[str, int] = field(default_factory=dict)
     sighting_log: dict[str, int] = field(default_factory=dict)
     repeat_nag: int = 0
@@ -159,6 +158,7 @@ class WorldEngine:
         # Face the agency (north) on spawn so the first frame looks at the town, not the sea.
         self.player = Player(x=spawn_world[0], z=spawn_world[1], rot_y=math.pi)
         self.agents: dict[str, Agent] = {}
+        self.companion: Companion | None = None
         self.memories: dict[str, MemoryStore] = {}
         self._build_agents()
         self.quests = QuestDirector(self)
@@ -305,14 +305,21 @@ class WorldEngine:
         if self.encounter and agent.id in (self.encounter.speaker.id, self.encounter.listener.id):
             agent.anim = "talk" if agent.bubble_text else "idle"
             return
-        if agent.following and self.tick < agent.follow_until:
-            self._walk_towards(agent, self.player.pos, stop_at=2.0)
-            agent.state = "FOLLOW"
+        if self.companion and self.companion.agent_id == agent.id:
+            self._update_companion(agent, self.companion)
             return
-        if agent.following and self.tick >= agent.follow_until:
-            agent.following = False
+        if agent.move_goal:
+            destination = agent.move_goal
+            goal = (self.map.approach_world(destination) if destination in self.map.landmarks
+                    else self.agents[destination].pos)
+            if distance(agent.pos, goal) > 1.5:
+                self._walk_towards(agent, goal)
+                return
+            agent.path.clear()
+            agent.move_goal = ""
+            agent.state, agent.anim = "IDLE", "idle"
             agent.target_landmark = None
-            self.log_event(f"{agent.name}结束同行，回到自己的行程。")
+            return
 
         agent.energy = max(0.0, agent.energy - 0.02)
         if agent.state == "RESTING":
@@ -351,6 +358,43 @@ class WorldEngine:
             if self.map.walkable(gx, gz):
                 return self.map.grid_to_world(gx, gz)
         return self.map.approach_world(landmark_id)
+
+    def end_companion(self, agent_id: str) -> dict:
+        if not self.companion or self.companion.agent_id != agent_id:
+            return {"ok": False, "error": "同行已结束或已切换。"}
+        agent = self.agents[agent_id]
+        self.companion = None
+        agent.path.clear()
+        agent.target_landmark = None
+        if not agent.talking_to_player:
+            agent.state, agent.anim = "IDLE", "idle"
+        self.log_event(f"{agent.name}结束同行，回到自己的行程。")
+        return {"ok": True}
+
+    def _update_companion(self, agent: Agent, trip: Companion) -> None:
+        if self.paused_by_chat or self.dialogue_target:
+            agent.state, agent.anim = "WAITING", "idle"
+            return
+        goal = self.map.approach_world(trip.destination) if trip.destination else self.player.pos
+        step = trip.next_step(distance(agent.pos, self.player.pos), distance(agent.pos, goal) <= 0.3,
+                              distance(self.player.pos, goal))
+        if step in {"follow", "guide"}:
+            self._walk_towards(agent, goal, stop_at=2.0 if step == "follow" else 0.3)
+            agent.state = "FOLLOW" if step == "follow" else "GUIDING"
+        elif step == "wait":
+            agent.state, agent.anim = "WAITING", "idle"
+            agent.rot_y = heading_to(agent.pos, self.player.pos)
+        else:
+            self.end_companion(agent.id)
+            if step == "arrived":
+                name = self.map.landmark_name(trip.destination)
+                self.memories[agent.id].add(
+                    f"我和联络官一起走到了{name}。", "WITNESS", self.tick, self.game_time_label(),
+                    seen_by=[agent.id], private_with_player=True, topic_tags=["shared_walk"],
+                    event_location=trip.destination)
+                agent.bubble_text = f"到了，这里就是{name}。"
+                agent.bubble_until = self.tick + BUBBLE_MIN_TICKS
+                self.log_event(f"你和{agent.name}一起抵达了{name}。")
 
     def _set_path(self, agent: Agent, goal: tuple[float, float]) -> None:
         agent.path = path_world(self.map, agent.pos, goal)
@@ -809,8 +853,17 @@ class WorldEngine:
             agent.affinity = min(100.0, agent.affinity + 5)
             self.log_event(f"{agent.name}把{ITEM_LABELS.get(intent.target, intent.target)}交给了联络官。")
         elif intent.action == "follow_player":
-            agent.following = True
-            agent.follow_until = self.tick + FOLLOW_LEASE_TICKS
+            if self.companion:
+                self.end_companion(self.companion.agent_id)
+            destination = intent.target if intent.target in self.map.landmarks else ""
+            self.companion = Companion(agent.id, destination)
+            agent.path.clear()
+            agent.move_goal = ""
+            self.log_event(f"{agent.name}准备与你同行，结束对话后出发。")
+        elif intent.action == "move_to" and (intent.target in self.map.landmarks or intent.target in self.agents):
+            if not self.companion or self.companion.agent_id != agent.id:
+                agent.path.clear()
+                agent.move_goal = intent.target
         elif intent.action == "post_starbook":
             self._post_starbook(agent.id, intent.starbook_text or intent.speech)
 
@@ -1014,6 +1067,7 @@ class WorldEngine:
     def snapshot(self) -> dict:
         return {
             "type": "world_tick",
+            "companion": asdict(self.companion) if self.companion else None,
             "tick": self.tick,
             "seed": self.seed,
             "condition": self.condition.name,
@@ -1075,6 +1129,7 @@ class WorldEngine:
 
     def to_dict(self) -> dict:
         return {
+            "companion": asdict(self.companion) if self.companion else None,
             "tick": self.tick, "minute": self.minute, "day": self.day, "seed": self.seed,
             "condition": self.condition.name,
             "player": {
@@ -1087,6 +1142,7 @@ class WorldEngine:
                 a.id: {
                     "x": a.x, "z": a.z, "rot_y": a.rot_y, "energy": a.energy, "affinity": a.affinity,
                     "inventory": a.inventory, "state": a.state, "target_landmark": a.target_landmark,
+                    "move_goal": a.move_goal,
                     "gifts_received": a.gifts_received, "pair_cooldowns": a.pair_cooldowns,
                 }
                 for a in self.agents.values()
@@ -1114,6 +1170,11 @@ class WorldEngine:
         self.player.inventory = list(player["inventory"])
         self.player.reputation = player.get("reputation", 0)
         self.player.side_quest_coins_earned = player.get("side_quest_coins_earned", 0)
+        trip = payload.get("companion")
+        self.companion = None
+        if (trip and trip.get("agent_id") in self.agents and trip["agent_id"] != "bangboo"
+                and (not trip.get("destination") or trip["destination"] in self.map.landmarks)):
+            self.companion = Companion(**trip)
         for agent_id, state in payload["agents"].items():
             agent = self.agents[agent_id]
             agent.x, agent.z = state["x"], state["z"]
@@ -1123,6 +1184,8 @@ class WorldEngine:
             agent.inventory = list(state["inventory"])
             agent.state = state.get("state", "IDLE")
             agent.target_landmark = state.get("target_landmark")
+            goal = state.get("move_goal", "")
+            agent.move_goal = goal if goal in self.map.landmarks or goal in self.agents else ""
             agent.gifts_received = dict(state.get("gifts_received", {}))
             agent.pair_cooldowns = dict(state.get("pair_cooldowns", {}))
             agent.path = []

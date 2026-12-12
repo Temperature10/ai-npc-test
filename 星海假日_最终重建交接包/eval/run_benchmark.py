@@ -107,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
                                       seeds, limit=2 if args.smoke else None, client_factory=client_factory)
             _emit(writer, counts, episodes)
         if "a_c1" in experiments:
-            episodes = exp_a_c1.run(A_CONDITIONS + (["Ours-noRAG", "Ours-noFilter"] if args.ablations else []),
+            episodes = exp_a_c1.run(A_CONDITIONS + (["C1_retrieval", "Ours-noRAG", "Ours-noFilter"] if args.ablations else []),
                                     seeds, splits=splits + (("stress",) if not args.smoke else ()),
                                     only=SMOKE_A_C1_CASES if args.smoke else None,
                                     client_factory=client_factory)

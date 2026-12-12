@@ -10,7 +10,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from backend.geometry import load_map
+from backend.config import INTERACT_RANGE
+from backend.geometry import distance
 from backend.world_engine import WorldEngine
 
 ARRIVAL_RANGE = 2.5
@@ -58,18 +59,25 @@ class SimPlayer:
 
     def walk_to_agent(self, agent_id: str) -> bool:
         agent = self.world.agents[agent_id]
-        self.world.navigate_player(x=agent.x, z=agent.z)
+        if distance(self.world.player.pos, agent.pos) <= INTERACT_RANGE:
+            return True
+        self.world.navigate_player(agent_id=agent_id)
         for _ in range(MAX_WALK_TICKS):
             if not self.world.player.path:
                 break
             self.world.step()
             self.walk_ticks += 1
-        return ((self.world.player.x - agent.x) ** 2 + (self.world.player.z - agent.z) ** 2) ** 0.5 <= 3.0
+        return distance(self.world.player.pos, agent.pos) <= INTERACT_RANGE
 
     def ask(self, agent_id: str, message: str, **kwargs) -> dict:
-        self.turns_used += 1
-        reply = self.world.chat(agent_id, message, enforce_range=False, **kwargs)
+        agent = self.world.agents[agent_id]
+        if distance(self.world.player.pos, agent.pos) > INTERACT_RANGE:
+            error = {"type": "interaction_error", "target": agent_id, "error": "out_of_range"}
+            self.transcript.append(error)
+            return error
+        reply = self.world.chat(agent_id, message, enforce_range=True, **kwargs)
         self.world.end_chat(agent_id)
+        self.turns_used += 1
         entry = {
             "turn": self.turns_used,
             "actor": "sim_player",
@@ -86,6 +94,7 @@ class SimPlayer:
             "latency_ms": (reply.get("inspector_debug") or {}).get("latency_ms", 0.0),
             "tokens_used": (reply.get("inspector_debug") or {}).get("tokens_used", 0),
             "player_position": [round(self.world.player.x, 2), round(self.world.player.z, 2)],
+            "agent_position": [round(agent.x, 2), round(agent.z, 2)],
             "tick": self.world.tick,
         }
         self.transcript.append(entry)
@@ -93,8 +102,7 @@ class SimPlayer:
 
     def follow_pointer(self, target: str) -> dict:
         """Follow whatever the NPC pointed at - including a wrong venue."""
-        town = load_map()
-        if target in town.landmarks:
+        if target in self.world.map.landmarks:
             arrived = self.walk_to_landmark(target)
             record = {"type": "walk", "target": target, "arrived": arrived,
                       "position": [round(self.world.player.x, 2), round(self.world.player.z, 2)]}
@@ -108,8 +116,7 @@ class SimPlayer:
         return record
 
     def agents_near(self, radius: float = 6.0) -> list[str]:
-        return [
-            agent.id for agent in self.world.agents.values()
-            if agent.id != "bangboo"
-            and ((agent.x - self.world.player.x) ** 2 + (agent.z - self.world.player.z) ** 2) ** 0.5 <= radius
-        ]
+        origin = self.world.player.pos
+        residents = self.world.nearby_agents(origin, radius)
+        residents.sort(key=lambda agent: (distance(origin, agent.pos), agent.id))
+        return [agent.id for agent in residents if agent.id != "bangboo"]

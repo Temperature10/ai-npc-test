@@ -51,6 +51,7 @@ class PromptPayload:
     resident_index: list[dict] = field(default_factory=list)   # {id, name, usual_landmark}
     inventory_items: list[dict] = field(default_factory=list)  # {id, label}
     gate: dict = field(default_factory=dict)
+    walk_target: str = ""
     desire_keywords: list[str] = field(default_factory=list)
     hard_veto_rules: list[str] = field(default_factory=list)
     secondary_need: dict = field(default_factory=dict)
@@ -142,7 +143,14 @@ class PromptPayload:
             blocks.append("你真正在意的东西：" + "、".join(self.desire_keywords))
         if self.hard_veto_rules:
             blocks.append("你绝不接受的事：" + "、".join(self.hard_veto_rules))
-        if self.gate:
+        if self.walk_target:
+            if self.gate.get("allow_privileged_actions"):
+                kind = "跟随玩家散步" if self.walk_target == "player" else "领玩家前往指定地标"
+                blocks.append(f"本轮玩家邀请你{kind}。同意时用 follow_player，target 必须是 {self.walk_target}。"
+                              "结束对话后才出发。不要声称已经到达，不要交付物品。拒绝用 none。")
+            else:
+                blocks.append("目前无法同行，请礼貌拒绝，action 用 none。")
+        elif self.gate:
             gate = self.gate
             line = (
                 f"【本轮办事权限裁定（由本地纯函数给出，不可违抗）】决定={gate.get('decision')}，"

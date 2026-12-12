@@ -26,13 +26,17 @@ def test_mainline_settles_at_exactly_690_coins(world):
 
     world.quests.accept("Q2_gift_prep")
     world.chat("zhongli", "您下午茶喜欢什么口味的点心？", enforce_range=False)
+    assert world.quests.mainline_payload()[1]["stage"] == 1
     walk_to(world, "shop")
     assert world.buy("tea_snack")["ok"]
+    assert world.quests.mainline_payload()[1]["stage"] == 2
     world.chat("zhongli", "这份茶点送给您。", offered_item_id="tea_snack", offer_mode="gift",
                enforce_range=False)
+    assert world.quests.mainline_payload()[1]["stage"] == 3
 
     world.quests.accept("Q3_persuade_herta")
     world.chat("herta", "能把跨界探测仪借我用一下吗？", enforce_range=False)
+    assert world.quests.mainline_payload()[2]["stage"] == 1
     walk_to(world, "shop")
     assert world.buy("iced_americano")["ok"]
     world.chat("herta", "我带了冰美式，能把探测仪借我吗？", offered_item_id="iced_americano",
@@ -108,6 +112,16 @@ def test_checkin_requires_asking_someone_first(world):
     assert world.quests.checkin()["error"] == "ask_first"
 
 
+def test_watch_directions_are_not_tea_shopping_directions(world):
+    world.quests.accept("Q1_find_watch")
+    world.quests.accept("S1_facility_guide")
+    reply = world.chat("zhongli", "刚刚带东西离开的人去了哪里？", enforce_range=False)
+    assert reply["target"] == "shop"
+    assert not world.quests.side["S1_facility_guide"].clue_known
+    world.chat("pompom", "哪里能买到佐茶的点心？", enforce_range=False)
+    assert world.quests.side["S1_facility_guide"].clue_known
+
+
 def test_walking_to_the_stale_venue_reports_the_relocation_notice(world):
     world.quests.accept("S2_event_dispatch")
     world.chat("herta", "下午那场奇物公开演示还在工坊办吗？", enforce_range=False)
@@ -118,8 +132,130 @@ def test_walking_to_the_stale_venue_reports_the_relocation_notice(world):
 
 def test_two_hop_relay_cannot_be_skipped(world):
     world.quests.accept("S3_follow_directions")
+    world.teleport_player(*world.agents["pompom"].pos)
+    reply = world.chat("pompom", "海风怪谈与落日留影会改到哪了？")
+    assert reply["target"] == "cafe"
+    world.end_chat()
     walk_to(world, "cafe")
-    assert world.quests.checkin()["error"] in {"skip_waypoint", "ask_first"}
+    assert world.quests.checkin()["error"] == "skip_waypoint"
+
+
+def test_tracking_a_side_quest_keeps_commission_access_and_retries_do_not_refocus(world):
+    quests = world.quests
+    quests.accept("Q1_find_watch")
+    quests.accept("S2_event_dispatch")
+    assert quests.chat_modifiers("nicole", "怀表")["authorized"]
+    tracked = quests.accept("Q1_find_watch", request_id="track")
+    assert tracked["already"] and quests.active_quest_id == "Q1_find_watch"
+    quests.accept("S2_event_dispatch")
+    assert quests.accept("Q1_find_watch", request_id="track") == tracked
+    assert quests.active_quest_id == "S2_event_dispatch" and len(world.live_dispatches) == 1
+    world.chat("nicole", "你捡到的那枚虚数怀表能还给我吗？", enforce_range=False)
+    assert quests.mainline["Q1_find_watch"].completed
+    assert not quests.chat_modifiers("nicole", "怀表")["authorized"]
+    quests.accept("Q1_find_watch")
+    assert quests.active_quest_id == "S2_event_dispatch"
+
+
+def test_tracking_a_side_quest_does_not_block_the_detector_counteroffer(world):
+    open_chapter_three(world)
+    world.quests.accept("S1_facility_guide")
+    reply = world.chat("herta", "能把跨界探测仪借我用一下吗？", enforce_range=False)
+    assert reply["inspector_debug"]["decision_gate"]["decision"] == "COUNTER_OFFER"
+
+
+def test_location_alone_does_not_reveal_a_dispatch_or_finish_a_different_quest(world):
+    world.quests.accept("S2_event_dispatch")
+    world.quests.accept("S3_follow_directions")
+    assert world.chat("pompom", "中心海星喷泉怎么走？")["target"] == "fountain"
+    world.end_chat()
+    assert not world.snapshot()["live_dispatches"]
+    walk_to(world, "fountain")
+    assert world.quests.checkin()["error"] == "ask_first"
+    assert world.quests.side["S3_follow_directions"].stage == 0
+    assert world.player.side_quest_coins_earned == 0
+
+
+def test_dispatch_requires_a_recalled_visible_source_even_for_correct_model_output(world, monkeypatch):
+    from backend.intents import Intent
+
+    def guess(payload, *, kind):
+        return Intent(speech="改到中心海星喷泉了。", action="point_at", target="fountain"), {"provider": "test"}
+
+    monkeypatch.setattr(world.client, "complete", guess)
+    world.quests.accept("S2_event_dispatch")
+    item = next(m for m in world.memories["herta"].items if m.source_type == "DISPATCH")
+    item.seen_by.clear()
+    question = "下午那场奇物公开演示还在工坊办吗？"
+    world.chat("herta", question, enforce_range=False)
+    assert not world.snapshot()["live_dispatches"]
+    item.seen_by.append("herta")
+    world.chat("herta", question, enforce_range=False)
+    assert world.snapshot()["live_dispatches"][0]["event_id"] == "evt_curio_demo"
+    walk_to(world, "fountain")
+    assert world.quests.checkin()["reward_coins"] == 50
+
+
+def test_relay_requires_both_residents_and_a_physical_waypoint_across_save(world):
+    quest_id = "S3_follow_directions"
+    question = "海风怪谈与落日留影会改到哪了？"
+    world.quests.accept(quest_id)
+    walk_to(world, "bench")
+    assert world.chat("zhongli", question)["target"] == "fountain"
+    world.end_chat()
+    assert world.quests.side[quest_id].stage == 1
+    assert world.quests.checkin("fountain")["error"] == "not_at_landmark"
+    walk_to(world, "fountain")
+    assert world.quests.side[quest_id].stage == 2
+
+    resumed = WorldEngine(enable_encounters=False)
+    resumed.load_dict(world.to_dict())
+    assert resumed.chat("hutao", question)["target"] == "cafe"
+    resumed.end_chat()
+    state = resumed.quests.side[quest_id]
+    assert state.asked_agents == ["zhongli", "hutao"] and state.stage == 3
+    assert state.visited == ["ask@bench->fountain", "reach@fountain", "ask@fountain->cafe"]
+    walk_to(resumed, "cafe")
+    first = resumed.quests.checkin("cafe", request_id="finish")
+    assert first["reward_coins"] == 60 and state.stage == 4
+    assert resumed.quests.checkin("cafe", request_id="finish") == first
+    assert resumed.player.side_quest_coins_earned == 60
+
+
+def test_relay_cannot_be_confirmed_by_the_first_resident(world):
+    world.quests.accept("S3_follow_directions")
+    question = "海风怪谈与落日留影会改到哪了？"
+    world.teleport_player(*world.map.approach_world("bench"))
+    world.chat("pompom", question, enforce_range=False)
+    world.end_chat()
+    walk_to(world, "fountain")
+    world.chat("pompom", question, enforce_range=False)
+    assert not world.quests.side["S3_follow_directions"].clue_known
+
+
+def test_legacy_side_progress_keeps_paid_rewards_and_pending_facility_directions(world):
+    world.quests.accept("S1_facility_guide")
+    world.chat("pompom", "想买点配茶的小点心，该往哪走？")
+    saved = world.quests.to_dict()
+    saved.pop("side_progress_version")
+    saved["side"]["S1_facility_guide"]["stage"] = 2
+    saved["side"]["S3_follow_directions"].update(accepted=True, completed=True, stage=2)
+    world.quests.load_dict(saved)
+    assert world.quests.side["S3_follow_directions"].stage == 4
+    assert world.quests.side["S1_facility_guide"].stage == 1
+    walk_to(world, "shop")
+    assert world.quests.checkin("shop")["reward_coins"] == 40
+
+
+def test_legacy_relay_keeps_a_single_identifiable_guide_and_arrival(world):
+    saved = world.quests.to_dict()
+    saved.pop("side_progress_version")
+    saved["side"]["S3_follow_directions"].update(
+        accepted=True, stage=1, asked_agents=["zhongli"],
+        visited=["ask@bench->fountain", "reach@fountain"],
+    )
+    world.quests.load_dict(saved)
+    assert world.quests.side["S3_follow_directions"].stage == 2
 
 
 def test_witness_knows_the_new_venue_and_a_stranger_does_not(world):
@@ -143,6 +279,7 @@ def test_gossip_carries_the_dispatch_and_marks_it_as_hearsay(world):
     reply = world.chat("hutao", "下午那场奇物公开演示还在工坊办吗？", enforce_range=False)
     assert "中心海星喷泉" in reply["speech"]
     assert "听旁人说" in reply["speech"] or "道听途说" in reply["speech"]
+    assert world.quests.side["S2_event_dispatch"].clue_known
 
 
 def test_static_briefing_baseline_confidently_names_the_old_venue():

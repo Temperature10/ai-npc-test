@@ -47,6 +47,8 @@ def astar(town: TownMap, start: tuple[int, int], goal: tuple[int, int]) -> list[
 def path_world(town: TownMap, start_world: tuple[float, float], goal_world: tuple[float, float]) -> list[tuple[float, float]]:
     cells = astar(town, town.world_to_grid(*start_world), town.world_to_grid(*goal_world))
     points = [town.grid_to_world(*cell) for cell in cells[1:]]
+    if not town.walkable(*town.world_to_grid(*goal_world)):
+        return points  # Keep A*'s reachable endpoint instead of re-entering a building.
     if points:
         points[-1] = goal_world
     elif cells:

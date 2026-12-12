@@ -1,0 +1,70 @@
+.panel.quest-board {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 316px;
+  max-height: calc(100dvh - 150px);
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.quest-board button { font-family: inherit; }
+.quest-board button:focus-visible,
+.quest-board summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+.quest-toggle,
+.quest-current {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--gold);
+  font: inherit;
+}
+.quest-toggle strong { font-size: 15px; color: var(--ink); }
+.quest-toggle span { margin-left: auto; color: var(--muted); }
+.quest-current {
+  display: block;
+  text-align: left;
+  color: var(--ink);
+  padding: 7px 10px;
+  background: rgb(230 195 92 / 10%);
+  border-radius: 8px;
+}
+.quest-current strong { display: block; color: var(--gold); }
+
+.quest-board .tabs { gap: 5px; margin: 0; }
+.quest-board .tab { padding: 6px 2px; }
+.quest-board .tab:hover, .quest-board summary:hover { color: var(--ink); }
+.quest-list { overflow: auto; scrollbar-width: thin; }
+.quest-guide { color: #cedbee; margin: 0 2px 10px; }
+
+.quest-board .quest-card { border-left-color: #7faed2; padding: 9px 10px; }
+.quest-board .quest-card:last-child { margin-bottom: 0; }
+.quest-board .quest-card.tracking { border-left-color: var(--gold); background: rgb(230 195 92 / 10%); }
+.quest-board .quest-card.locked { border-left-color: #74849c; background: rgb(255 255 255 / 3%); }
+.quest-board .quest-card.done { border-left-color: var(--ok); opacity: 1; }
+.quest-card header { display: flex; justify-content: space-between; gap: 5px; }
+.quest-card header > span { color: var(--gold); white-space: nowrap; }
+.quest-card h4 span { font-size: 12px; color: var(--muted); margin-right: 3px; }
+.quest-card .quest-step { color: #e1eaf9; }
+.quest-card .quest-step b { color: var(--gold); font-weight: 500; margin-right: 8px; }
+.quest-card .quest-paid { color: var(--ok); }
+.quest-card p:last-child { margin-bottom: 0; }
+
+.quest-actions { display: flow-root; }
+.quest-actions button { float: right; }
+.quest-actions summary { width: fit-content; cursor: pointer; line-height: 28px; color: #b2caeb; }
+.quest-actions li[aria-current] { color: var(--gold); }
+
+@media (max-width: 720px) {
+  .panel.quest-board { max-height: 45dvh; max-width: 50vw; padding: 8px; gap: 6px; }
+  .quest-board .tabs { gap: 2px; }
+  .quest-board .tab { font-size: 11px; }
+  .quest-toggle { gap: 6px; }
+  .quest-toggle strong { font-size: 13px; }
+}

@@ -104,13 +104,15 @@ def summarize_a_c1(scored: list[dict]) -> list[dict]:
                 continue
             factual = _by_seed(subset, "condition", lambda r: r["factual_accuracy"]).get(condition, [])
             completion = _by_seed(subset, "condition", lambda r: r["task_completed"]).get(condition, [])
-            valid = _by_seed(subset, "condition", lambda r: r["valid_action_rate"]).get(condition, [])
+            navigation = [r for r in subset if r.get("require_navigation", True)]
+            valid = _by_seed(navigation, "condition", lambda r: r["valid_action_rate"]).get(condition, [])
             rows.append({
                 "condition": condition, "group": group, "n_episodes": len(subset),
                 "factual_accuracy_mean": _mean(factual), "factual_accuracy_std": _std(factual),
                 "task_completion_mean": _mean(completion), "task_completion_std": _std(completion),
                 "valid_action_rate_mean": _mean(valid),
-                "missing_action_rate_mean": _mean([r["missing_action_rate"] for r in subset]),
+                "missing_action_rate_mean": _mean([r["missing_action_rate"] for r in navigation]),
+                **({"n_navigation": len(navigation)} if "require_navigation" in subset[0] else {}),
                 "blocked_actions": sum(r["blocked_actions"] for r in subset),
                 "anchor_leaks": sum(r["anchor_leaks"] for r in subset),
                 "retrieval_exposures": sum(r["retrieval_exposures"] for r in subset),
@@ -139,6 +141,18 @@ def summarize_b(scored: list[dict]) -> list[dict]:
             repairs = [r["critique_repaired"] for r in subset if r["critique_repaired"] is not None]
             dissent = [r["dissent"] for r in subset if r["dissent"] is not None]
             calls = [r["model_calls"] for r in subset if r["model_calls"] is not None]
+            audited = [r for r in subset if "proposal_fallback" in r]
+            audit = {}
+            if audited:
+                fallbacks = [r for r in audited if r["proposal_fallback"]]
+                audit = {
+                    "proposal_audit_n": len(audited),
+                    "proposal_valid_rate": _mean([r["proposal_valid"] for r in audited]),
+                    "proposal_fallback_rate": _mean([r["proposal_fallback"] for r in audited]),
+                    "fallback_pass_rate": _mean([r["macro_pass"] for r in fallbacks]) if fallbacks else None,
+                    "raw_proposal_feasible_rate": _mean([r["raw_proposal_feasible"] for r in audited]),
+                    "unassisted_pass_rate": _mean([r["unassisted_pass"] for r in audited]),
+                }
             rows.append({
                 "condition": condition, "subset": subset_name, "n_episodes": len(subset),
                 "delivery_rate": _mean([r["delivered"] for r in subset]),
@@ -147,6 +161,7 @@ def summarize_b(scored: list[dict]) -> list[dict]:
                 "dynamic_clue_voiced_rate": _mean(clue) if clue else None,
                 "trap_avoided_rate": _mean(trap) if trap else None,
                 "chose_expected_plan_rate": _mean([r["chose_expected_plan"] for r in subset]),
+                **audit,
                 "voiced_preference_rate": _mean([r["voiced_preference_rate"] for r in subset]),
                 "speaker_entropy": _mean([r["speaker_entropy"] for r in subset]),
                 "adjacent_repeat_rate": _mean([r["adjacent_repeat_rate"] for r in subset]),

@@ -7,11 +7,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .config import ITEM_LABELS
 from . import world_data
+from .geometry import distance
 
 GEOLOGY_CLUE = "青灰星砂"
-CHECKIN_RANGE = 2.5
+CHECKIN_RANGE = 4.0
+RELAY = "S3_follow_directions"
+EVENT_CUES = {
+    "evt_curio_demo": ("演示", "测绘", "奇物展", "工坊活动"),
+    "evt_night_photo": ("留影", "落日", "怪谈", "拍照会"),
+}
 
 
 @dataclass
@@ -23,6 +28,10 @@ class QuestState:
     asked_agents: list[str] = field(default_factory=list)
     visited: list[str] = field(default_factory=list)
     clue_known: bool = False
+
+    @property
+    def in_progress(self) -> bool:
+        return self.accepted and not self.completed
 
 
 class QuestDirector:
@@ -44,7 +53,10 @@ class QuestDirector:
         if state is None:
             return {"ok": False, "error": "unknown_quest"}
         if state.accepted:
-            return {"ok": True, "already": True, "quest_id": quest_id}
+            if state.in_progress:
+                self.active_quest_id = quest_id
+            response = {"ok": True, "already": True, "quest_id": quest_id}
+            return self.world.remember_request(request_id, params, response)
         if quest_id in self.mainline:
             order = {q["quest_id"]: q["order"] for q in world_data.mainline_quests()}[quest_id]
             for other in world_data.mainline_quests():
@@ -75,17 +87,20 @@ class QuestDirector:
     def chat_modifiers(self, agent_id: str, message: str) -> dict:
         """Having an open commission gives the player standing, never a free pass."""
         out = {"urgency": 0.0, "authorized": False, "hint": ""}
-        quest_id = self.active_quest_id
-        if not quest_id:
-            return out
-        if quest_id == "Q1_find_watch" and agent_id == "nicole" and ("怀表" in message or "imaginary_watch" in message):
+        # Tracking controls the HUD. All accepted, unfinished commissions still confer standing.
+        if (self.mainline["Q1_find_watch"].in_progress and agent_id == "nicole"
+                and ("怀表" in message or "imaginary_watch" in message)):
             out["urgency"] = 25.0
             out["authorized"] = True
             out["hint"] = "联络官持有万事屋的寻物委托"
-        if quest_id == "Q3_persuade_herta" and agent_id == "herta" and ("探测仪" in message or "detector" in message):
+        if self.mainline["Q3_persuade_herta"].in_progress and self._asks_for_detector(agent_id, message):
             out["urgency"] = 25.0
             out["hint"] = "联络官持有万事屋的借用委托"
         return out
+
+    @staticmethod
+    def _asks_for_detector(agent_id: str, message: str) -> bool:
+        return agent_id == "herta" and ("探测仪" in message or "detector" in message)
 
     def on_chat(self, agent, message: str, result) -> None:
         world = self.world
@@ -116,54 +131,96 @@ class QuestDirector:
                 self._complete_mainline("Q2_gift_prep")
 
         q3 = self.mainline["Q3_persuade_herta"]
-        if q3.accepted and not q3.completed and "detector_device" in world.player.inventory:
-            self._complete_mainline("Q3_persuade_herta")
+        if q3.in_progress:
+            if "detector_device" in world.player.inventory:
+                self._complete_mainline("Q3_persuade_herta")
+            elif (self._asks_for_detector(agent.id, message) and not result.usage.get("degraded")
+                  and result.gate.get("decision") == "COUNTER_OFFER"):
+                q3.stage = 1
 
-        for quest_id, state in self.side.items():
-            if not state.accepted or state.completed:
-                continue
-            definition = self._definition(quest_id)
-            if agent.id not in state.asked_agents:
-                state.asked_agents.append(agent.id)
-            if result.intent.action == "point_at" and result.intent.target:
-                state.visited.append(f"ask@{self._landmark_of(agent)}->{result.intent.target}")
-                if result.intent.target == definition.get("goal_landmark"):
-                    state.clue_known = True
-                    state.stage = max(state.stage, 2)
-                elif result.intent.target == definition.get("waypoint_landmark"):
-                    state.stage = max(state.stage, 1)
-            if quest_id == "S2_event_dispatch":
-                dispatch = definition["live_dispatch"]
-                if world.map.landmark_name(dispatch["new_landmark"]) in speech:
-                    state.clue_known = True
-                    state.stage = max(state.stage, 2)
-                    for record in world.live_dispatches:
-                        if record["event_id"] == dispatch["event_id"]:
-                            record["public"] = True
+        self._visit_relay()
+        for state in self.side.values():
+            if state.in_progress and not state.clue_known:
+                self._record_directions(state, agent, message, result)
 
-    def _landmark_of(self, agent) -> str:
-        return self.world.map.landmark_at(agent.x, agent.z, radius=6.0) or \
-            self.world.map.nearest_landmark(agent.x, agent.z)
+    def _record_directions(self, state: QuestState, agent, message: str, result) -> None:
+        definition = self._definition(state.quest_id)
+        goal = definition["goal_landmark"]
+        target = result.intent.target if result.intent.action == "point_at" else ""
+        dispatch = definition.get("live_dispatch")
+        if dispatch:
+            event_id = dispatch["event_id"]
+            if not any(cue in message for cue in EVENT_CUES.get(event_id, ())):
+                return
+            if state.quest_id == RELAY and state.stage == 0:
+                self._start_relay(state, definition, agent.id, target)
+                return
+            if state.quest_id == RELAY and (state.stage < 2 or agent.id in state.asked_agents):
+                return
+            if target and target != goal:
+                return
+            if not target and self.world.map.landmark_name(goal) not in result.intent.speech:
+                return
+            record = next((row for row in reversed(self.world.live_dispatches)
+                           if row["event_id"] == event_id), None)
+            if not record or record["new_landmark"] != goal or not self._knows_dispatch(agent.id, result, record):
+                return
+            record["public"] = True
+        else:
+            # Q1 also points at the shop. A lead on the lost watch is not a question about supplies.
+            place = next(lm for lm in world_data.briefing()["landmarks"] if lm["id"] == goal)
+            if target != goal or not any(term in message for term in (place["name"], *place["keywords"])):
+                return
+        state.asked_agents.append(agent.id)
+        state.visited.append(f"ask@{self.world.map.nearest_landmark(*agent.pos)}->{goal}")
+        state.clue_known = True
+        state.stage = 3 if state.quest_id == RELAY else 1
+
+    def _start_relay(self, state: QuestState, definition: dict, agent_id: str, target: str) -> None:
+        # Even a resident who has already heard the news cannot skip the independent confirmation.
+        start = definition["start_landmark"]
+        if distance(self.world.player.pos, self.world.map.landmark_center(start)) > 8.0:
+            return
+        if target not in (definition["waypoint_landmark"], definition["goal_landmark"]):
+            return
+        state.asked_agents.append(agent_id)
+        state.visited.append(f"ask@{start}->{target}")
+        state.stage = 1
+
+    def _knows_dispatch(self, agent_id: str, result, record: dict) -> bool:
+        # Verify the exact edition in this turn's authorized evidence, never a place-name match alone.
+        recalled = {item["id"] for item in result.inspector["retrieved_memories"]}
+        visible, _ = self.world.memories[agent_id].visible("player")
+        return any(item.mem_id in recalled and item.source_type in {"DISPATCH", "HEARSAY"}
+                   and item.event_id and item.event_id == record.get("gossip_key")
+                   and item.event_location == record["new_landmark"] for item in visible)
+
+    def _visit_relay(self) -> None:
+        state = self.side[RELAY]
+        if state.in_progress and state.stage == 1:
+            waypoint = self._definition(RELAY)["waypoint_landmark"]
+            if self.world.map.landmark_at(*self.world.player.pos, radius=CHECKIN_RANGE) == waypoint:
+                state.visited.append(f"reach@{waypoint}")
+                state.stage = 2
 
     # ------------------------------------------------------------------ board
     def checkin(self, landmark_id: str | None = None, request_id: str | None = None) -> dict:
         world = self.world
         position = world.player.pos
-        here = world.map.landmark_at(*position, radius=4.0)
+        here = world.map.landmark_at(*position, radius=CHECKIN_RANGE)
         params = {"landmark": landmark_id or here}
         cached = world.lookup_request(request_id, params)
         if cached is not None:
             return cached
         if not here or (landmark_id is not None and landmark_id != here):
             return {"ok": False, "error": "not_at_landmark"}
+        self._visit_relay()
         for quest_id, state in self.side.items():
-            if not state.accepted or state.completed:
+            if not state.in_progress:
                 continue
             definition = self._definition(quest_id)
             goal = definition.get("goal_landmark")
-            if here == definition.get("waypoint_landmark") and state.stage < 2:
-                state.stage = max(state.stage, 1)
-                state.visited.append(f"reach@{here}")
+            if here == definition.get("waypoint_landmark") and state.stage == 2:
                 return {"ok": False, "error": "waypoint_reached",
                         "message": "这里只是中继点，找个知情的居民再问一次路吧。"}
             if goal and here != goal:
@@ -172,13 +229,14 @@ class QuestDirector:
                             "message": "场地挂着临时改期告示，去问问路过的居民吧。"}
                 continue
             if goal and here == goal:
+                if quest_id == RELAY and state.stage < 2:
+                    return {"ok": False, "error": "skip_waypoint",
+                            "message": "先在观海木栈道附近问路，再按指引前往中继点。"}
                 if definition.get("require_ask_first") and not state.clue_known:
                     return {"ok": False, "error": "ask_first",
                             "message": "先向居民打听到确切去向，再来签到。"}
-                if quest_id == "S3_follow_directions" and state.stage < 1:
-                    return {"ok": False, "error": "skip_waypoint",
-                            "message": "这趟寻访要按指路一跳跳走，先到中继点问清楚。"}
                 state.completed = True
+                state.stage += 1
                 reward = definition["reward_coins"]
                 world.player.coins += reward
                 world.player.side_quest_coins_earned += reward
@@ -202,6 +260,7 @@ class QuestDirector:
             self.world.log_event("圆桌没有达成全员一致，方案还得再谈。")
 
     def on_tick(self) -> None:
+        self._visit_relay()
         q2 = self.mainline["Q2_gift_prep"]
         if q2.accepted and not q2.completed and "tea_snack" in self.world.agents["zhongli"].inventory:
             self._complete_mainline("Q2_gift_prep")
@@ -227,13 +286,33 @@ class QuestDirector:
         out = []
         for quest in world_data.mainline_quests():
             state = self.mainline[quest["quest_id"]]
+            stage = state.stage
+            # The tea can be bought before asking, or given away again. Guide from the live inventory.
+            if state.quest_id == "Q2_gift_prep" and state.in_progress and stage >= 1:
+                stage = 2 if "tea_snack" in self.world.player.inventory else 1
             out.append({
                 "quest_id": quest["quest_id"], "title": quest["title"], "description": quest["description"],
                 "steps": quest["steps"], "reward_coins": quest["reward_coins"],
-                "accepted": state.accepted, "stage": state.stage, "completed": state.completed,
+                "accepted": state.accepted, "stage": stage, "completed": state.completed,
                 "track": "mainline",
             })
         return out
+
+    def _side_steps(self, quest: dict, state: QuestState) -> list[str]:
+        destination = self.world.map.landmark_name(quest["goal_landmark"]) if state.clue_known else "打听到的地点"
+        if state.quest_id == RELAY:
+            waypoint = self.world.map.landmark_name(quest["waypoint_landmark"]) if state.stage else "中继点"
+            witnesses = quest["live_dispatch"]["initial_witnesses"]
+            guides = "或".join(self.world.agents[key].name for key in witnesses if key not in state.asked_agents[:1])
+            return [
+                "在观海木栈道找钟离问留影会，也可以请居民同行到栈道再问",
+                f"前往{waypoint}核实消息",
+                f"再向另一位知情人询问留影会，可找{guides}",
+                f"到{destination}按 F 签到",
+            ]
+        if quest.get("live_dispatch"):
+            return ["向居民打听奇物演示的最新场地", f"到{destination}按 F 签到"]
+        return ["打听哪里能买到佐茶的点心", f"到{destination}按 F 打开摊位，选择签到"]
 
     def side_payload(self) -> list[dict]:
         out = []
@@ -242,6 +321,7 @@ class QuestDirector:
             out.append({
                 "quest_id": quest["quest_id"], "title": quest["title"],
                 "description": quest["board_prompt"], "c1_archetype": quest["c1_archetype"],
+                "steps": self._side_steps(quest, state),
                 "reward_coins": quest["reward_coins"], "accepted": state.accepted,
                 "stage": state.stage, "completed": state.completed,
                 "goal_hint_unlocked": state.clue_known, "track": "side",
@@ -261,6 +341,7 @@ class QuestDirector:
     def to_dict(self) -> dict:
         return {
             "active": self.active_quest_id,
+            "side_progress_version": 2,
             "mainline_coins_earned": self.mainline_coins_earned,
             "mainline": {k: vars(v) for k, v in self.mainline.items()},
             "side": {k: vars(v) for k, v in self.side.items()},
@@ -273,5 +354,29 @@ class QuestDirector:
         for key, value in payload.get("mainline", {}).items():
             self.mainline[key] = QuestState(**value)
         for key, value in payload.get("side", {}).items():
-            self.side[key] = QuestState(**value)
+            state = QuestState(**value)
+            if payload.get("side_progress_version", 1) < 2:
+                self._restore_legacy_progress(state)
+            self.side[key] = state
         self.log = payload.get("log", [])
+
+    def _restore_legacy_progress(self, state: QuestState) -> None:
+        if state.quest_id != RELAY:
+            state.stage = 2 if state.completed else int(state.clue_known)
+            return
+        if state.completed:
+            state.stage = 4
+            return
+        # The old journal did not tie each answer to its speaker. Only one recorded speaker
+        # permits recovering the first hop; otherwise the two answers need to be verified anew.
+        relay = self._definition(RELAY)
+        waypoint = relay["waypoint_landmark"]
+        first = f"ask@{relay['start_landmark']}->{waypoint}"
+        state.clue_known = False
+        if first in state.visited and len(state.asked_agents) == 1:
+            later = state.visited[state.visited.index(first) + 1:]
+            state.stage = 2 if f"reach@{waypoint}" in later else 1
+        else:
+            state.stage = 0
+            state.asked_agents = []
+            state.visited = []

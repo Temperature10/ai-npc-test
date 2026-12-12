@@ -220,6 +220,11 @@ def create_app(slot: str | None = None, seed: int = 42, autosave_every: int = 15
             raise HTTPException(status_code=409, detail=result)
         return result
 
+    @app.post("/api/companion/end")
+    async def end_companion(payload: ChatTarget) -> dict:
+        async with app.state.lock:
+            return world.end_companion(payload.target_agent_id)
+
     @app.post("/api/chat/end")
     async def post_chat_end(payload: ChatTarget | None = None) -> dict:
         async with app.state.lock:

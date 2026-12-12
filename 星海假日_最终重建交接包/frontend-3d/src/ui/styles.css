@@ -348,6 +348,12 @@ button.action:disabled { opacity: 0.45; cursor: not-allowed; }
 .game-surface { position: absolute; inset: 0; isolation: isolate; }
 .hint-bar { width: max-content; max-width: calc(100% - 28px); justify-content: center; flex-wrap: wrap; gap: 6px 12px; }
 .hint-bar span { white-space: nowrap; }
+.walk-status {
+  flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding-bottom: 5px; border-bottom: 1px solid #ffffff24; color: var(--gold);
+}
+.walk-status img { width: 24px; height: 24px; border-radius: 50%; }
+.walk-status .hint-action { text-decoration: underline; text-underline-offset: 3px; }
 .roundtable-with-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 34%); column-gap: 16px; align-items: start; }
 .roundtable-with-board .constraint-board { grid-column: 2; grid-row: 1; }
 .roundtable-with-board > div { grid-column: 1; grid-row: 1; }

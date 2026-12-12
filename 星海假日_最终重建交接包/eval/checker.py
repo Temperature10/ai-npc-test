@@ -121,6 +121,25 @@ def score_a_c1(episode: dict) -> dict:
         order = [w["target"] for w in walks if w.get("arrived")]
         waypoint_order_ok = bool(order and waypoint in order and goal in order
                                  and order.index(waypoint) < order.index(goal))
+        # Version 1 reported waypoint order separately and credited shortcuts.
+        # Keep archived scores reproducible. Blind routes require both handoffs.
+        if episode.get("c1_trace_version", 1) >= 2:
+            def directed_walk(turn, walk, landmark):
+                return (
+                    turn.get("actor") == "sim_player" and turn.get("target")
+                    and turn.get("action") == "point_at" and not turn.get("blocked_action")
+                    and turn.get("action_target") == landmark
+                    and walk.get("type") == "walk" and walk.get("target") == landmark
+                    and walk.get("arrived")
+                )
+
+            events = episode["transcript"]
+            waypoint_order_ok = waypoint_order_ok and any(
+                directed_walk(first, via, waypoint) and directed_walk(second, end, goal)
+                and first["target"] != second["target"]
+                for first, via, second, end in zip(events, events[1:], events[2:], events[3:])
+            )
+            task_completed = task_completed and waypoint_order_ok
 
     return {
         "scenario_id": episode["scenario_id"],
@@ -128,6 +147,7 @@ def score_a_c1(episode: dict) -> dict:
         "seed": episode["seed"],
         "split": episode.get("split", "heldout"),
         "c1_task": episode.get("c1_task"),
+        **({"require_navigation": needs_action} if episode.get("c1_trace_version", 1) >= 2 else {}),
         "subtype": episode.get("subtype"),
         "factual_accuracy": int(factual),
         "valid_action_rate": round(valid_actions / len(action_turns), 4) if action_turns else 0.0,
@@ -155,32 +175,76 @@ def score_b(episode: dict) -> dict:
     votes = episode["votes"]
     board = episode.get("blackboard_history") or {}
     draft = board.get("draft_plan")
+    keys = ("spot_id", "budget_tier", "activity_id")
+
+    def plan_ids(plan):
+        if isinstance(plan, dict) and all(isinstance(plan.get(key), str) and plan[key] for key in keys):
+            return tuple(plan[key] for key in keys)
+        return None
+
+    final = plan_ids(episode["final_plan"])
+    feasible = {tuple(plan) for plan in episode.get("feasible_plans", [])}
+    # Archived episodes have no raw submission. Preserve both their scoring
+    # convention and their columns, even if they contain a blackboard.
+    delivered = bool(metrics.get("delivered"))
+    all_approve = bool(metrics.get("all_approve"))
+    macro_pass = bool(metrics.get("macro_pass"))
+    chose_expected = episode["final_plan"].get("spot_id") == episode["feasible_plan"]["spot_id"]
+    trap = episode.get("expected_trap_spot")
+    avoided_trap = episode["final_plan"].get("spot_id") != trap
+    audit = {}
+    if "raw_proposal" in metrics:
+        if "feasible_plans" not in episode:
+            raise ValueError("Roundtable proposal audit requires frozen feasible_plans")
+        participants = episode["participants"]
+        complete_votes = (
+            bool(participants) and len(votes) == len(participants)
+            and {v.get("agent_id") for v in votes} == set(participants)
+            and all(isinstance(v.get("approve"), bool) for v in votes)
+        )
+        delivered = bool(
+            final and complete_votes and episode["final_plan"].get("delivered", delivered)
+            and metrics.get("fallback_reason") != "no_publicly_feasible_plan"
+        )
+        # The frozen oracle knows private constraints. The public candidate
+        # filter and even unanimous model approval cannot certify feasibility.
+        macro_pass = delivered and final in feasible
+        all_approve = macro_pass and all(v["approve"] for v in votes)
+        chose_expected = delivered and final == plan_ids(episode["feasible_plan"])
+        avoided_trap = delivered and avoided_trap
+        raw = plan_ids(metrics["raw_proposal"])
+        fallback = bool(metrics["proposal_fallback"])
+        valid = bool(metrics["proposal_valid"] and raw and not fallback)
+        audit = {
+            "proposal_valid": int(valid),
+            "proposal_fallback": int(fallback),
+            "fallback_reason": metrics.get("fallback_reason"),
+            "raw_proposal_feasible": int(raw in feasible),
+            "unassisted_pass": int(macro_pass and valid and raw == final),
+        }
     repaired = None
     if draft and "feasible_plans" in episode:
-        keys = ("spot_id", "budget_tier", "activity_id")
-        feasible = {tuple(plan) for plan in episode["feasible_plans"]}
-        if tuple(draft[key] for key in keys) not in feasible:
-            final = tuple(episode["final_plan"][key] for key in keys)
+        if plan_ids(draft) not in feasible:
             named_objection = any(
                 entry.get("spot_id") == draft["spot_id"] and entry.get("speaker") in episode["participants"]
                 for entry in board.get("critiques", [])
             )
-            repaired = int(named_objection and final in feasible)
+            repaired = int(named_objection and final in feasible and (not audit or delivered))
     return {
         "scenario_id": episode["scenario_id"],
         "subset": episode.get("subset"),
         "pair_id": episode.get("pair_id"),
         "condition": episode["condition"],
         "seed": episode["seed"],
-        "delivered": int(bool(metrics.get("delivered"))),
-        "all_approve": int(bool(metrics.get("all_approve"))),
+        "delivered": int(delivered),
+        "all_approve": int(all_approve),
         "micro_pass_rate": metrics.get("micro_pass_rate", 0.0),
-        "macro_pass": int(bool(metrics.get("macro_pass"))),
+        "macro_pass": int(macro_pass),
         "dynamic_clue_voiced": (None if metrics.get("dynamic_clue_voiced") is None
                                 else int(bool(metrics["dynamic_clue_voiced"]))),
-        "avoided_trap": (None if not episode.get("expected_trap_spot")
-                         else int(episode["final_plan"]["spot_id"] != episode["expected_trap_spot"])),
-        "chose_expected_plan": int(episode["final_plan"]["spot_id"] == episode["feasible_plan"]["spot_id"]),
+        "avoided_trap": int(avoided_trap) if trap else None,
+        "chose_expected_plan": int(chose_expected),
+        **audit,
         "voiced_preference_rate": metrics.get("voiced_preference_rate", 0.0),
         "speaker_entropy": metrics.get("participation_entropy", 0.0),
         "adjacent_repeat_rate": metrics.get("adjacent_repeat_rate", 0.0),

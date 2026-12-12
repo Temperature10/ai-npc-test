@@ -10,7 +10,7 @@ import { RoundtablePanel } from "./ui/RoundtablePanel";
 import type { ChatReply, InspectorDebug, MapPayload, RoundtableResult, RuntimeInfo, WorldTick } from "./types";
 
 const INTERACT_RANGE = 2.6;
-const LANDMARK_RANGE = 4.2;
+const LANDMARK_RANGE = 4.0;
 
 function distance(a: { x: number; z: number }, b: { x: number; z: number }) {
   return Math.hypot(a.x - b.x, a.z - b.z);
@@ -62,7 +62,7 @@ export default function App() {
     if (!tick || !map) return null;
     const candidates = map.landmarks
       .map((landmark) => ({ landmark, d: distance(landmark, tick.player) }))
-      .filter((entry) => entry.d <= LANDMARK_RANGE + 1.5)
+      .filter((entry) => entry.d <= (entry.landmark.id === "shop" ? 6 : LANDMARK_RANGE))
       .sort((a, b) => a.d - b.d);
     return candidates.length ? candidates[0].landmark : null;
   }, [tick, map]);
@@ -217,6 +217,9 @@ export default function App() {
   }, [nearestAgent, openChat, closeChat, nearestLandmark, checkin, flash, roundtableOpen, shopOpen]);
 
   const agent = tick?.agents.find((entry) => entry.id === talkingTo) ?? null;
+  const trip = tick?.companion;
+  const companion = tick?.agents.find((entry) => entry.id === trip?.agent_id);
+  const landmarkName = (id?: string) => map?.landmarks.find((place) => place.id === id)?.name;
   const names = useMemo(() => {
     const out: Record<string, string> = { player: "联络官" };
     for (const [id, info] of Object.entries(runtime?.characters ?? {})) out[id] = info.name;
@@ -250,8 +253,8 @@ export default function App() {
             activeQuest={tick.active_quest}
             sideCoins={tick.player.side_quest_coins_earned}
             onAccept={async (questId) => {
-              const result = (await api.acceptQuest(questId)) as { ok?: boolean; error?: string };
-              flash(result.ok ? "已接取委托" : `接取失败：${result.error}`);
+              const result = await api.acceptQuest(questId);
+              flash(result.ok ? (result.already ? "已切换追踪" : "已接取委托") : `接取失败：${result.error}`);
             }}
           />
         )}
@@ -260,6 +263,8 @@ export default function App() {
 
         {agent && tick && (
           <DialoguePanel
+            pointedPlace={reply?.action === "point_at" ? landmarkName(reply.target) : undefined}
+            defaultPlace={landmarkName("bench")}
             agent={agent}
             player={tick.player}
             reply={reply}
@@ -273,6 +278,17 @@ export default function App() {
 
         {!agent && !roundtableOpen && !shopOpen && (
           <div className="panel hint-bar">
+            {trip && companion && <div className="walk-status">
+              <img src={`/3d/ui/avatars/${companion.id}.svg`} alt="" />
+              <strong>{companion.name}{trip.waiting ? "在等你跟上" :
+                trip.destination ? `正带你去${landmarkName(trip.destination) ?? "目的地"}` : "正跟着你"}</strong>
+              <button className="hint-action" onClick={async () => {
+                try {
+                  const result = await api.endCompanion(companion.id);
+                  flash(result.ok ? "已结束同行" : result.error ?? "请重试");
+                } catch (error) { flash(String(error)); }
+              }}>结束同行</button>
+            </div>}
             <span>
               <kbd>W A S D</kbd> 移动
             </span>

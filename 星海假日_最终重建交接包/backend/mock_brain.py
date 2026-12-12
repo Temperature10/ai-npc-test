@@ -6,6 +6,8 @@ their payloads differ, which keeps `B0/B1/B2/Ours` comparable without condition-
 """
 from __future__ import annotations
 
+from .companion import asks_about_walk
+
 import re
 from dataclasses import dataclass
 
@@ -376,6 +378,16 @@ def generate_chat_intent(payload: PromptPayload) -> Intent:
                     or _any(question, ("还记得", "记不记得")))
     if _any(question, PRIVACY_WORDS):
         intent = _answer_privacy(payload, evidence)
+    elif payload.walk_target:
+        if payload.gate.get("allow_privileged_actions"):
+            target = payload.walk_target
+            speech = "好呀，我跟着你走。" if target == "player" else f"跟我来，我带你去{_name_of(payload, target)}。"
+            intent = Intent(speech=speech, action="follow_player", target=target)
+        else:
+            intent = Intent(speech="现在不太方便陪你走，晚点好吗？")
+    elif asks_about_walk(question):
+        last = next((m for m in payload.memories if m.get("shared_walk")), None)
+        intent = Intent(speech=last["text"] if last else "我还不记得我们一起去过哪里。")
     elif asked_for_something:
         intent = _answer_request(payload, question)
     elif payload.player_topic == "identity":

@@ -108,8 +108,8 @@ class Harness:
         return self.api("/api/state")
 
     def accept(self, quest_id: str) -> None:
-        if quest_id.startswith("S"):
-            self.page.locator(".quest-board .tab").filter(has_text="假日寻访").click()
+        tab = "假日寻访" if quest_id.startswith("S") else "海风圆桌" if quest_id.startswith("Q4") else "万事屋"
+        self.page.locator(".quest-board .tab").filter(has_text=tab).click()
         # Bind test targets to stable quest IDs while exercising the visible button.
         card = self.page.locator(f'.quest-card[data-quest-id="{quest_id}"]')
         with self.page.expect_response(lambda r: r.url.endswith("/api/quest/accept")) as receipt:
@@ -370,9 +370,18 @@ def check_controls_and_board(harness: Harness, base: str) -> None:
         else:
             assert "认识" in speech and "阮梅" in speech.replace("·", "") and "模拟宇宙" in speech
         print(f"    大黑塔 / {message} → {speech}")
+    page.locator(".quick-row").get_by_text("带我去观海木栈道吧", exact=True).click()
+    with page.expect_response(lambda r: r.url.endswith("/api/chat")) as receipt:
+        box.press("Enter")
+    invite = receipt.value.json()
+    assert (invite["action"], invite["target"]) == ("follow_player", "bench")
+    page.get_by_text("已约好同行", exact=False).wait_for()
     with page.expect_response(lambda r: r.url.endswith("/api/chat/end")):
         box.press("Escape")
     assert harness.state()["dialogue_target"] is None
+    with page.expect_response(lambda r: r.url.endswith("/api/companion/end")):
+        page.get_by_role("button", name="结束同行").click()
+    assert harness.state()["companion"] is None
 
     # Replay the actual result, next to a legacy trace with no board.
     episode = {**result, "condition": "policy", "scenario_id": "dynamic", "seed": 42, "exp_id": "B"}
