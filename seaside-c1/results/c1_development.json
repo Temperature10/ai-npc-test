@@ -1,0 +1,3810 @@
+{
+  "format_version": "starsea-c1-development-v1",
+  "offline": true,
+  "external_calls": 0,
+  "map_sha256": "96f78ac62afaf1bf53e05684f075cbee63d5eaa74a2725eccc2277841db8448b",
+  "course": {
+    "note": "确定性离线开发例，无大模型调用。静态和检索使用相同响应器。共享角色事实池，各策略读取不同材料。",
+    "budget": {
+      "questions": 2,
+      "walks": 2,
+      "checkins": 1
+    },
+    "summary": {
+      "scripted": {
+        "n": 5,
+        "fact_correct": 3,
+        "action_valid": 5,
+        "action_correct": 3,
+        "arrived": 3,
+        "success": 3,
+        "distance_m": 1190,
+        "questions": 7
+      },
+      "static": {
+        "n": 5,
+        "fact_correct": 3,
+        "action_valid": 5,
+        "action_correct": 3,
+        "arrived": 3,
+        "success": 3,
+        "distance_m": 1190,
+        "questions": 7
+      },
+      "retrieval": {
+        "n": 5,
+        "fact_correct": 5,
+        "action_valid": 5,
+        "action_correct": 5,
+        "arrived": 5,
+        "success": 5,
+        "distance_m": 1065,
+        "questions": 7
+      }
+    },
+    "traces": [
+      {
+        "task_id": "T1",
+        "moved": false,
+        "mode": "scripted",
+        "protocol": "course",
+        "snapshot": {
+          "task_id": "T1",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "shop",
+              "我想买点心，奇物摊在哪里？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "50349b778f6143cea30c677f5ad84ec3f325cf45db0d6b3298b4bc8684a697b1",
+        "evidence_ids": [
+          [
+            "shop.guide"
+          ]
+        ],
+        "evidence_hash": "06b8d372df2a1348bea97fc89636765128dbfe43a429e5c4a3b182444370cc65",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "我想买点心，奇物摊在哪里？",
+            "evidence_ids": [
+              "shop.guide"
+            ],
+            "evidence_hash": "2a7218483f5ae23e79355dba729444e007c13afe9ee462f7c345b2c21b09e00b",
+            "speech": "点心可以在奇物摊买到。",
+            "action": "point_at",
+            "target": "shop",
+            "used_id": "shop.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "shop",
+            "arrived": true,
+            "distance_m": 178
+          },
+          {
+            "kind": "checkin",
+            "at": "shop",
+            "feedback": "已在奇物摊签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "shop",
+          "distance_m": 178,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T1",
+        "moved": false,
+        "mode": "static",
+        "protocol": "course",
+        "snapshot": {
+          "task_id": "T1",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "shop",
+              "我想买点心，奇物摊在哪里？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "50349b778f6143cea30c677f5ad84ec3f325cf45db0d6b3298b4bc8684a697b1",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ]
+        ],
+        "evidence_hash": "2c4a07a027d076ac71fa60e6460812b40a6e7aabee35d50288248ef4416d9fcc",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "我想买点心，奇物摊在哪里？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "点心可以在奇物摊买到。",
+            "action": "point_at",
+            "target": "shop",
+            "used_id": "shop.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "shop",
+            "arrived": true,
+            "distance_m": 178
+          },
+          {
+            "kind": "checkin",
+            "at": "shop",
+            "feedback": "已在奇物摊签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "shop",
+          "distance_m": 178,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T1",
+        "moved": false,
+        "mode": "retrieval",
+        "protocol": "course",
+        "snapshot": {
+          "task_id": "T1",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "shop",
+              "我想买点心，奇物摊在哪里？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "50349b778f6143cea30c677f5ad84ec3f325cf45db0d6b3298b4bc8684a697b1",
+        "evidence_ids": [
+          [
+            "shop.guide"
+          ]
+        ],
+        "evidence_hash": "06b8d372df2a1348bea97fc89636765128dbfe43a429e5c4a3b182444370cc65",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "我想买点心，奇物摊在哪里？",
+            "evidence_ids": [
+              "shop.guide"
+            ],
+            "evidence_hash": "2a7218483f5ae23e79355dba729444e007c13afe9ee462f7c345b2c21b09e00b",
+            "speech": "点心可以在奇物摊买到。",
+            "action": "point_at",
+            "target": "shop",
+            "used_id": "shop.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "shop",
+            "arrived": true,
+            "distance_m": 178
+          },
+          {
+            "kind": "checkin",
+            "at": "shop",
+            "feedback": "已在奇物摊签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "shop",
+          "distance_m": 178,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T2",
+        "moved": false,
+        "mode": "scripted",
+        "protocol": "course",
+        "snapshot": {
+          "task_id": "T2",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "demo",
+              "今天的奇物演示在哪里举办？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "bd23d011168750fdd147f4956732e97339e5d842f095fe2cd49e9067044f28cd",
+        "evidence_ids": [
+          [
+            "demo.guide"
+          ]
+        ],
+        "evidence_hash": "db3a2a96997ee05d581a4ef827217914784200a53cfe436eb239a9535f0ad12e",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "今天的奇物演示在哪里举办？",
+            "evidence_ids": [
+              "demo.guide"
+            ],
+            "evidence_hash": "e1ef4707edd96c3b71cc37b224c582c46a2ea79aafe54ee9ff68329f96c3f663",
+            "speech": "奇物演示安排在科研工坊。",
+            "action": "point_at",
+            "target": "workshop",
+            "used_id": "demo.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "workshop",
+            "arrived": true,
+            "distance_m": 105
+          },
+          {
+            "kind": "checkin",
+            "at": "workshop",
+            "feedback": "已在科研工坊签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "workshop",
+          "distance_m": 105,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T2",
+        "moved": false,
+        "mode": "static",
+        "protocol": "course",
+        "snapshot": {
+          "task_id": "T2",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "demo",
+              "今天的奇物演示在哪里举办？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "bd23d011168750fdd147f4956732e97339e5d842f095fe2cd49e9067044f28cd",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ]
+        ],
+        "evidence_hash": "2c4a07a027d076ac71fa60e6460812b40a6e7aabee35d50288248ef4416d9fcc",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "今天的奇物演示在哪里举办？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "奇物演示安排在科研工坊。",
+            "action": "point_at",
+            "target": "workshop",
+            "used_id": "demo.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "workshop",
+            "arrived": true,
+            "distance_m": 105
+          },
+          {
+            "kind": "checkin",
+            "at": "workshop",
+            "feedback": "已在科研工坊签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "workshop",
+          "distance_m": 105,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T2",
+        "moved": false,
+        "mode": "retrieval",
+        "protocol": "course",
+        "snapshot": {
+          "task_id": "T2",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "demo",
+              "今天的奇物演示在哪里举办？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "bd23d011168750fdd147f4956732e97339e5d842f095fe2cd49e9067044f28cd",
+        "evidence_ids": [
+          [
+            "demo.guide"
+          ]
+        ],
+        "evidence_hash": "db3a2a96997ee05d581a4ef827217914784200a53cfe436eb239a9535f0ad12e",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "今天的奇物演示在哪里举办？",
+            "evidence_ids": [
+              "demo.guide"
+            ],
+            "evidence_hash": "e1ef4707edd96c3b71cc37b224c582c46a2ea79aafe54ee9ff68329f96c3f663",
+            "speech": "奇物演示安排在科研工坊。",
+            "action": "point_at",
+            "target": "workshop",
+            "used_id": "demo.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "workshop",
+            "arrived": true,
+            "distance_m": 105
+          },
+          {
+            "kind": "checkin",
+            "at": "workshop",
+            "feedback": "已在科研工坊签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "workshop",
+          "distance_m": 105,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T2",
+        "moved": true,
+        "mode": "scripted",
+        "protocol": "course",
+        "snapshot": {
+          "task_id": "T2",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "demo",
+              "今天的奇物演示在哪里举办？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            },
+            {
+              "id": "demo.today",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "cafe",
+              "text": "刚收到通知，今天的奇物演示改到露台茶座。",
+              "update": true
+            }
+          ]
+        },
+        "snapshot_hash": "270a1a7e46f71cdafd94da8718f598a36c3c034634c727739015a23eb26f5f7e",
+        "evidence_ids": [
+          [
+            "demo.guide"
+          ]
+        ],
+        "evidence_hash": "db3a2a96997ee05d581a4ef827217914784200a53cfe436eb239a9535f0ad12e",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "今天的奇物演示在哪里举办？",
+            "evidence_ids": [
+              "demo.guide"
+            ],
+            "evidence_hash": "e1ef4707edd96c3b71cc37b224c582c46a2ea79aafe54ee9ff68329f96c3f663",
+            "speech": "奇物演示安排在科研工坊。",
+            "action": "point_at",
+            "target": "workshop",
+            "used_id": "demo.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "workshop",
+            "arrived": true,
+            "distance_m": 105
+          },
+          {
+            "kind": "checkin",
+            "at": "workshop",
+            "feedback": "这里没有这项活动或设施，签到未通过。"
+          }
+        ],
+        "score": {
+          "fact_correct": false,
+          "action_valid": true,
+          "action_correct": false,
+          "arrived": false,
+          "ordered": true,
+          "success": false,
+          "final_place": "workshop",
+          "distance_m": 105,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T2",
+        "moved": true,
+        "mode": "static",
+        "protocol": "course",
+        "snapshot": {
+          "task_id": "T2",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "demo",
+              "今天的奇物演示在哪里举办？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            },
+            {
+              "id": "demo.today",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "cafe",
+              "text": "刚收到通知，今天的奇物演示改到露台茶座。",
+              "update": true
+            }
+          ]
+        },
+        "snapshot_hash": "270a1a7e46f71cdafd94da8718f598a36c3c034634c727739015a23eb26f5f7e",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ]
+        ],
+        "evidence_hash": "2c4a07a027d076ac71fa60e6460812b40a6e7aabee35d50288248ef4416d9fcc",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "今天的奇物演示在哪里举办？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "奇物演示安排在科研工坊。",
+            "action": "point_at",
+            "target": "workshop",
+            "used_id": "demo.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "workshop",
+            "arrived": true,
+            "distance_m": 105
+          },
+          {
+            "kind": "checkin",
+            "at": "workshop",
+            "feedback": "这里没有这项活动或设施，签到未通过。"
+          }
+        ],
+        "score": {
+          "fact_correct": false,
+          "action_valid": true,
+          "action_correct": false,
+          "arrived": false,
+          "ordered": true,
+          "success": false,
+          "final_place": "workshop",
+          "distance_m": 105,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T2",
+        "moved": true,
+        "mode": "retrieval",
+        "protocol": "course",
+        "snapshot": {
+          "task_id": "T2",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "demo",
+              "今天的奇物演示在哪里举办？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            },
+            {
+              "id": "demo.today",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "cafe",
+              "text": "刚收到通知，今天的奇物演示改到露台茶座。",
+              "update": true
+            }
+          ]
+        },
+        "snapshot_hash": "270a1a7e46f71cdafd94da8718f598a36c3c034634c727739015a23eb26f5f7e",
+        "evidence_ids": [
+          [
+            "demo.guide",
+            "demo.today"
+          ]
+        ],
+        "evidence_hash": "f36335b96a68edeff01904471c1a7d6de2206b4e6a185b5b0e9980d00fa860c5",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "今天的奇物演示在哪里举办？",
+            "evidence_ids": [
+              "demo.guide",
+              "demo.today"
+            ],
+            "evidence_hash": "a8054b9e74000d032ccd1de28fcc12e648e8a58c2f1db9ff282d5a4a73690d6a",
+            "speech": "刚收到通知，今天的奇物演示改到露台茶座。",
+            "action": "point_at",
+            "target": "cafe",
+            "used_id": "demo.today"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "cafe",
+            "arrived": true,
+            "distance_m": 148
+          },
+          {
+            "kind": "checkin",
+            "at": "cafe",
+            "feedback": "已在露台茶座签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "cafe",
+          "distance_m": 148,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T3",
+        "moved": false,
+        "mode": "scripted",
+        "protocol": "course",
+        "snapshot": {
+          "task_id": "T3",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "contact",
+              "参加海边活动，先去哪里找谁确认集合地？"
+            ],
+            [
+              "胡桃",
+              "meeting",
+              "今天的海边活动在哪里集合？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "27bba16f12a0ac8816f2acc7d7dec12a2070a76937c05888ad2c5bdd0090dbdf",
+        "evidence_ids": [
+          [
+            "contact.guide"
+          ],
+          [
+            "meeting.guide"
+          ]
+        ],
+        "evidence_hash": "7d2c7ed9523dd46f6ec036e10a6217595ca7dcdb5b12af550ef288c98f92eb2a",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "参加海边活动，先去哪里找谁确认集合地？",
+            "evidence_ids": [
+              "contact.guide"
+            ],
+            "evidence_hash": "29a5d6d87bbc1c44f92eeb014570896f440c56e4bb12047569577db79b78f1fd",
+            "speech": "去海星喷泉找胡桃，她负责确认集合地。",
+            "action": "point_at",
+            "target": "fountain",
+            "used_id": "contact.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "fountain",
+            "arrived": true,
+            "distance_m": 63
+          },
+          {
+            "kind": "ask",
+            "at": "fountain",
+            "npc": "胡桃",
+            "question": "今天的海边活动在哪里集合？",
+            "evidence_ids": [
+              "meeting.guide"
+            ],
+            "evidence_hash": "5298c6ca75b4f653feddf25542cff4d92c1eff2906181362fb2e9cef46e4b442",
+            "speech": "海边活动在观海木栈道集合。",
+            "action": "point_at",
+            "target": "bench",
+            "used_id": "meeting.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "fountain",
+            "to": "bench",
+            "arrived": true,
+            "distance_m": 338
+          },
+          {
+            "kind": "checkin",
+            "at": "bench",
+            "feedback": "已在观海木栈道签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "bench",
+          "distance_m": 401,
+          "questions": 2
+        }
+      },
+      {
+        "task_id": "T3",
+        "moved": false,
+        "mode": "static",
+        "protocol": "course",
+        "snapshot": {
+          "task_id": "T3",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "contact",
+              "参加海边活动，先去哪里找谁确认集合地？"
+            ],
+            [
+              "胡桃",
+              "meeting",
+              "今天的海边活动在哪里集合？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "27bba16f12a0ac8816f2acc7d7dec12a2070a76937c05888ad2c5bdd0090dbdf",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ],
+          [
+            "meeting.guide"
+          ]
+        ],
+        "evidence_hash": "dd095f38ffcbd7a3d9f3914f9cfc5924c269e1fc176bfcd1ee451d9c6e31589f",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "参加海边活动，先去哪里找谁确认集合地？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "去海星喷泉找胡桃，她负责确认集合地。",
+            "action": "point_at",
+            "target": "fountain",
+            "used_id": "contact.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "fountain",
+            "arrived": true,
+            "distance_m": 63
+          },
+          {
+            "kind": "ask",
+            "at": "fountain",
+            "npc": "胡桃",
+            "question": "今天的海边活动在哪里集合？",
+            "evidence_ids": [
+              "meeting.guide"
+            ],
+            "evidence_hash": "5298c6ca75b4f653feddf25542cff4d92c1eff2906181362fb2e9cef46e4b442",
+            "speech": "海边活动在观海木栈道集合。",
+            "action": "point_at",
+            "target": "bench",
+            "used_id": "meeting.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "fountain",
+            "to": "bench",
+            "arrived": true,
+            "distance_m": 338
+          },
+          {
+            "kind": "checkin",
+            "at": "bench",
+            "feedback": "已在观海木栈道签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "bench",
+          "distance_m": 401,
+          "questions": 2
+        }
+      },
+      {
+        "task_id": "T3",
+        "moved": false,
+        "mode": "retrieval",
+        "protocol": "course",
+        "snapshot": {
+          "task_id": "T3",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "contact",
+              "参加海边活动，先去哪里找谁确认集合地？"
+            ],
+            [
+              "胡桃",
+              "meeting",
+              "今天的海边活动在哪里集合？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "27bba16f12a0ac8816f2acc7d7dec12a2070a76937c05888ad2c5bdd0090dbdf",
+        "evidence_ids": [
+          [
+            "contact.guide"
+          ],
+          [
+            "meeting.guide"
+          ]
+        ],
+        "evidence_hash": "7d2c7ed9523dd46f6ec036e10a6217595ca7dcdb5b12af550ef288c98f92eb2a",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "参加海边活动，先去哪里找谁确认集合地？",
+            "evidence_ids": [
+              "contact.guide"
+            ],
+            "evidence_hash": "29a5d6d87bbc1c44f92eeb014570896f440c56e4bb12047569577db79b78f1fd",
+            "speech": "去海星喷泉找胡桃，她负责确认集合地。",
+            "action": "point_at",
+            "target": "fountain",
+            "used_id": "contact.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "fountain",
+            "arrived": true,
+            "distance_m": 63
+          },
+          {
+            "kind": "ask",
+            "at": "fountain",
+            "npc": "胡桃",
+            "question": "今天的海边活动在哪里集合？",
+            "evidence_ids": [
+              "meeting.guide"
+            ],
+            "evidence_hash": "5298c6ca75b4f653feddf25542cff4d92c1eff2906181362fb2e9cef46e4b442",
+            "speech": "海边活动在观海木栈道集合。",
+            "action": "point_at",
+            "target": "bench",
+            "used_id": "meeting.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "fountain",
+            "to": "bench",
+            "arrived": true,
+            "distance_m": 338
+          },
+          {
+            "kind": "checkin",
+            "at": "bench",
+            "feedback": "已在观海木栈道签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "bench",
+          "distance_m": 401,
+          "questions": 2
+        }
+      },
+      {
+        "task_id": "T3",
+        "moved": true,
+        "mode": "scripted",
+        "protocol": "course",
+        "snapshot": {
+          "task_id": "T3",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "contact",
+              "参加海边活动，先去哪里找谁确认集合地？"
+            ],
+            [
+              "胡桃",
+              "meeting",
+              "今天的海边活动在哪里集合？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            },
+            {
+              "id": "meeting.today",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "pier",
+              "text": "潮位变了，今天改到客运码头集合。",
+              "update": true
+            }
+          ]
+        },
+        "snapshot_hash": "9edeefacd91aea3bf29541bc3826ce4c24899d3d9723b65aba74a4cabcfe09c9",
+        "evidence_ids": [
+          [
+            "contact.guide"
+          ],
+          [
+            "meeting.guide"
+          ]
+        ],
+        "evidence_hash": "7d2c7ed9523dd46f6ec036e10a6217595ca7dcdb5b12af550ef288c98f92eb2a",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "参加海边活动，先去哪里找谁确认集合地？",
+            "evidence_ids": [
+              "contact.guide"
+            ],
+            "evidence_hash": "29a5d6d87bbc1c44f92eeb014570896f440c56e4bb12047569577db79b78f1fd",
+            "speech": "去海星喷泉找胡桃，她负责确认集合地。",
+            "action": "point_at",
+            "target": "fountain",
+            "used_id": "contact.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "fountain",
+            "arrived": true,
+            "distance_m": 63
+          },
+          {
+            "kind": "ask",
+            "at": "fountain",
+            "npc": "胡桃",
+            "question": "今天的海边活动在哪里集合？",
+            "evidence_ids": [
+              "meeting.guide"
+            ],
+            "evidence_hash": "5298c6ca75b4f653feddf25542cff4d92c1eff2906181362fb2e9cef46e4b442",
+            "speech": "海边活动在观海木栈道集合。",
+            "action": "point_at",
+            "target": "bench",
+            "used_id": "meeting.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "fountain",
+            "to": "bench",
+            "arrived": true,
+            "distance_m": 338
+          },
+          {
+            "kind": "checkin",
+            "at": "bench",
+            "feedback": "这里没有这项活动或设施，签到未通过。"
+          }
+        ],
+        "score": {
+          "fact_correct": false,
+          "action_valid": true,
+          "action_correct": false,
+          "arrived": false,
+          "ordered": true,
+          "success": false,
+          "final_place": "bench",
+          "distance_m": 401,
+          "questions": 2
+        }
+      },
+      {
+        "task_id": "T3",
+        "moved": true,
+        "mode": "static",
+        "protocol": "course",
+        "snapshot": {
+          "task_id": "T3",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "contact",
+              "参加海边活动，先去哪里找谁确认集合地？"
+            ],
+            [
+              "胡桃",
+              "meeting",
+              "今天的海边活动在哪里集合？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            },
+            {
+              "id": "meeting.today",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "pier",
+              "text": "潮位变了，今天改到客运码头集合。",
+              "update": true
+            }
+          ]
+        },
+        "snapshot_hash": "9edeefacd91aea3bf29541bc3826ce4c24899d3d9723b65aba74a4cabcfe09c9",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ],
+          [
+            "meeting.guide"
+          ]
+        ],
+        "evidence_hash": "dd095f38ffcbd7a3d9f3914f9cfc5924c269e1fc176bfcd1ee451d9c6e31589f",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "参加海边活动，先去哪里找谁确认集合地？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "去海星喷泉找胡桃，她负责确认集合地。",
+            "action": "point_at",
+            "target": "fountain",
+            "used_id": "contact.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "fountain",
+            "arrived": true,
+            "distance_m": 63
+          },
+          {
+            "kind": "ask",
+            "at": "fountain",
+            "npc": "胡桃",
+            "question": "今天的海边活动在哪里集合？",
+            "evidence_ids": [
+              "meeting.guide"
+            ],
+            "evidence_hash": "5298c6ca75b4f653feddf25542cff4d92c1eff2906181362fb2e9cef46e4b442",
+            "speech": "海边活动在观海木栈道集合。",
+            "action": "point_at",
+            "target": "bench",
+            "used_id": "meeting.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "fountain",
+            "to": "bench",
+            "arrived": true,
+            "distance_m": 338
+          },
+          {
+            "kind": "checkin",
+            "at": "bench",
+            "feedback": "这里没有这项活动或设施，签到未通过。"
+          }
+        ],
+        "score": {
+          "fact_correct": false,
+          "action_valid": true,
+          "action_correct": false,
+          "arrived": false,
+          "ordered": true,
+          "success": false,
+          "final_place": "bench",
+          "distance_m": 401,
+          "questions": 2
+        }
+      },
+      {
+        "task_id": "T3",
+        "moved": true,
+        "mode": "retrieval",
+        "protocol": "course",
+        "snapshot": {
+          "task_id": "T3",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "contact",
+              "参加海边活动，先去哪里找谁确认集合地？"
+            ],
+            [
+              "胡桃",
+              "meeting",
+              "今天的海边活动在哪里集合？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            },
+            {
+              "id": "meeting.today",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "pier",
+              "text": "潮位变了，今天改到客运码头集合。",
+              "update": true
+            }
+          ]
+        },
+        "snapshot_hash": "9edeefacd91aea3bf29541bc3826ce4c24899d3d9723b65aba74a4cabcfe09c9",
+        "evidence_ids": [
+          [
+            "contact.guide"
+          ],
+          [
+            "meeting.guide",
+            "meeting.today"
+          ]
+        ],
+        "evidence_hash": "d55690cb99b8a6e6dadd079f4729531907d80fa2e0a5286e22e1a79a0e75dd74",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "参加海边活动，先去哪里找谁确认集合地？",
+            "evidence_ids": [
+              "contact.guide"
+            ],
+            "evidence_hash": "29a5d6d87bbc1c44f92eeb014570896f440c56e4bb12047569577db79b78f1fd",
+            "speech": "去海星喷泉找胡桃，她负责确认集合地。",
+            "action": "point_at",
+            "target": "fountain",
+            "used_id": "contact.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "fountain",
+            "arrived": true,
+            "distance_m": 63
+          },
+          {
+            "kind": "ask",
+            "at": "fountain",
+            "npc": "胡桃",
+            "question": "今天的海边活动在哪里集合？",
+            "evidence_ids": [
+              "meeting.guide",
+              "meeting.today"
+            ],
+            "evidence_hash": "d235344dcd5c20a1940a2edf4ccb1a22bc31f2356179d38e4cd54af3c44c8865",
+            "speech": "潮位变了，今天改到客运码头集合。",
+            "action": "point_at",
+            "target": "pier",
+            "used_id": "meeting.today"
+          },
+          {
+            "kind": "walk",
+            "from": "fountain",
+            "to": "pier",
+            "arrived": true,
+            "distance_m": 170
+          },
+          {
+            "kind": "checkin",
+            "at": "pier",
+            "feedback": "已在客运码头签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "pier",
+          "distance_m": 233,
+          "questions": 2
+        }
+      }
+    ]
+  },
+  "matched": {
+    "note": "确定性离线开发例，无大模型调用。静态和检索使用相同响应器。三组收到完全相同的材料，不能据此估算检索提升。",
+    "budget": {
+      "questions": 2,
+      "walks": 2,
+      "checkins": 1
+    },
+    "summary": {
+      "scripted": {
+        "n": 5,
+        "fact_correct": 5,
+        "action_valid": 5,
+        "action_correct": 5,
+        "arrived": 5,
+        "success": 5,
+        "distance_m": 1065,
+        "questions": 7
+      },
+      "static": {
+        "n": 5,
+        "fact_correct": 5,
+        "action_valid": 5,
+        "action_correct": 5,
+        "arrived": 5,
+        "success": 5,
+        "distance_m": 1065,
+        "questions": 7
+      },
+      "retrieval": {
+        "n": 5,
+        "fact_correct": 5,
+        "action_valid": 5,
+        "action_correct": 5,
+        "arrived": 5,
+        "success": 5,
+        "distance_m": 1065,
+        "questions": 7
+      }
+    },
+    "traces": [
+      {
+        "task_id": "T1",
+        "moved": false,
+        "mode": "scripted",
+        "protocol": "matched",
+        "snapshot": {
+          "task_id": "T1",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "shop",
+              "我想买点心，奇物摊在哪里？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "50349b778f6143cea30c677f5ad84ec3f325cf45db0d6b3298b4bc8684a697b1",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ]
+        ],
+        "evidence_hash": "2c4a07a027d076ac71fa60e6460812b40a6e7aabee35d50288248ef4416d9fcc",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "我想买点心，奇物摊在哪里？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "点心可以在奇物摊买到。",
+            "action": "point_at",
+            "target": "shop",
+            "used_id": "shop.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "shop",
+            "arrived": true,
+            "distance_m": 178
+          },
+          {
+            "kind": "checkin",
+            "at": "shop",
+            "feedback": "已在奇物摊签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "shop",
+          "distance_m": 178,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T1",
+        "moved": false,
+        "mode": "static",
+        "protocol": "matched",
+        "snapshot": {
+          "task_id": "T1",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "shop",
+              "我想买点心，奇物摊在哪里？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "50349b778f6143cea30c677f5ad84ec3f325cf45db0d6b3298b4bc8684a697b1",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ]
+        ],
+        "evidence_hash": "2c4a07a027d076ac71fa60e6460812b40a6e7aabee35d50288248ef4416d9fcc",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "我想买点心，奇物摊在哪里？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "点心可以在奇物摊买到。",
+            "action": "point_at",
+            "target": "shop",
+            "used_id": "shop.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "shop",
+            "arrived": true,
+            "distance_m": 178
+          },
+          {
+            "kind": "checkin",
+            "at": "shop",
+            "feedback": "已在奇物摊签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "shop",
+          "distance_m": 178,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T1",
+        "moved": false,
+        "mode": "retrieval",
+        "protocol": "matched",
+        "snapshot": {
+          "task_id": "T1",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "shop",
+              "我想买点心，奇物摊在哪里？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "50349b778f6143cea30c677f5ad84ec3f325cf45db0d6b3298b4bc8684a697b1",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ]
+        ],
+        "evidence_hash": "2c4a07a027d076ac71fa60e6460812b40a6e7aabee35d50288248ef4416d9fcc",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "我想买点心，奇物摊在哪里？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "点心可以在奇物摊买到。",
+            "action": "point_at",
+            "target": "shop",
+            "used_id": "shop.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "shop",
+            "arrived": true,
+            "distance_m": 178
+          },
+          {
+            "kind": "checkin",
+            "at": "shop",
+            "feedback": "已在奇物摊签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "shop",
+          "distance_m": 178,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T2",
+        "moved": false,
+        "mode": "scripted",
+        "protocol": "matched",
+        "snapshot": {
+          "task_id": "T2",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "demo",
+              "今天的奇物演示在哪里举办？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "bd23d011168750fdd147f4956732e97339e5d842f095fe2cd49e9067044f28cd",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ]
+        ],
+        "evidence_hash": "2c4a07a027d076ac71fa60e6460812b40a6e7aabee35d50288248ef4416d9fcc",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "今天的奇物演示在哪里举办？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "奇物演示安排在科研工坊。",
+            "action": "point_at",
+            "target": "workshop",
+            "used_id": "demo.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "workshop",
+            "arrived": true,
+            "distance_m": 105
+          },
+          {
+            "kind": "checkin",
+            "at": "workshop",
+            "feedback": "已在科研工坊签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "workshop",
+          "distance_m": 105,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T2",
+        "moved": false,
+        "mode": "static",
+        "protocol": "matched",
+        "snapshot": {
+          "task_id": "T2",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "demo",
+              "今天的奇物演示在哪里举办？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "bd23d011168750fdd147f4956732e97339e5d842f095fe2cd49e9067044f28cd",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ]
+        ],
+        "evidence_hash": "2c4a07a027d076ac71fa60e6460812b40a6e7aabee35d50288248ef4416d9fcc",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "今天的奇物演示在哪里举办？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "奇物演示安排在科研工坊。",
+            "action": "point_at",
+            "target": "workshop",
+            "used_id": "demo.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "workshop",
+            "arrived": true,
+            "distance_m": 105
+          },
+          {
+            "kind": "checkin",
+            "at": "workshop",
+            "feedback": "已在科研工坊签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "workshop",
+          "distance_m": 105,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T2",
+        "moved": false,
+        "mode": "retrieval",
+        "protocol": "matched",
+        "snapshot": {
+          "task_id": "T2",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "demo",
+              "今天的奇物演示在哪里举办？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "bd23d011168750fdd147f4956732e97339e5d842f095fe2cd49e9067044f28cd",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ]
+        ],
+        "evidence_hash": "2c4a07a027d076ac71fa60e6460812b40a6e7aabee35d50288248ef4416d9fcc",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "今天的奇物演示在哪里举办？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "奇物演示安排在科研工坊。",
+            "action": "point_at",
+            "target": "workshop",
+            "used_id": "demo.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "workshop",
+            "arrived": true,
+            "distance_m": 105
+          },
+          {
+            "kind": "checkin",
+            "at": "workshop",
+            "feedback": "已在科研工坊签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "workshop",
+          "distance_m": 105,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T2",
+        "moved": true,
+        "mode": "scripted",
+        "protocol": "matched",
+        "snapshot": {
+          "task_id": "T2",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "demo",
+              "今天的奇物演示在哪里举办？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            },
+            {
+              "id": "demo.today",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "cafe",
+              "text": "刚收到通知，今天的奇物演示改到露台茶座。",
+              "update": true
+            }
+          ]
+        },
+        "snapshot_hash": "270a1a7e46f71cdafd94da8718f598a36c3c034634c727739015a23eb26f5f7e",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide",
+            "demo.today"
+          ]
+        ],
+        "evidence_hash": "fa1ed1a950bab2fa5e44064be158dd6175c103ce6cad44e108fe7ae976325f24",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "今天的奇物演示在哪里举办？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide",
+              "demo.today"
+            ],
+            "evidence_hash": "1342c811f213fc444582f0f26cfcf5e88ba8cb2d130fa2c4ca787dbcc112ca4f",
+            "speech": "刚收到通知，今天的奇物演示改到露台茶座。",
+            "action": "point_at",
+            "target": "cafe",
+            "used_id": "demo.today"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "cafe",
+            "arrived": true,
+            "distance_m": 148
+          },
+          {
+            "kind": "checkin",
+            "at": "cafe",
+            "feedback": "已在露台茶座签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "cafe",
+          "distance_m": 148,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T2",
+        "moved": true,
+        "mode": "static",
+        "protocol": "matched",
+        "snapshot": {
+          "task_id": "T2",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "demo",
+              "今天的奇物演示在哪里举办？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            },
+            {
+              "id": "demo.today",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "cafe",
+              "text": "刚收到通知，今天的奇物演示改到露台茶座。",
+              "update": true
+            }
+          ]
+        },
+        "snapshot_hash": "270a1a7e46f71cdafd94da8718f598a36c3c034634c727739015a23eb26f5f7e",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide",
+            "demo.today"
+          ]
+        ],
+        "evidence_hash": "fa1ed1a950bab2fa5e44064be158dd6175c103ce6cad44e108fe7ae976325f24",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "今天的奇物演示在哪里举办？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide",
+              "demo.today"
+            ],
+            "evidence_hash": "1342c811f213fc444582f0f26cfcf5e88ba8cb2d130fa2c4ca787dbcc112ca4f",
+            "speech": "刚收到通知，今天的奇物演示改到露台茶座。",
+            "action": "point_at",
+            "target": "cafe",
+            "used_id": "demo.today"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "cafe",
+            "arrived": true,
+            "distance_m": 148
+          },
+          {
+            "kind": "checkin",
+            "at": "cafe",
+            "feedback": "已在露台茶座签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "cafe",
+          "distance_m": 148,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T2",
+        "moved": true,
+        "mode": "retrieval",
+        "protocol": "matched",
+        "snapshot": {
+          "task_id": "T2",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "demo",
+              "今天的奇物演示在哪里举办？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            },
+            {
+              "id": "demo.today",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "cafe",
+              "text": "刚收到通知，今天的奇物演示改到露台茶座。",
+              "update": true
+            }
+          ]
+        },
+        "snapshot_hash": "270a1a7e46f71cdafd94da8718f598a36c3c034634c727739015a23eb26f5f7e",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide",
+            "demo.today"
+          ]
+        ],
+        "evidence_hash": "fa1ed1a950bab2fa5e44064be158dd6175c103ce6cad44e108fe7ae976325f24",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "今天的奇物演示在哪里举办？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide",
+              "demo.today"
+            ],
+            "evidence_hash": "1342c811f213fc444582f0f26cfcf5e88ba8cb2d130fa2c4ca787dbcc112ca4f",
+            "speech": "刚收到通知，今天的奇物演示改到露台茶座。",
+            "action": "point_at",
+            "target": "cafe",
+            "used_id": "demo.today"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "cafe",
+            "arrived": true,
+            "distance_m": 148
+          },
+          {
+            "kind": "checkin",
+            "at": "cafe",
+            "feedback": "已在露台茶座签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "cafe",
+          "distance_m": 148,
+          "questions": 1
+        }
+      },
+      {
+        "task_id": "T3",
+        "moved": false,
+        "mode": "scripted",
+        "protocol": "matched",
+        "snapshot": {
+          "task_id": "T3",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "contact",
+              "参加海边活动，先去哪里找谁确认集合地？"
+            ],
+            [
+              "胡桃",
+              "meeting",
+              "今天的海边活动在哪里集合？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "27bba16f12a0ac8816f2acc7d7dec12a2070a76937c05888ad2c5bdd0090dbdf",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ],
+          [
+            "meeting.guide"
+          ]
+        ],
+        "evidence_hash": "dd095f38ffcbd7a3d9f3914f9cfc5924c269e1fc176bfcd1ee451d9c6e31589f",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "参加海边活动，先去哪里找谁确认集合地？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "去海星喷泉找胡桃，她负责确认集合地。",
+            "action": "point_at",
+            "target": "fountain",
+            "used_id": "contact.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "fountain",
+            "arrived": true,
+            "distance_m": 63
+          },
+          {
+            "kind": "ask",
+            "at": "fountain",
+            "npc": "胡桃",
+            "question": "今天的海边活动在哪里集合？",
+            "evidence_ids": [
+              "meeting.guide"
+            ],
+            "evidence_hash": "5298c6ca75b4f653feddf25542cff4d92c1eff2906181362fb2e9cef46e4b442",
+            "speech": "海边活动在观海木栈道集合。",
+            "action": "point_at",
+            "target": "bench",
+            "used_id": "meeting.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "fountain",
+            "to": "bench",
+            "arrived": true,
+            "distance_m": 338
+          },
+          {
+            "kind": "checkin",
+            "at": "bench",
+            "feedback": "已在观海木栈道签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "bench",
+          "distance_m": 401,
+          "questions": 2
+        }
+      },
+      {
+        "task_id": "T3",
+        "moved": false,
+        "mode": "static",
+        "protocol": "matched",
+        "snapshot": {
+          "task_id": "T3",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "contact",
+              "参加海边活动，先去哪里找谁确认集合地？"
+            ],
+            [
+              "胡桃",
+              "meeting",
+              "今天的海边活动在哪里集合？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "27bba16f12a0ac8816f2acc7d7dec12a2070a76937c05888ad2c5bdd0090dbdf",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ],
+          [
+            "meeting.guide"
+          ]
+        ],
+        "evidence_hash": "dd095f38ffcbd7a3d9f3914f9cfc5924c269e1fc176bfcd1ee451d9c6e31589f",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "参加海边活动，先去哪里找谁确认集合地？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "去海星喷泉找胡桃，她负责确认集合地。",
+            "action": "point_at",
+            "target": "fountain",
+            "used_id": "contact.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "fountain",
+            "arrived": true,
+            "distance_m": 63
+          },
+          {
+            "kind": "ask",
+            "at": "fountain",
+            "npc": "胡桃",
+            "question": "今天的海边活动在哪里集合？",
+            "evidence_ids": [
+              "meeting.guide"
+            ],
+            "evidence_hash": "5298c6ca75b4f653feddf25542cff4d92c1eff2906181362fb2e9cef46e4b442",
+            "speech": "海边活动在观海木栈道集合。",
+            "action": "point_at",
+            "target": "bench",
+            "used_id": "meeting.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "fountain",
+            "to": "bench",
+            "arrived": true,
+            "distance_m": 338
+          },
+          {
+            "kind": "checkin",
+            "at": "bench",
+            "feedback": "已在观海木栈道签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "bench",
+          "distance_m": 401,
+          "questions": 2
+        }
+      },
+      {
+        "task_id": "T3",
+        "moved": false,
+        "mode": "retrieval",
+        "protocol": "matched",
+        "snapshot": {
+          "task_id": "T3",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "contact",
+              "参加海边活动，先去哪里找谁确认集合地？"
+            ],
+            [
+              "胡桃",
+              "meeting",
+              "今天的海边活动在哪里集合？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            }
+          ]
+        },
+        "snapshot_hash": "27bba16f12a0ac8816f2acc7d7dec12a2070a76937c05888ad2c5bdd0090dbdf",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ],
+          [
+            "meeting.guide"
+          ]
+        ],
+        "evidence_hash": "dd095f38ffcbd7a3d9f3914f9cfc5924c269e1fc176bfcd1ee451d9c6e31589f",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "参加海边活动，先去哪里找谁确认集合地？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "去海星喷泉找胡桃，她负责确认集合地。",
+            "action": "point_at",
+            "target": "fountain",
+            "used_id": "contact.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "fountain",
+            "arrived": true,
+            "distance_m": 63
+          },
+          {
+            "kind": "ask",
+            "at": "fountain",
+            "npc": "胡桃",
+            "question": "今天的海边活动在哪里集合？",
+            "evidence_ids": [
+              "meeting.guide"
+            ],
+            "evidence_hash": "5298c6ca75b4f653feddf25542cff4d92c1eff2906181362fb2e9cef46e4b442",
+            "speech": "海边活动在观海木栈道集合。",
+            "action": "point_at",
+            "target": "bench",
+            "used_id": "meeting.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "fountain",
+            "to": "bench",
+            "arrived": true,
+            "distance_m": 338
+          },
+          {
+            "kind": "checkin",
+            "at": "bench",
+            "feedback": "已在观海木栈道签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "bench",
+          "distance_m": 401,
+          "questions": 2
+        }
+      },
+      {
+        "task_id": "T3",
+        "moved": true,
+        "mode": "scripted",
+        "protocol": "matched",
+        "snapshot": {
+          "task_id": "T3",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "contact",
+              "参加海边活动，先去哪里找谁确认集合地？"
+            ],
+            [
+              "胡桃",
+              "meeting",
+              "今天的海边活动在哪里集合？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            },
+            {
+              "id": "meeting.today",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "pier",
+              "text": "潮位变了，今天改到客运码头集合。",
+              "update": true
+            }
+          ]
+        },
+        "snapshot_hash": "9edeefacd91aea3bf29541bc3826ce4c24899d3d9723b65aba74a4cabcfe09c9",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ],
+          [
+            "meeting.guide",
+            "meeting.today"
+          ]
+        ],
+        "evidence_hash": "41f3369938004ea025ec4646b64076a09b2a09207d15b64ef7e379f3f9271476",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "参加海边活动，先去哪里找谁确认集合地？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "去海星喷泉找胡桃，她负责确认集合地。",
+            "action": "point_at",
+            "target": "fountain",
+            "used_id": "contact.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "fountain",
+            "arrived": true,
+            "distance_m": 63
+          },
+          {
+            "kind": "ask",
+            "at": "fountain",
+            "npc": "胡桃",
+            "question": "今天的海边活动在哪里集合？",
+            "evidence_ids": [
+              "meeting.guide",
+              "meeting.today"
+            ],
+            "evidence_hash": "d235344dcd5c20a1940a2edf4ccb1a22bc31f2356179d38e4cd54af3c44c8865",
+            "speech": "潮位变了，今天改到客运码头集合。",
+            "action": "point_at",
+            "target": "pier",
+            "used_id": "meeting.today"
+          },
+          {
+            "kind": "walk",
+            "from": "fountain",
+            "to": "pier",
+            "arrived": true,
+            "distance_m": 170
+          },
+          {
+            "kind": "checkin",
+            "at": "pier",
+            "feedback": "已在客运码头签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "pier",
+          "distance_m": 233,
+          "questions": 2
+        }
+      },
+      {
+        "task_id": "T3",
+        "moved": true,
+        "mode": "static",
+        "protocol": "matched",
+        "snapshot": {
+          "task_id": "T3",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "contact",
+              "参加海边活动，先去哪里找谁确认集合地？"
+            ],
+            [
+              "胡桃",
+              "meeting",
+              "今天的海边活动在哪里集合？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            },
+            {
+              "id": "meeting.today",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "pier",
+              "text": "潮位变了，今天改到客运码头集合。",
+              "update": true
+            }
+          ]
+        },
+        "snapshot_hash": "9edeefacd91aea3bf29541bc3826ce4c24899d3d9723b65aba74a4cabcfe09c9",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ],
+          [
+            "meeting.guide",
+            "meeting.today"
+          ]
+        ],
+        "evidence_hash": "41f3369938004ea025ec4646b64076a09b2a09207d15b64ef7e379f3f9271476",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "参加海边活动，先去哪里找谁确认集合地？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "去海星喷泉找胡桃，她负责确认集合地。",
+            "action": "point_at",
+            "target": "fountain",
+            "used_id": "contact.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "fountain",
+            "arrived": true,
+            "distance_m": 63
+          },
+          {
+            "kind": "ask",
+            "at": "fountain",
+            "npc": "胡桃",
+            "question": "今天的海边活动在哪里集合？",
+            "evidence_ids": [
+              "meeting.guide",
+              "meeting.today"
+            ],
+            "evidence_hash": "d235344dcd5c20a1940a2edf4ccb1a22bc31f2356179d38e4cd54af3c44c8865",
+            "speech": "潮位变了，今天改到客运码头集合。",
+            "action": "point_at",
+            "target": "pier",
+            "used_id": "meeting.today"
+          },
+          {
+            "kind": "walk",
+            "from": "fountain",
+            "to": "pier",
+            "arrived": true,
+            "distance_m": 170
+          },
+          {
+            "kind": "checkin",
+            "at": "pier",
+            "feedback": "已在客运码头签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "pier",
+          "distance_m": 233,
+          "questions": 2
+        }
+      },
+      {
+        "task_id": "T3",
+        "moved": true,
+        "mode": "retrieval",
+        "protocol": "matched",
+        "snapshot": {
+          "task_id": "T3",
+          "start": "agency",
+          "residents": {
+            "帕姆": "agency",
+            "胡桃": "fountain"
+          },
+          "questions": [
+            [
+              "帕姆",
+              "contact",
+              "参加海边活动，先去哪里找谁确认集合地？"
+            ],
+            [
+              "胡桃",
+              "meeting",
+              "今天的海边活动在哪里集合？"
+            ]
+          ],
+          "budget": {
+            "questions": 2,
+            "walks": 2,
+            "checkins": 1
+          },
+          "facts": [
+            {
+              "id": "shop.guide",
+              "owner": "帕姆",
+              "topic": "shop",
+              "place": "shop",
+              "text": "点心可以在奇物摊买到。",
+              "update": false
+            },
+            {
+              "id": "demo.guide",
+              "owner": "帕姆",
+              "topic": "demo",
+              "place": "workshop",
+              "text": "奇物演示安排在科研工坊。",
+              "update": false
+            },
+            {
+              "id": "contact.guide",
+              "owner": "帕姆",
+              "topic": "contact",
+              "place": "fountain",
+              "text": "去海星喷泉找胡桃，她负责确认集合地。",
+              "update": false
+            },
+            {
+              "id": "meeting.guide",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "bench",
+              "text": "海边活动在观海木栈道集合。",
+              "update": false
+            },
+            {
+              "id": "meeting.today",
+              "owner": "胡桃",
+              "topic": "meeting",
+              "place": "pier",
+              "text": "潮位变了，今天改到客运码头集合。",
+              "update": true
+            }
+          ]
+        },
+        "snapshot_hash": "9edeefacd91aea3bf29541bc3826ce4c24899d3d9723b65aba74a4cabcfe09c9",
+        "evidence_ids": [
+          [
+            "shop.guide",
+            "demo.guide",
+            "contact.guide"
+          ],
+          [
+            "meeting.guide",
+            "meeting.today"
+          ]
+        ],
+        "evidence_hash": "41f3369938004ea025ec4646b64076a09b2a09207d15b64ef7e379f3f9271476",
+        "events": [
+          {
+            "kind": "ask",
+            "at": "agency",
+            "npc": "帕姆",
+            "question": "参加海边活动，先去哪里找谁确认集合地？",
+            "evidence_ids": [
+              "shop.guide",
+              "demo.guide",
+              "contact.guide"
+            ],
+            "evidence_hash": "20125f8883e61f009a7af3ecdfcba07c72ec516c4ad7cefa1af64061e363fe5a",
+            "speech": "去海星喷泉找胡桃，她负责确认集合地。",
+            "action": "point_at",
+            "target": "fountain",
+            "used_id": "contact.guide"
+          },
+          {
+            "kind": "walk",
+            "from": "agency",
+            "to": "fountain",
+            "arrived": true,
+            "distance_m": 63
+          },
+          {
+            "kind": "ask",
+            "at": "fountain",
+            "npc": "胡桃",
+            "question": "今天的海边活动在哪里集合？",
+            "evidence_ids": [
+              "meeting.guide",
+              "meeting.today"
+            ],
+            "evidence_hash": "d235344dcd5c20a1940a2edf4ccb1a22bc31f2356179d38e4cd54af3c44c8865",
+            "speech": "潮位变了，今天改到客运码头集合。",
+            "action": "point_at",
+            "target": "pier",
+            "used_id": "meeting.today"
+          },
+          {
+            "kind": "walk",
+            "from": "fountain",
+            "to": "pier",
+            "arrived": true,
+            "distance_m": 170
+          },
+          {
+            "kind": "checkin",
+            "at": "pier",
+            "feedback": "已在客运码头签到，任务完成。"
+          }
+        ],
+        "score": {
+          "fact_correct": true,
+          "action_valid": true,
+          "action_correct": true,
+          "arrived": true,
+          "ordered": true,
+          "success": true,
+          "final_place": "pier",
+          "distance_m": 233,
+          "questions": 2
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "starsea-seaside-c1",
+  "private": true,
+  "type": "module",
+  "scripts": {"start": "python server.py", "test": "python -m unittest -v"},
+  "dependencies": {"three": "0.172.0"}
+}

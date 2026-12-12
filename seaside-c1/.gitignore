@@ -1,0 +1,7 @@
+__pycache__/
+node_modules/
+*.log
+.pytest_cache/
+screenshots/
+data/*.osm
+local/

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<title>星海假日 · 风帆港</title>
+<script type="importmap">{"imports":{"three":"/three.module.min.js"}}</script>
+<main id="island" aria-label="风帆港三维地图"></main><div id="pins"></div>
+<header>
+  <div class="brand">
+    <svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <rect width="40" height="40" rx="13" fill="#fc7749"/><path d="M19 6 8 24h11zm3 4v14h10zM7 26h26l-5 5H13Z" fill="#fff9e8"/>
+    </svg>
+    <div><strong>星海假日</strong><small>PORTOFINO · 风帆港</small></div>
+  </div>
+  <nav id="tasks" aria-label="海港委托"></nav>
+  <div class="modes"><button id="study">实验对照 ↗</button><button id="reset" title="重置委托">↻</button></div>
+</header>
+<section id="mission">
+  <div class="row"><b id="number">01 / 03</b><span id="badge">离线模拟</span></div>
+  <h1 id="title">风帆港</h1><p id="story">正在铺设港口街道…</p>
+  <div id="speech" hidden></div><div id="brief"></div>
+  <button id="notice" hidden>投递工坊的改址通知</button>
+  <button id="action" disabled>载入中</button>
+  <div class="row"><span id="metres">步行 0 m</span><span id="where"></span></div>
+</section>
+<div class="tools"><button id="overview">全图</button><button id="plus">＋</button><button id="minus">−</button></div>
+<div class="keyline">WASD 行走　右键快走　拖动旋转　滚轮缩放　E 互动</div>
+<a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a>
+<div id="note" role="status" hidden></div>
+<dialog id="lab">
+  <form method="dialog"><button aria-label="关闭" class="close">×</button></form>
+  <small>风帆港　/　C1</small><h2>同一位居民，三种回答策略</h2>
+  <p>切换策略从相同位置与记忆副本开始。当前只运行离线规则，未调用大模型。</p>
+  <div class="choices">
+    <label>信息对照<select id="protocol"><option value="matched">相同证据 · 逐字一致</option><option value="course">相同事实池 · 各自读取</option></select></label>
+    <label>试玩策略<select id="mode"><option value="retrieval">动态检索模拟</option><option value="static">静态简报模拟</option><option value="scripted">纯脚本</option></select></label>
+  </div>
+  <p id="explain"></p>
+  <h3>五个开发场景 · 计分与步行距离</h3>
+  <table><thead><tr><th>策略</th><th>事实正确</th><th>指向合法</th><th>任务完成</th><th>总路程</th></tr></thead><tbody id="results"></tbody></table>
+  <p>含改址与未改址配对。两种模型条件共用离线回答器，结果仅验证流程。<a href="/api/experiment" target="_blank" rel="noopener">查看轨迹与证据校验值 ↗</a></p>
+  <button id="apply">用选定策略重新开始</button>
+  <button id="demo">番外演示 · 帕姆什么时候知道改址？ →</button>
+</dialog>
+<script type="module" src="main.js"></script></html>
