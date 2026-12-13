@@ -1,0 +1,50 @@
+[
+  {
+    "project": "joonspk-research/generative_agents",
+    "revision": "fe05a71d3e4ed7d10bf68aa4eda6dd995ec070f4",
+    "license": "Apache-2.0",
+    "notice": "smallville.txt",
+    "files": {
+      "reverie/backend_server/persona/cognitive_modules/retrieve.py": "ab97a4f175664bc813840418afe140b7463b674f",
+      "LICENSE": "e0d8210e8009de93c35050c71db7af0d88c37660",
+      "reverie/backend_server/persona/cognitive_modules/reflect.py": "2daf2fd9a0b4fc8ee670a20294bc86e63db85117",
+      "reverie/backend_server/persona/cognitive_modules/plan.py": "901d2433111b931401b77690191eb6d57a9739d9",
+      "reverie/backend_server/persona/memory_structures/scratch.py": "eac23800d6b828f6072ec1486abdbd73209b6b6a"
+    }
+  },
+  {
+    "project": "ugonfor/ai-npc-world",
+    "revision": "ca017336724e0ad151eb6a5b9448d8be1a0882a0",
+    "license": "MIT",
+    "notice": "ai-npc-world.txt",
+    "files": {
+      "packages/core/src/systems/quest.js": "c0e6dc533ed244b6ecc49130311f812aff6932f8",
+      "packages/core/src/core/constants.js": "67e6851f8caaa861eb79666203ed7934c1a60d46",
+      "packages/core/src/main.js": "798205d5eadf57a2ee2b45cc6471b35d39055d5a",
+      "LICENSE": "448812865dc2c0aa536b17a1379df75d6c349379"
+    }
+  },
+  {
+    "project": "a16z-infra/ai-town",
+    "revision": "9a1bd4c5896a93cba8192b82c887ac1138f60294",
+    "license": "MIT",
+    "notice": "ai-town.txt",
+    "files": {
+      "convex/util/geometry.ts": "de89f2ca7ad8d7b1066a36894126dc62f28bc04e",
+      "convex/util/types.ts": "c44a8c8271a408181ea19bbe5292516a628e77ad",
+      "convex/aiTown/conversation.ts": "fc93d5643d0f8cf4c3576c8e2a0d4324fac8a24d",
+      "LICENSE": "d13217f9a98b3be175854a02b84cfaab2de57511"
+    }
+  },
+  {
+    "project": "THUDM/AgentBench",
+    "revision": "d1e4a10db08c87075c78972e48ecc182be03e2d5",
+    "license": "Apache-2.0",
+    "notice": "agentbench.txt",
+    "files": {
+      "src/typings/output.py": "8e8beee85b9a3361f1b06020900b09f297a6adde",
+      "LICENSE": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "src/typings/status.py": "c041fc7189e0b1a08fdf71efdac5eab8c08d73c2"
+    }
+  }
+]

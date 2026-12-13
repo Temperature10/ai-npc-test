@@ -1,0 +1,58 @@
+{
+  "explore": [
+    {
+      "talk": "issuer",
+      "objective": "quest_explore_obj_receive"
+    },
+    {
+      "visit": "destination",
+      "radius": 2.5,
+      "objective": "quest_explore_obj_visit"
+    },
+    {
+      "talk": "issuer",
+      "objective": "quest_explore_obj_report"
+    }
+  ],
+  "chain": [
+    {
+      "talk": "issuer",
+      "objective": "quest_chain_obj_receive"
+    },
+    {
+      "talk": "first",
+      "objective": "quest_chain_obj_relay"
+    },
+    {
+      "talk": "second",
+      "objective": "quest_chain_obj_relay"
+    },
+    {
+      "talk": "third",
+      "objective": "quest_chain_obj_relay"
+    },
+    {
+      "talk": "issuer",
+      "objective": "quest_explore_obj_report"
+    }
+  ],
+  "investigate": [
+    {
+      "talk": "issuer",
+      "objective": "quest_investigate_obj_receive"
+    },
+    {
+      "visit": "clue",
+      "radius": 3,
+      "objective": "quest_investigate_obj_clue"
+    },
+    {
+      "talk": "contact",
+      "objective": "quest_investigate_obj_find"
+    },
+    {
+      "talk": "issuer",
+      "objective": "quest_explore_obj_report"
+    }
+  ]
+}

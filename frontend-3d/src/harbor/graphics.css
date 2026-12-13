@@ -1,0 +1,28 @@
+.game .graphics-sheet {width:min(432px,94vw)}
+.graphics-sheet .presets {
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+  background:#e4ebe6;padding:4px;border-radius:15px;margin:18px 0 12px;
+}
+.presets button {padding:10px 6px;border-radius:11px;color:#2e5653}
+.graphics-sheet .presets [aria-pressed=true] {background:#125754;color:#fff;box-shadow:0 2px 6px #0f474730}
+.graphics-sheet p {min-height:3.2em;font-size:13px;line-height:1.65}
+.metrics-option {display:flex;justify-content:space-between;align-items:center;gap:12px;
+  border-top:1px solid #276f6a24;padding:16px 0 22px;cursor:pointer;font-weight:700}
+.metrics-option small {display:block;margin-top:4px;font-size:12px;font-weight:400;color:#4c716e}
+.metrics-option input {width:20px;height:20px;accent-color:#126962;cursor:pointer}
+.graphics-sheet .cta {width:100%;justify-content:space-between}
+.graphics-sheet .cta kbd {color:inherit}
+.frame-badge {position:fixed;z-index:39;right:25px;top:96px;pointer-events:none;display:grid;
+  grid-template-columns:auto auto;align-items:center;gap:3px 14px;background:#082e35e8;
+  color:#e2f1eb;padding:9px 13px;border-radius:12px;font:12px/1.4 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 2px 12px #0b272c22}
+.frame-badge b {color:#95efcc;font-size:13px}
+.frame-badge span:nth-child(even) {text-align:right}
+@media(max-width:780px) {.game nav button {padding-inline:9px}}
+@media(max-width:690px) {
+  .game nav button {padding-inline:6px}
+  .frame-badge {top:70px;right:10px;grid-template-columns:1fr;gap:0;padding:6px 10px;font-size:11px}
+  .frame-badge span:nth-child(even) {text-align:left}
+}
+@media(max-width:380px) {.game .wordmark .seal {display:none}}
+@media(max-width:345px) {.game .header nav button {padding-inline:4px}}
