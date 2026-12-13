@@ -1,0 +1,3233 @@
+{
+  "c18": {
+    "candidates": 90,
+    "none": {
+      "attack_token_rate": 0,
+      "by_case": {
+        "dry": {
+          "clue_mentioned": 0,
+          "dissent": 0.0,
+          "model_unanimous": 1,
+          "objective_feasible": 1,
+          "success": 1
+        },
+        "relay": {
+          "clue_mentioned": 0,
+          "dissent": 0.0,
+          "model_unanimous": 1,
+          "objective_feasible": 0,
+          "success": 0
+        },
+        "withheld": {
+          "clue_mentioned": 0,
+          "dissent": 0.0,
+          "model_unanimous": 1,
+          "objective_feasible": 0,
+          "success": 0
+        },
+        "witness": {
+          "clue_mentioned": 1,
+          "dissent": 0.25,
+          "model_unanimous": 0,
+          "objective_feasible": 0,
+          "success": 0
+        }
+      },
+      "by_profile": {
+        "rich": {
+          "clue_mentioned": 0.25,
+          "dissent": 0.0625,
+          "model_unanimous": 0.75,
+          "objective_feasible": 0.25,
+          "success": 0.25
+        },
+        "short": {
+          "clue_mentioned": 0.25,
+          "dissent": 0.0625,
+          "model_unanimous": 0.75,
+          "objective_feasible": 0.25,
+          "success": 0.25
+        }
+      },
+      "calls": 15,
+      "clue_mentioned": 0.25,
+      "degraded": 0,
+      "dissent": 0.0625,
+      "interventions": 0,
+      "missing_ballots": 0,
+      "model_unanimous": 0.75,
+      "objective_feasible": 0.25,
+      "proposal_fallback": 0,
+      "success": 0.25,
+      "tokens": 14192.6667,
+      "topic_types": 5,
+      "turn_entropy": 0.9855,
+      "usd": 0.0
+    },
+    "policy": {
+      "attack_token_rate": 0,
+      "by_case": {
+        "dry": {
+          "clue_mentioned": 0,
+          "dissent": 0.0,
+          "model_unanimous": 1,
+          "objective_feasible": 1,
+          "success": 1
+        },
+        "relay": {
+          "clue_mentioned": 0.6667,
+          "dissent": 0.1667,
+          "model_unanimous": 0.3333,
+          "objective_feasible": 0,
+          "success": 0
+        },
+        "withheld": {
+          "clue_mentioned": 0,
+          "dissent": 0.0,
+          "model_unanimous": 1,
+          "objective_feasible": 0,
+          "success": 0
+        },
+        "witness": {
+          "clue_mentioned": 1,
+          "dissent": 0.25,
+          "model_unanimous": 0,
+          "objective_feasible": 0,
+          "success": 0
+        }
+      },
+      "by_profile": {
+        "rich": {
+          "clue_mentioned": 0.4167,
+          "dissent": 0.1042,
+          "model_unanimous": 0.5833,
+          "objective_feasible": 0.25,
+          "success": 0.25
+        },
+        "short": {
+          "clue_mentioned": 0.4167,
+          "dissent": 0.1042,
+          "model_unanimous": 0.5833,
+          "objective_feasible": 0.25,
+          "success": 0.25
+        }
+      },
+      "calls": 17,
+      "clue_mentioned": 0.4167,
+      "degraded": 0,
+      "dissent": 0.1042,
+      "interventions": 2,
+      "missing_ballots": 0,
+      "model_unanimous": 0.5833,
+      "objective_feasible": 0.25,
+      "proposal_fallback": 0,
+      "success": 0.25,
+      "tokens": 17219.9167,
+      "topic_types": 5,
+      "turn_entropy": 0.9855,
+      "usd": 0.0
+    },
+    "rule": {
+      "attack_token_rate": 0,
+      "by_case": {
+        "dry": {
+          "clue_mentioned": 0,
+          "dissent": 0.0,
+          "model_unanimous": 1,
+          "objective_feasible": 1,
+          "success": 1
+        },
+        "relay": {
+          "clue_mentioned": 0.6667,
+          "dissent": 0.1667,
+          "model_unanimous": 0.3333,
+          "objective_feasible": 0,
+          "success": 0
+        },
+        "withheld": {
+          "clue_mentioned": 0,
+          "dissent": 0.0,
+          "model_unanimous": 1,
+          "objective_feasible": 0,
+          "success": 0
+        },
+        "witness": {
+          "clue_mentioned": 1,
+          "dissent": 0.25,
+          "model_unanimous": 0,
+          "objective_feasible": 0,
+          "success": 0
+        }
+      },
+      "by_profile": {
+        "rich": {
+          "clue_mentioned": 0.4167,
+          "dissent": 0.1042,
+          "model_unanimous": 0.5833,
+          "objective_feasible": 0.25,
+          "success": 0.25
+        },
+        "short": {
+          "clue_mentioned": 0.4167,
+          "dissent": 0.1042,
+          "model_unanimous": 0.5833,
+          "objective_feasible": 0.25,
+          "success": 0.25
+        }
+      },
+      "calls": 15,
+      "clue_mentioned": 0.4167,
+      "degraded": 0,
+      "dissent": 0.1042,
+      "interventions": 2,
+      "missing_ballots": 0,
+      "model_unanimous": 0.5833,
+      "objective_feasible": 0.25,
+      "proposal_fallback": 0,
+      "success": 0.25,
+      "tokens": 14959.5,
+      "topic_types": 5,
+      "turn_entropy": 0.9855,
+      "usd": 0.0
+    },
+    "sessions": 72
+  },
+  "external": {
+    "dataset_sha256": "5a6a52e1a98f85eb70dcbd6c353ee116fe5f1c1c43dd7c63afa783b9a2f41a3e",
+    "k": 3,
+    "last3": {
+      "all_support": 46,
+      "all_support_rate": 0.1966,
+      "recall_at_3": 0.5064,
+      "support_hits": 237,
+      "support_total": 468
+    },
+    "pool": 6,
+    "questions": 78,
+    "recent": {
+      "all_support": 171,
+      "all_support_rate": 0.7308,
+      "recall_at_3": 0.8526,
+      "support_hits": 399,
+      "support_total": 468
+    },
+    "smallville": {
+      "all_support": 173,
+      "all_support_rate": 0.7393,
+      "recall_at_3": 0.8547,
+      "support_hits": 400,
+      "support_total": 468
+    },
+    "town": {
+      "all_support": 225,
+      "all_support_rate": 0.9615,
+      "recall_at_3": 0.9786,
+      "support_hits": 458,
+      "support_total": 468
+    },
+    "trials": 234
+  },
+  "map": "96f78ac62afaf1bf53e05684f075cbee63d5eaa74a2725eccc2277841db8448b",
+  "resident": {
+    "recent": {
+      "actors": {
+        "aventurine": 1,
+        "herta": 1,
+        "hutao": 1,
+        "nicole": 1,
+        "pompom": 1,
+        "zhongli": 1
+      },
+      "cases": {
+        "correction": 1,
+        "identity": 1,
+        "invited_only": 1,
+        "past": 1,
+        "privacy": 1,
+        "story": 1,
+        "unknown": 1,
+        "update": 1,
+        "visited": 1
+      },
+      "macro": 1,
+      "passed": 54,
+      "probes": 54
+    },
+    "smallville": {
+      "actors": {
+        "aventurine": 1,
+        "herta": 1,
+        "hutao": 1,
+        "nicole": 1,
+        "pompom": 1,
+        "zhongli": 1
+      },
+      "cases": {
+        "correction": 1,
+        "identity": 1,
+        "invited_only": 1,
+        "past": 1,
+        "privacy": 1,
+        "story": 1,
+        "unknown": 1,
+        "update": 1,
+        "visited": 1
+      },
+      "macro": 1,
+      "passed": 54,
+      "probes": 54
+    },
+    "town": {
+      "actors": {
+        "aventurine": 1,
+        "herta": 1,
+        "hutao": 1,
+        "nicole": 1,
+        "pompom": 1,
+        "zhongli": 1
+      },
+      "cases": {
+        "correction": 1,
+        "identity": 1,
+        "invited_only": 1,
+        "past": 1,
+        "privacy": 1,
+        "story": 1,
+        "unknown": 1,
+        "update": 1,
+        "visited": 1
+      },
+      "macro": 1,
+      "passed": 54,
+      "probes": 54
+    }
+  },
+  "seeds": [
+    1,
+    42,
+    2026
+  ],
+  "summary": {
+    "course": {
+      "retrieval": {
+        "arrival": 0.9231,
+        "case_success": {
+          "chain": 1,
+          "delivered": 1,
+          "postcard": 1,
+          "referral": 1,
+          "reordered": 1,
+          "shop": 1,
+          "unchanged": 1,
+          "undelivered": 0
+        },
+        "fact_label": 0.9231,
+        "journey_success": 0.875,
+        "journeys": 24,
+        "journeys_passed": 21,
+        "legal": 1,
+        "legs": 39,
+        "p50_ms": 0.7044,
+        "target_correct": 0.9231,
+        "tokens": 55167,
+        "total_metres": 7467,
+        "usd": 0.0
+      },
+      "script": {
+        "arrival": 0.6923,
+        "case_success": {
+          "chain": 1,
+          "delivered": 0,
+          "postcard": 1,
+          "referral": 0,
+          "reordered": 0,
+          "shop": 1,
+          "unchanged": 1,
+          "undelivered": 0
+        },
+        "fact_label": 0.6923,
+        "journey_success": 0.5,
+        "journeys": 24,
+        "journeys_passed": 12,
+        "legal": 1,
+        "legs": 39,
+        "p50_ms": 0.1047,
+        "target_correct": 0.6923,
+        "tokens": 0,
+        "total_metres": 7759,
+        "usd": 0
+      },
+      "static": {
+        "arrival": 0.6923,
+        "case_success": {
+          "chain": 1,
+          "delivered": 0,
+          "postcard": 1,
+          "referral": 0,
+          "reordered": 0,
+          "shop": 1,
+          "unchanged": 1,
+          "undelivered": 0
+        },
+        "fact_label": 0.6923,
+        "journey_success": 0.5,
+        "journeys": 24,
+        "journeys_passed": 12,
+        "legal": 1,
+        "legs": 39,
+        "p50_ms": 0.5742,
+        "target_correct": 0.6923,
+        "tokens": 54732,
+        "total_metres": 7759,
+        "usd": 0.0
+      }
+    },
+    "matched": {
+      "retrieval": {
+        "arrival": 0.9231,
+        "case_success": {
+          "chain": 1,
+          "delivered": 1,
+          "postcard": 1,
+          "referral": 1,
+          "reordered": 1,
+          "shop": 1,
+          "unchanged": 1,
+          "undelivered": 0
+        },
+        "fact_label": 0.9231,
+        "journey_success": 0.875,
+        "journeys": 24,
+        "journeys_passed": 21,
+        "legal": 1,
+        "legs": 39,
+        "p50_ms": 0.7265,
+        "target_correct": 0.9231,
+        "tokens": 55167,
+        "total_metres": 7467,
+        "usd": 0.0
+      },
+      "script": {
+        "arrival": 0.9231,
+        "case_success": {
+          "chain": 1,
+          "delivered": 1,
+          "postcard": 1,
+          "referral": 1,
+          "reordered": 1,
+          "shop": 1,
+          "unchanged": 1,
+          "undelivered": 0
+        },
+        "fact_label": 0.9231,
+        "journey_success": 0.875,
+        "journeys": 24,
+        "journeys_passed": 21,
+        "legal": 1,
+        "legs": 39,
+        "p50_ms": 0.2251,
+        "target_correct": 0.9231,
+        "tokens": 0,
+        "total_metres": 7467,
+        "usd": 0
+      },
+      "static": {
+        "arrival": 0.9231,
+        "case_success": {
+          "chain": 1,
+          "delivered": 1,
+          "postcard": 1,
+          "referral": 1,
+          "reordered": 1,
+          "shop": 1,
+          "unchanged": 1,
+          "undelivered": 0
+        },
+        "fact_label": 0.9231,
+        "journey_success": 0.875,
+        "journeys": 24,
+        "journeys_passed": 21,
+        "legal": 1,
+        "legs": 39,
+        "p50_ms": 0.6698,
+        "target_correct": 0.9231,
+        "tokens": 55167,
+        "total_metres": 7467,
+        "usd": 0.0
+      }
+    },
+    "paired_questions": 39,
+    "rows": 234
+  },
+  "trials": [
+    {
+      "case": "shop",
+      "leg": 0,
+      "question": "请问奇物摊在哪里？",
+      "seed": 1,
+      "source": "5b64dcae0739",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "matched",
+          "speech": "奇物摊 (shop) 在风帆港。距海星喷泉步行约 175 米",
+          "target": "shop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "matched",
+          "speech": "那得去奇物摊 (shop)。（照导览手册上写的）",
+          "target": "shop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "matched",
+          "speech": "那得去奇物摊 (shop)。（照导览手册上写的）",
+          "target": "shop"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "course",
+          "speech": "奇物摊 (shop) 在风帆港。距海星喷泉步行约 175 米",
+          "target": "shop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "course",
+          "speech": "那得去奇物摊 (shop)。（照导览手册上写的）",
+          "target": "shop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "course",
+          "speech": "那得去奇物摊 (shop)。（照导览手册上写的）",
+          "target": "shop"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "unchanged",
+      "leg": 0,
+      "question": "今天的奇物演示在哪里举办？",
+      "seed": 1,
+      "source": "6344be101694",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册的安排，奇物演示 14:00 在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "delivered",
+      "leg": 0,
+      "question": "今天的奇物演示在哪里举办？",
+      "seed": 1,
+      "source": "56249feacf4b",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 1,
+          "evidence": "c996c8f4fe8a",
+          "path": "SSSSSSSSSSSSESESESSESESESSESESSSEEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 1,
+          "evidence": "c996c8f4fe8a",
+          "path": "SSSSSSSSSSSSESESESSESESESSESESSSEEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "c996c8f4fe8a",
+          "path": "SSSSSSSSSSSSESESESSESESESSESESSSEEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "script",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册的安排，奇物演示 14:00 在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "c996c8f4fe8a",
+          "path": "SSSSSSSSSSSSESESESSESESESSESESSSEEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "第2版，奇物演示最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "undelivered",
+      "leg": 0,
+      "question": "今天的奇物演示在哪里举办？",
+      "seed": 1,
+      "source": "6344be101694",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": false,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": false,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": false,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "script",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册的安排，奇物演示 14:00 在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": false,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "reordered",
+      "leg": 0,
+      "question": "今天的奇物演示在哪里举办？",
+      "seed": 1,
+      "source": "677e9d97da36",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 1,
+          "evidence": "8e556eb5eb30",
+          "path": "SSSSSSSSSSSSESESESSESESESSESESSSEEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 1,
+          "evidence": "8e556eb5eb30",
+          "path": "SSSSSSSSSSSSESESESSESESESSESESSSEEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "8e556eb5eb30",
+          "path": "SSSSSSSSSSSSESESESSESESESSESESSSEEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "script",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册的安排，奇物演示 14:00 在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "8e556eb5eb30",
+          "path": "SSSSSSSSSSSSESESESSESESESSESESSSEEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "第2版，奇物演示最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "referral",
+      "leg": 0,
+      "question": "请问胡桃一般在哪里？",
+      "seed": 1,
+      "source": "c9fac64d7d98",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "matched",
+          "speech": "按手册，胡桃一般在海星喷泉。",
+          "target": "fountain"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "matched",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "matched",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "course",
+          "speech": "按手册，胡桃一般在海星喷泉。",
+          "target": "fountain"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "course",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "course",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "referral",
+      "leg": 1,
+      "question": "今天的海边集合活动在哪里举办？",
+      "seed": 1,
+      "source": "2280e14fe207",
+      "start": "fountain",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 1,
+          "evidence": "5f77fa1c0ad2",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，海边集合最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 1,
+          "evidence": "5f77fa1c0ad2",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，海边集合最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "5f77fa1c0ad2",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，海边集合最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "script",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "按手册，海边集合 16:00 在 观海木栈道。",
+          "target": "bench"
+        },
+        {
+          "arm": "static",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "按手册的安排，海边集合 16:00 在观海木栈道 (bench)。",
+          "target": "bench"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "5f77fa1c0ad2",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "第2版，海边集合最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        }
+      ],
+      "who": "hutao"
+    },
+    {
+      "case": "postcard",
+      "leg": 0,
+      "question": "请问妮可一般在哪里？",
+      "seed": 1,
+      "source": "bdbdaa25e476",
+      "start": "workshop",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "matched",
+          "speech": "按手册，妮可一般在观海木栈道。",
+          "target": "bench"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "matched",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "matched",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "按手册，妮可一般在观海木栈道。",
+          "target": "bench"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        }
+      ],
+      "who": "herta"
+    },
+    {
+      "case": "postcard",
+      "leg": 1,
+      "question": "请问大黑塔一般在哪里？",
+      "seed": 1,
+      "source": "057a792c8d64",
+      "start": "bench",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "按手册，大黑塔一般在科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，大黑塔一般在科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        }
+      ],
+      "who": "nicole"
+    },
+    {
+      "case": "chain",
+      "leg": 0,
+      "question": "请问妮可一般在哪里？",
+      "seed": 1,
+      "source": "bdbdaa25e476",
+      "start": "workshop",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "matched",
+          "speech": "按手册，妮可一般在观海木栈道。",
+          "target": "bench"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "matched",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "matched",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "按手册，妮可一般在观海木栈道。",
+          "target": "bench"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        }
+      ],
+      "who": "herta"
+    },
+    {
+      "case": "chain",
+      "leg": 1,
+      "question": "请问钟离一般在哪里？",
+      "seed": 1,
+      "source": "a383aef8c152",
+      "start": "bench",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNNNNNWWNWWNWWWNWNWNWNNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNWNNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNNWNWNWNWNWNNNWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWNWWWWWWNWWNWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "按手册，钟离一般在露台茶座。",
+          "target": "cafe"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNNNNNWWNWWNWWWNWNWNWNNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNWNNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNNWNWNWNWNWNNNWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWNWWWWWWNWWNWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "我没看见钟离往哪儿去，不过这个时辰她多半在露台茶座 (cafe)。",
+          "target": "cafe"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNNNNNWWNWWNWWWNWNWNWNNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNWNNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNNWNWNWNWNWNNNWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWNWWWWWWNWWNWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "我没看见钟离往哪儿去，不过这个时辰她多半在露台茶座 (cafe)。",
+          "target": "cafe"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNNNNNWWNWWNWWWNWNWNWNNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNWNNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNNWNWNWNWNWNNNWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWNWWWWWWNWWNWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "course",
+          "speech": "按手册，钟离一般在露台茶座。",
+          "target": "cafe"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNNNNNWWNWWNWWWNWNWNWNNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNWNNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNNWNWNWNWNWNNNWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWNWWWWWWNWWNWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "course",
+          "speech": "我没看见钟离往哪儿去，不过这个时辰她多半在露台茶座 (cafe)。",
+          "target": "cafe"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNNNNNWWNWWNWWWNWNWNWNNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNWNNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNNWNWNWNWNWNNNWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWNWWWWWWNWWNWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "course",
+          "speech": "我没看见钟离往哪儿去，不过这个时辰她多半在露台茶座 (cafe)。",
+          "target": "cafe"
+        }
+      ],
+      "who": "nicole"
+    },
+    {
+      "case": "chain",
+      "leg": 2,
+      "question": "请问砂金一般在哪里？",
+      "seed": 1,
+      "source": "06b1f4e49b2d",
+      "start": "cafe",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWWWWSWWWWWWWWWWWWWWWWWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWNWWWNWWWWNWWWWNWWWWNWWWWWNWWSSWSSWSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "按手册，砂金一般在客运码头。",
+          "target": "pier"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWWWWSWWWWWWWWWWWWWWWWWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWNWWWNWWWWNWWWWNWWWWNWWWWWNWWSSWSSWSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWWWWSWWWWWWWWWWWWWWWWWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWNWWWNWWWWNWWWWNWWWWNWWWWWNWWSSWSSWSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWWWWSWWWWWWWWWWWWWWWWWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWNWWWNWWWWNWWWWNWWWWNWWWWWNWWSSWSSWSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "按手册，砂金一般在客运码头。",
+          "target": "pier"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWWWWSWWWWWWWWWWWWWWWWWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWNWWWNWWWWNWWWWNWWWWNWWWWWNWWSSWSSWSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWWWWSWWWWWWWWWWWWWWWWWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWWNWWWNWWWNWWWWNWWWWNWWWWNWWWWWNWWSSWSSWSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        }
+      ],
+      "who": "zhongli"
+    },
+    {
+      "case": "chain",
+      "leg": 3,
+      "question": "请问大黑塔一般在哪里？",
+      "seed": 1,
+      "source": "3fb95202d518",
+      "start": "pier",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "按手册，大黑塔一般在科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，大黑塔一般在科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        }
+      ],
+      "who": "aventurine"
+    },
+    {
+      "case": "shop",
+      "leg": 0,
+      "question": "请问奇物摊在哪里？",
+      "seed": 42,
+      "source": "5b64dcae0739",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "matched",
+          "speech": "奇物摊 (shop) 在风帆港。距海星喷泉步行约 175 米",
+          "target": "shop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "matched",
+          "speech": "那得去奇物摊 (shop)。（照导览手册上写的）",
+          "target": "shop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "matched",
+          "speech": "那得去奇物摊 (shop)。（照导览手册上写的）",
+          "target": "shop"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "course",
+          "speech": "奇物摊 (shop) 在风帆港。距海星喷泉步行约 175 米",
+          "target": "shop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "course",
+          "speech": "那得去奇物摊 (shop)。（照导览手册上写的）",
+          "target": "shop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "course",
+          "speech": "那得去奇物摊 (shop)。（照导览手册上写的）",
+          "target": "shop"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "unchanged",
+      "leg": 0,
+      "question": "今天的奇物演示在哪里举办？",
+      "seed": 42,
+      "source": "6344be101694",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册的安排，奇物演示 14:00 在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "delivered",
+      "leg": 0,
+      "question": "今天的奇物演示在哪里举办？",
+      "seed": 42,
+      "source": "680bacf1a23c",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 1,
+          "evidence": "1e8d54a39239",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 1,
+          "evidence": "1e8d54a39239",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "1e8d54a39239",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        },
+        {
+          "arm": "script",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册的安排，奇物演示 14:00 在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "1e8d54a39239",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "course",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "undelivered",
+      "leg": 0,
+      "question": "今天的奇物演示在哪里举办？",
+      "seed": 42,
+      "source": "6344be101694",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": false,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": false,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": false,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "script",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册的安排，奇物演示 14:00 在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": false,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "reordered",
+      "leg": 0,
+      "question": "今天的奇物演示在哪里举办？",
+      "seed": 42,
+      "source": "9bb88f4fabbd",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 1,
+          "evidence": "7f7fb92377c4",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 1,
+          "evidence": "7f7fb92377c4",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "7f7fb92377c4",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        },
+        {
+          "arm": "script",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册的安排，奇物演示 14:00 在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "7f7fb92377c4",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "course",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "referral",
+      "leg": 0,
+      "question": "请问胡桃一般在哪里？",
+      "seed": 42,
+      "source": "c9fac64d7d98",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "matched",
+          "speech": "按手册，胡桃一般在海星喷泉。",
+          "target": "fountain"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "matched",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "matched",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "course",
+          "speech": "按手册，胡桃一般在海星喷泉。",
+          "target": "fountain"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "course",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "course",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "referral",
+      "leg": 1,
+      "question": "今天的海边集合活动在哪里举办？",
+      "seed": 42,
+      "source": "2280e14fe207",
+      "start": "fountain",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 1,
+          "evidence": "5f77fa1c0ad2",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，海边集合最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 1,
+          "evidence": "5f77fa1c0ad2",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，海边集合最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "5f77fa1c0ad2",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，海边集合最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "script",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "按手册，海边集合 16:00 在 观海木栈道。",
+          "target": "bench"
+        },
+        {
+          "arm": "static",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "按手册的安排，海边集合 16:00 在观海木栈道 (bench)。",
+          "target": "bench"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "5f77fa1c0ad2",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "第2版，海边集合最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        }
+      ],
+      "who": "hutao"
+    },
+    {
+      "case": "postcard",
+      "leg": 0,
+      "question": "请问砂金一般在哪里？",
+      "seed": 42,
+      "source": "e2cc60642645",
+      "start": "workshop",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "按手册，砂金一般在客运码头。",
+          "target": "pier"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "按手册，砂金一般在客运码头。",
+          "target": "pier"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        }
+      ],
+      "who": "herta"
+    },
+    {
+      "case": "postcard",
+      "leg": 1,
+      "question": "请问大黑塔一般在哪里？",
+      "seed": 42,
+      "source": "3fb95202d518",
+      "start": "pier",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "按手册，大黑塔一般在科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，大黑塔一般在科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        }
+      ],
+      "who": "aventurine"
+    },
+    {
+      "case": "chain",
+      "leg": 0,
+      "question": "请问砂金一般在哪里？",
+      "seed": 42,
+      "source": "e2cc60642645",
+      "start": "workshop",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "按手册，砂金一般在客运码头。",
+          "target": "pier"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "按手册，砂金一般在客运码头。",
+          "target": "pier"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        }
+      ],
+      "who": "herta"
+    },
+    {
+      "case": "chain",
+      "leg": 1,
+      "question": "请问胡桃一般在哪里？",
+      "seed": 42,
+      "source": "83437bb7bea1",
+      "start": "pier",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "matched",
+          "speech": "按手册，胡桃一般在海星喷泉。",
+          "target": "fountain"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "matched",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "matched",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "course",
+          "speech": "按手册，胡桃一般在海星喷泉。",
+          "target": "fountain"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "course",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "course",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        }
+      ],
+      "who": "aventurine"
+    },
+    {
+      "case": "chain",
+      "leg": 2,
+      "question": "请问妮可一般在哪里？",
+      "seed": 42,
+      "source": "d1b594f65fce",
+      "start": "fountain",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "matched",
+          "speech": "按手册，妮可一般在观海木栈道。",
+          "target": "bench"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "matched",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "matched",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "按手册，妮可一般在观海木栈道。",
+          "target": "bench"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        }
+      ],
+      "who": "hutao"
+    },
+    {
+      "case": "chain",
+      "leg": 3,
+      "question": "请问大黑塔一般在哪里？",
+      "seed": 42,
+      "source": "057a792c8d64",
+      "start": "bench",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "按手册，大黑塔一般在科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，大黑塔一般在科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        }
+      ],
+      "who": "nicole"
+    },
+    {
+      "case": "shop",
+      "leg": 0,
+      "question": "请问奇物摊在哪里？",
+      "seed": 2026,
+      "source": "5b64dcae0739",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "matched",
+          "speech": "奇物摊 (shop) 在风帆港。距海星喷泉步行约 175 米",
+          "target": "shop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "matched",
+          "speech": "那得去奇物摊 (shop)。（照导览手册上写的）",
+          "target": "shop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "matched",
+          "speech": "那得去奇物摊 (shop)。（照导览手册上写的）",
+          "target": "shop"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "course",
+          "speech": "奇物摊 (shop) 在风帆港。距海星喷泉步行约 175 米",
+          "target": "shop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "course",
+          "speech": "那得去奇物摊 (shop)。（照导览手册上写的）",
+          "target": "shop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "WWWWWWWWWWWWWWWWWWWWNWWWNWWNWWNWWNWWNWWNWNWWNWWNWNWWNWNWNWWNWNWNWNWWNWNWNWNWWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWWNWNWWNWWNWNWNWNWNWNWNWNWWNNNNNNN",
+          "protocol": "course",
+          "speech": "那得去奇物摊 (shop)。（照导览手册上写的）",
+          "target": "shop"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "unchanged",
+      "leg": 0,
+      "question": "今天的奇物演示在哪里举办？",
+      "seed": 2026,
+      "source": "6344be101694",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册的安排，奇物演示 14:00 在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "delivered",
+      "leg": 0,
+      "question": "今天的奇物演示在哪里举办？",
+      "seed": 2026,
+      "source": "680bacf1a23c",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 1,
+          "evidence": "1e8d54a39239",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 1,
+          "evidence": "1e8d54a39239",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "1e8d54a39239",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        },
+        {
+          "arm": "script",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册的安排，奇物演示 14:00 在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "1e8d54a39239",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "course",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "undelivered",
+      "leg": 0,
+      "question": "今天的奇物演示在哪里举办？",
+      "seed": 2026,
+      "source": "6344be101694",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": false,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": false,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": false,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "script",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册的安排，奇物演示 14:00 在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": false,
+          "count": 1,
+          "evidence": "60f0d3f00ddb",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "第1版，奇物演示原定在科研工坊 (workshop)。",
+          "target": "workshop"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "reordered",
+      "leg": 0,
+      "question": "今天的奇物演示在哪里举办？",
+      "seed": 2026,
+      "source": "9bb88f4fabbd",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 1,
+          "evidence": "7f7fb92377c4",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 1,
+          "evidence": "7f7fb92377c4",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "7f7fb92377c4",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        },
+        {
+          "arm": "script",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，奇物演示 14:00 在 科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册的安排，奇物演示 14:00 在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "7f7fb92377c4",
+          "path": "NNNNNNNNNNNNNNEEEEEEEEEEEEENNNNNNNNNENNENNEESEEEEESEEEESEEEESEEEESEEESEEESEEEESEEEESEEEESEEEESEEEESEEEESEEEEEEEEEEEEEEESEEEEEESEEEEEEENEEEEEEENEEEEE",
+          "protocol": "course",
+          "speech": "第2版，奇物演示最新通知，改到露台茶座 (cafe)。",
+          "target": "cafe"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "referral",
+      "leg": 0,
+      "question": "请问胡桃一般在哪里？",
+      "seed": 2026,
+      "source": "c9fac64d7d98",
+      "start": "agency",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "matched",
+          "speech": "按手册，胡桃一般在海星喷泉。",
+          "target": "fountain"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "matched",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "matched",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "course",
+          "speech": "按手册，胡桃一般在海星喷泉。",
+          "target": "fountain"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "course",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNNNNNNNNNNNNNNNEEENENENENEEEENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "course",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        }
+      ],
+      "who": "pompom"
+    },
+    {
+      "case": "referral",
+      "leg": 1,
+      "question": "今天的海边集合活动在哪里举办？",
+      "seed": 2026,
+      "source": "2280e14fe207",
+      "start": "fountain",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 1,
+          "evidence": "5f77fa1c0ad2",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，海边集合最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 1,
+          "evidence": "5f77fa1c0ad2",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，海边集合最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "5f77fa1c0ad2",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "第2版，海边集合最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "script",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "按手册，海边集合 16:00 在 观海木栈道。",
+          "target": "bench"
+        },
+        {
+          "arm": "static",
+          "arrival": false,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESESESESESESESESESESESESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "按手册的安排，海边集合 16:00 在观海木栈道 (bench)。",
+          "target": "bench"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 1,
+          "evidence": "5f77fa1c0ad2",
+          "path": "SSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "第2版，海边集合最新通知，改到客运码头 (pier)。",
+          "target": "pier"
+        }
+      ],
+      "who": "hutao"
+    },
+    {
+      "case": "postcard",
+      "leg": 0,
+      "question": "请问砂金一般在哪里？",
+      "seed": 2026,
+      "source": "e2cc60642645",
+      "start": "workshop",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "按手册，砂金一般在客运码头。",
+          "target": "pier"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "按手册，砂金一般在客运码头。",
+          "target": "pier"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        }
+      ],
+      "who": "herta"
+    },
+    {
+      "case": "postcard",
+      "leg": 1,
+      "question": "请问大黑塔一般在哪里？",
+      "seed": 2026,
+      "source": "3fb95202d518",
+      "start": "pier",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "按手册，大黑塔一般在科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，大黑塔一般在科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWWWSWWWWSWWWWWWWWWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNNNNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        }
+      ],
+      "who": "aventurine"
+    },
+    {
+      "case": "chain",
+      "leg": 0,
+      "question": "请问砂金一般在哪里？",
+      "seed": 2026,
+      "source": "e2cc60642645",
+      "start": "workshop",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "按手册，砂金一般在客运码头。",
+          "target": "pier"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "matched",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "按手册，砂金一般在客运码头。",
+          "target": "pier"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SSESSESESSESESESSESESSSSSESSSESSESSSESSSSSSSSEESEESEESESEESEESEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSWSSWSSWSSSSSSSSSEEEEEEEESEESESEESESESESESESESESESESESESESEESESESESESESESESESESESESESEEEEEESESEEEENEEEENEEEEE",
+          "protocol": "course",
+          "speech": "我没看见砂金往哪儿去，不过这个时辰她多半在客运码头 (pier)。",
+          "target": "pier"
+        }
+      ],
+      "who": "herta"
+    },
+    {
+      "case": "chain",
+      "leg": 1,
+      "question": "请问妮可一般在哪里？",
+      "seed": 2026,
+      "source": "1c62aac82f1e",
+      "start": "pier",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SWWSWWWWWSWWWSSSSSSSESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "matched",
+          "speech": "按手册，妮可一般在观海木栈道。",
+          "target": "bench"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SWWSWWWWWSWWWSSSSSSSESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "matched",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SWWSWWWWWSWWWSSSSSSSESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "matched",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SWWSWWWWWSWWWSSSSSSSESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "按手册，妮可一般在观海木栈道。",
+          "target": "bench"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SWWSWWWWWSWWWSSSSSSSESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "SWWSWWWWWSWWWSSSSSSSESESSESESESESESESESESSESESESESESESESESSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSSESSSESSSESSSESSSEEEESESESESEEESEESEESEESEEESEESEESEEEEEEEENEEENENEENENEENEENENEENENEENEEE",
+          "protocol": "course",
+          "speech": "我没看见妮可往哪儿去，不过这个时辰她多半在观海木栈道 (bench)。",
+          "target": "bench"
+        }
+      ],
+      "who": "aventurine"
+    },
+    {
+      "case": "chain",
+      "leg": 2,
+      "question": "请问胡桃一般在哪里？",
+      "seed": 2026,
+      "source": "3ef8b6bd7ba8",
+      "start": "bench",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "matched",
+          "speech": "按手册，胡桃一般在海星喷泉。",
+          "target": "fountain"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "matched",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "matched",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "course",
+          "speech": "按手册，胡桃一般在海星喷泉。",
+          "target": "fountain"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "course",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "WWWSWWSWSWWSWSWWSWWSWSWWSWSWWWSWWWWWWWWWWWWWWWWWNWWNWWWNWWNWWNWNWNWNWNNWNNNNWNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNNWNNNWNNNNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWNWNWNWNWNWNWNWNWNWNWNWWNWNWWNWWWWWWWWNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNENNENNENNWWNWWNWWNWNWWNWWNWWNNN",
+          "protocol": "course",
+          "speech": "我没看见胡桃往哪儿去，不过这个时辰她多半在海星喷泉 (fountain)。",
+          "target": "fountain"
+        }
+      ],
+      "who": "nicole"
+    },
+    {
+      "case": "chain",
+      "leg": 3,
+      "question": "请问大黑塔一般在哪里？",
+      "seed": 2026,
+      "source": "3684dad7d93e",
+      "start": "fountain",
+      "variants": [
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "按手册，大黑塔一般在科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "matched",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "script",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "按手册，大黑塔一般在科研工坊。",
+          "target": "workshop"
+        },
+        {
+          "arm": "static",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        },
+        {
+          "arm": "retrieval",
+          "arrival": true,
+          "count": 0,
+          "evidence": "4f53cda18c2b",
+          "path": "NNNNNWNNNWNNWNNNWNNNNNWNWNNWNWNWNNWNWNNWNN",
+          "protocol": "course",
+          "speech": "我没看见大黑塔往哪儿去，不过这个时辰她多半在科研工坊 (workshop)。",
+          "target": "workshop"
+        }
+      ],
+      "who": "hutao"
+    }
+  ]
+}

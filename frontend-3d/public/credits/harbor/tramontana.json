@@ -1,0 +1,38 @@
+{
+  "asset": "Tree Small 02",
+  "source": "https://polyhaven.com/a/tree_small_02",
+  "author": "Rico Cilliers",
+  "license": "CC0-1.0",
+  "terms": "https://polyhaven.com/license",
+  "files": [
+    "syringa.glb",
+    "syringa_bark.jpg",
+    "syringa_bark_nor.jpg",
+    "syringa_leaves.jpg",
+    "syringa_leaves_alpha.jpg"
+  ],
+  "modifications": "Blender reduction of the woody skeleton. Two levels of foliage geometry fitted to original clusters, with per-vertex ambient shading. Original 1k bark maps. Baked leaf albedo and cutout maps with padded borders.",
+  "recipe": "frontend-3d/tools/tramontana/build_tree.py",
+  "inputs": {
+    "blend": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/1k/tree_small_02/tree_small_02_1k.blend",
+      "md5": "d602d9e4df77457454ac427fd37d0b53"
+    },
+    "Diffuse": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_diff_1k.jpg",
+      "md5": "a7287a3f4e7f0d4577cb949b245f5b14"
+    },
+    "nor_gl": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_nor_gl_1k.jpg",
+      "md5": "115a20da8621cd3e034e9b1bbe574746"
+    },
+    "leaves_diff": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_diff_1k.jpg",
+      "md5": "315cbc2cebfb399e649ccd39112c109a"
+    },
+    "leaves_alpha": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_alpha_1k.jpg",
+      "md5": "d36f9fbfa91af8dc1bca0cbafee70070"
+    }
+  }
+}

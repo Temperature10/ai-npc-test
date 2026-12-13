@@ -1,0 +1,10 @@
+[
+  {"id":"bay-west","kind":"bench","zone":"bench","label":"栈道西侧长椅","x":107,"z":139,"yaw":0.61,"entries":[[108,142],[110,141]]},
+  {"id":"bay-east","kind":"bench","zone":"bench","label":"栈道东侧长椅","x":114,"z":146,"yaw":3.751592653589793,"entries":[[113,144],[112,145]]},
+  {"id":"square-south","kind":"bench","zone":"agency","label":"广场南侧长椅","x":-36.1,"z":24.1,"yaw":2.46,"entries":[[-33,22],[-34,22]]},
+  {"id":"square-north","kind":"bench","zone":"agency","label":"广场北侧长椅","x":-35.4,"z":-2.95,"yaw":1.15,"entries":[[-34,0],[-32,-5]]},
+  {"id":"orange","kind":"bistro","zone":"agency","label":"珊瑚伞餐椅","x":-42.2,"z":20,"yaw":-0.8,"entries":[[-41,17],[-39,18]],"approach":[[],[[-39.72,19.86]]]},
+  {"id":"teal","kind":"bistro","zone":"agency","label":"青绿伞餐椅","x":-38.8,"z":23,"yaw":-0.8,"entries":[[-40,18],[-36,20]],"via":[[-39.76,20.62],[-37.27,22.65]]},
+  {"id":"terrace-west","kind":"bistro","zone":"cafe","label":"茶座西侧餐椅","x":71.34,"z":5.26,"yaw":0.26,"entries":[[69,3],[72,2]]},
+  {"id":"terrace-east","kind":"bistro","zone":"cafe","label":"茶座东侧餐椅","x":76.66,"z":3.84,"yaw":0.26,"entries":[[76,1],[77,0]]}
+]
