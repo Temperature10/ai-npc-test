@@ -11,6 +11,8 @@
 
 **一款研究 NPC Agent 如何记忆、行动和协作的 3D 浏览器游戏。**
 
+**[90 秒游戏演示 · On My Way](https://github.com/Temperature10/ai-npc-test/releases/tag/demo-90s)**　[下载原片（1080p MP4，187 MiB）](https://github.com/Temperature10/ai-npc-test/releases/download/demo-90s/OnMyWay_90s_EN.mp4)
+
 帕姆刚给你指了路，演示会就换了地点。谁收到了新通知？谁只听过转述？帕姆会主动叫住你，还是让你白跑一趟？
 
 这座海滨小镇上的六位居民各有自己的经历和消息来源。你可以请他们带路、一起调查码头异响、开卡丁车、划船，也可以看他们围坐一桌商量周末行程。打开观察室，还能查看一次回答用到了哪些记忆。
