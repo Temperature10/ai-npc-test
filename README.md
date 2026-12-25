@@ -83,7 +83,20 @@ python -m scripts.harbor.play --offline
 
 项目围绕香港中文大学（深圳）NLP 课程的两个方向展开，分别研究 **C1 动态导航**与 **C18 多智能体协商**。我们还单独测试了角色知识检索、长期陪伴和规则遵循。
 
-以下数字来自课程评测。仓库收录游戏与[公开回放](data/replays)，不含完整评测集和批量实验脚本。观察室中的三组路线是离线开发样例。
+### 离线复算 · Reproduce Tables 1–3
+
+[下载复算包（analysis-offline.zip）](https://github.com/Temperature10/ai-npc-test/releases/download/report-v1/analysis-offline.zip) · [版本说明与 SHA-256](https://github.com/Temperature10/ai-npc-test/releases/tag/report-v1)
+
+主分支提供游戏和[演示回放](data/replays)。观察室的三组路线是开发样例。复算论文结果请下载上面的独立附件，解压后进入 `analysis` 文件夹，用 Python 3.10 或更新版本运行以下命令。无需安装游戏、第三方库或配置 API Key。
+
+```sh
+python reproduce.py
+python verify_paths.py
+```
+
+第一条命令核验输入并重建 11 份 CSV 和论文三张表的 LaTeX 数据。第二条命令独立检查 180 趟首次留出导航和 870 个圆桌终案。复算使用已有记录，不重新调用模型。附件含已使用的留出题和答案，新一轮盲测应另选未见场景。
+
+**English.** Download the ZIP asset above and run these commands in its `analysis` directory with Python 3.10+ (standard library only). The first command rebuilds Tables 1–3 from the frozen observations. The second checks recorded routes and decisions. The original C1/C18 runs used `deepseek-flash` at temperature 0.2. Dense C1 retrieval used `BGE-small-zh-v1.5`. See `analysis/protocol.md` for the splits, model settings and scoring criteria.
 
 ### C1 · 目的地变化后，NPC 还能带对路吗？
 
@@ -107,7 +120,7 @@ python -m scripts.harbor.play --offline
 | 常规场景 | 35/50 | 41/50 | 41/50 |
 | 高冲突场景 | 114/240 | 117/240 | 113/240 |
 
-在高冲突场景中，469 个全票方案里有 **125 个仍违反硬条件**。两轮中，模型主持组回应关键异议的比例都略高于规则组，但差值的 95% 置信区间均包含零，也没有带来更多可行的全票方案。
+在高冲突评测集中，每组 240 场，有 210 场设有指定异议，另 30 场为对照。回应率只统计有指定异议的场次，方案的可行全票率按全部 240 场计算。三组合计 469 个全票方案里有 **125 个仍违反硬条件**。两轮中，模型主持组回应关键异议的比例都略高于规则组，但差值的 95% 置信区间均包含零，也没有带来更多可行的全票方案。
 
 ### 角色知识检索、长期陪伴与规则遵循
 
