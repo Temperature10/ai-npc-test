@@ -1,0 +1,6 @@
+/mindcraft/
+/runtime/
+/keys.json
+/.env*
+/logs/
+/node_modules/

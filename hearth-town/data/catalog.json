@@ -1,0 +1,112 @@
+{
+  "base": [
+    "goTo",
+    "describeBlocks",
+    "stop",
+    "inventory",
+    "nearbyBlocks"
+  ],
+  "groups": {
+    "observe": [
+      "Inspect surroundings, find an object or exact block at a location, scan areas. 定位、观察、坐标检查与区域扫描。",
+      [
+        "blockAt",
+        "locate",
+        "scanBlocks"
+      ]
+    ],
+    "move": [
+      "Navigate, follow someone or wait at a destination. 到达、跟随玩家、在附近停下等待。",
+      [
+        "follow",
+        "stay"
+      ]
+    ],
+    "produce": [
+      "Collect materials, check recipes, craft items and smelt resources using a furnace. 采集材料、砍树挖矿、配方、合成制作、烧制熔炼。",
+      [
+        "collectBlocks",
+        "craftable",
+        "getCraftingPlan",
+        "craftRecipe",
+        "smeltItem"
+      ]
+    ],
+    "transfer": [
+      "Inspect storage, store and retrieve items, deliver items to players. 查看箱子、仓库存取、给玩家送物品、交付。",
+      [
+        "viewChest",
+        "putInChest",
+        "takeFromChest",
+        "givePlayer"
+      ]
+    ],
+    "build": [
+      "Place a single block, workstation or furnace, repair structures. 放置方块、设施、工作台或熔炉，修补建筑。",
+      [
+        "placeHere"
+      ]
+    ]
+  },
+  "other": [
+    "stats",
+    "modes",
+    "setMode",
+    "goal",
+    "endGoal",
+    "setTimer",
+    "entities",
+    "moveAway",
+    "digDown",
+    "goToSurface",
+    "clearFurnace",
+    "discard",
+    "fillBlocks",
+    "useOn",
+    "consume",
+    "equip",
+    "goToBed"
+  ],
+  "disabled": [
+    "attack",
+    "showVillagerTrades",
+    "tradeWithVillager",
+    "messageBot",
+    "newAction",
+    "lookAt"
+  ],
+  "text": {
+    "blockAt": "查看给定坐标的方块种类与状态，识别位置上的标记和朝向。Inspect exact block at coordinates.",
+    "locate": "寻找最近目标的地点，定位玩家、实体、方块、设施。Locate a target without moving.",
+    "scanBlocks": "扫描两点之间区域内的方块分布。Scan a rectangular area.",
+    "follow": "持续跟随移动中的玩家或实体。Follow a moving player.",
+    "stay": "在当前位置停留等待，停下指定的秒数。Stay and wait.",
+    "collectBlocks": "采集材料、砍树获取木头和原木、采矿挖石头得到圆石。Collect nearby blocks and gather raw materials.",
+    "craftable": "检查背包现有材料可以合成哪些物品。List craftable recipes.",
+    "getCraftingPlan": "查询制作、合成配方，需要多少材料，还差什么，够不够。Plan crafting ingredients and deficits.",
+    "craftRecipe": "使用原料合成制作工具、木板、木棍、木镐、火把、熔炉等物品。Craft an item in batches.",
+    "smeltItem": "用熔炉消耗燃料烧制原木成木炭，熔炼矿石成锭，加工材料。Smelt or cook at a furnace.",
+    "viewChest": "查看箱子、木桶、公仓、容器里有什么物品。Inspect storage chest or barrel.",
+    "putInChest": "把背包中的物品存进公仓、箱子或木桶。Store items in a chest.",
+    "takeFromChest": "从箱子、公仓或木桶取出物品放进背包。Retrieve items from storage.",
+    "givePlayer": "把身上物品送给玩家，给我带来、交给我、交付。Deliver items to a player.",
+    "placeHere": "放置一个方块、熔炉或工作台，修补、建造。Place one block or workstation here.",
+    "stats": "查看坐标、状态、生命值、饥饿程度与时间。Check health, location and time.",
+    "modes": "查看当前自动行为开关。List modes.",
+    "setMode": "改变自动行为开关。Change automatic mode.",
+    "goal": "启动长期目标与自主行动。Start continuous autonomous goal.",
+    "endGoal": "结束持续目标。End autonomous goal.",
+    "setTimer": "设置定时提醒、延时通知。Schedule a reminder timer.",
+    "entities": "列出附近生物、玩家与实体编号。List nearby entities.",
+    "moveAway": "往远处走、退后、离开。Move away.",
+    "digDown": "垂直向下挖洞。Dig downwards.",
+    "goToSurface": "回到地表。Return to surface.",
+    "clearFurnace": "取走熔炉里所有物品，清空炉子。Empty an entire furnace.",
+    "discard": "丢弃物品。Throw away unwanted items.",
+    "fillBlocks": "批量填充、铺设、清空长方体区域方块。Fill a volume.",
+    "useOn": "对目标右键使用工具或物品。Use item on target.",
+    "consume": "吃食物或喝饮料。Eat or drink.",
+    "equip": "装备、手持、更换工具。Equip an item.",
+    "goToBed": "上床睡觉。Go to bed."
+  }
+}
