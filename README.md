@@ -11,6 +11,8 @@
 
 **一款研究 NPC Agent 如何记忆、行动和协作的 3D 浏览器游戏。**
 
+**共同作者**　[Temperature10](https://github.com/Temperature10) · [YanieI](https://github.com/YanieI)
+
 **[90 秒游戏演示 · On My Way](https://github.com/Temperature10/ai-npc-test/releases/tag/demo-90s)**　[下载原片（1080p MP4，187 MiB）](https://github.com/Temperature10/ai-npc-test/releases/download/demo-90s/OnMyWay_90s_EN.mp4)
 
 帕姆刚给你指了路，演示会就换了地点。谁收到了新通知？谁只听过转述？帕姆会主动叫住你，还是让你白跑一趟？
